@@ -1,40 +1,83 @@
-<!doctype html><meta charset=utf-8><title>flaming.ooo</title><meta name="description" content="A one-legged flamingo shooting craps. Nothing else to see here."><meta name=viewport content="width=device-width,initial-scale=1"><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 120%,#7b2ff7 0,#1b0a3a 50%,#0b0420);color:#fff;font-family:'Courier New',monospace;text-align:center;overflow:hidden}
-body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0003 3px);pointer-events:none}
-.w{position:relative;width:min(760px,92vw);padding:20px 0}
-.fl{width:120px;display:block;margin:0 auto -4px;filter:drop-shadow(0 0 14px #ff4fa0)}
-h1{font-size:clamp(40px,10vw,84px);margin:0;font-weight:400;letter-spacing:4px;color:#ffe;text-shadow:0 0 6px #ff4fa0,0 0 18px #ff4fa0,0 0 44px #ff1f7a;animation:fl 3s infinite}
+<!doctype html><meta charset=utf-8><title>flaming.ooo</title><meta name="description" content="A wireframe neon skyline, a pair of dice that always roll seven, and a flamingo wandering around. Now serving: absolutely nothing."><meta name=viewport content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(#08021a 0,#1b0a3a 45%,#3a1070 75%,#7b2ff7 100%);color:#fff;font-family:'Courier New',monospace;text-align:center}
+body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0003 3px);pointer-events:none;z-index:30}
+.stars{position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ff9fd0 1px,transparent 1.5px);background-size:110px 110px,170px 170px;background-position:0 0,50px 70px;opacity:.35;animation:tw 4s infinite alternate}@keyframes tw{to{opacity:.12}}
+.sun{position:fixed;left:50%;bottom:22vh;width:min(420px,60vw);aspect-ratio:1;margin-left:calc(min(420px,60vw)/-2);border-radius:50%;background:repeating-linear-gradient(#ff9a3c 0 14px,#ff3d8b 14px 26px);opacity:.28;-webkit-mask:linear-gradient(#000 40%,transparent 80%);mask:linear-gradient(#000 40%,transparent 80%)}
+.sky{position:relative;z-index:2;display:block;width:100%;height:clamp(110px,26vh,240px);filter:drop-shadow(0 0 5px #ff4fa0) drop-shadow(0 0 14px #ff1f7a88)}
+.sky path,.sky circle,.sky ellipse,.sky line{fill:none;stroke:#ff6fb0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sky .c{stroke:#6ff}.sky .y{stroke:#ffd54a}.sky .beam{stroke:#fff;stroke-dasharray:3 7;opacity:.7}
+.sky .d{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.8s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.ground{stroke:#ff6fb0;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.head{position:relative;z-index:3;margin-top:6px}
+h1{font-size:clamp(38px,9.5vw,84px);margin:0;font-weight:400;letter-spacing:4px;color:#ffe;text-shadow:0 0 6px #ff4fa0,0 0 18px #ff4fa0,0 0 44px #ff1f7a;animation:fl 3s infinite}
 @keyframes fl{0%,18%,22%,60%,100%{opacity:1}20%,62%{opacity:.55}}
-.table{position:relative;margin:28px auto 0;height:190px;border-radius:200px 200px 24px 24px/120px 120px 24px 24px;background:radial-gradient(#157a4a,#0b4d2e);border:10px solid #5a2d12;box-shadow:inset 0 0 40px #0008,0 0 30px #ff4fa044;display:grid;place-items:center}
-.table:before{content:"";position:absolute;bottom:16px;left:12%;right:12%;border-top:2px solid #ffd54a88}
-.dice{display:flex;gap:26px;margin-top:-14px}
-.die{width:72px;height:72px;border-radius:12px;background:#fff;box-shadow:0 5px 0 #bbb,0 12px 18px #0007;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;gap:2px;transition:transform .15s}
-.die i{width:12px;height:12px;border-radius:50%;background:#c4122f;place-self:center;visibility:hidden}.die i.on{visibility:visible}
-.die.r{animation:tumble .18s linear infinite}@keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-14px)}100%{transform:rotate(360deg) translateY(0)}}
-.tag{margin-top:22px;color:#ffd54a;text-shadow:0 0 8px #ffa000;font-size:clamp(14px,3.2vw,20px);letter-spacing:3px;min-height:1.4em}
-.sm{margin-top:10px;font-size:12px;color:#fff8;letter-spacing:2px}
-
-.beam{position:fixed;top:100%;width:160px;height:130vh;background:linear-gradient(#fff3 0,transparent 85%);transform-origin:50% 100%;clip-path:polygon(46% 100%,54% 100%,100% 0,0 0);opacity:.55;pointer-events:none;animation:sw 7s ease-in-out infinite alternate}
-.beam.l{left:6%;--a:-22deg;--b:14deg}.beam.r{right:6%;--a:20deg;--b:-14deg;animation-delay:-3s}
-@keyframes sw{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
-.chips{position:absolute;bottom:34px;display:flex;gap:6px;align-items:flex-end}.chips.l{left:9%}.chips.r{right:9%}
-.stk{display:flex;flex-direction:column-reverse;gap:2px}
-.chip{width:42px;height:13px;border-radius:50%;background:var(--c);border:2px dashed #fff;box-shadow:0 2px 0 #0006}
-.star{position:absolute;color:#ffd54a;text-shadow:0 0 8px #ffa000,0 0 22px #ff6f00;animation:tw 2.4s ease-in-out infinite alternate;line-height:1}@keyframes tw{from{opacity:.45;transform:scale(.85) rotate(0)}to{opacity:1;transform:scale(1.1) rotate(12deg)}}
-.cards{position:absolute;top:16px;right:13%;display:flex}.cards i{width:34px;height:48px;border-radius:5px;background:#fff;color:#111;font:bold 18px Georgia,serif;display:grid;place-items:center;font-style:normal;box-shadow:0 3px 8px #0007;margin-left:-6px}.cards i:nth-child(1){transform:rotate(-14deg)}.cards i:nth-child(3){transform:rotate(14deg)}.cards .rd{color:#c4122f}
+.tag{margin-top:4px;color:#9ff;text-shadow:0 0 8px #0ff;font-size:clamp(13px,2.8vw,20px);letter-spacing:3px}
+.floor{position:fixed;left:-50%;right:-50%;bottom:0;height:34vh;transform-origin:50% 0;background:linear-gradient(#ff4fa055 0,transparent 8%),repeating-linear-gradient(90deg,#ff4fa066 0 2px,transparent 2px 70px),repeating-linear-gradient(#ff4fa044 0 2px,transparent 2px 38px);transform:perspective(420px) rotateX(58deg);-webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%);z-index:1}
+.stage{position:relative;z-index:4;height:140px;margin:clamp(14px,4vh,36px) auto 0;width:min(520px,92vw);--s:92px}
+.die{position:absolute;top:18px;width:var(--s);height:var(--s);border-radius:18px;background:radial-gradient(circle at 30% 25%,#fff,#fff6f9 55%,#f6d3e0);border:1px solid #fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13px;box-shadow:inset 0 0 18px #ff7aa255,inset 2px 3px 6px #fff,0 0 16px #ff4fa066;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.die.a{left:calc(50% - var(--s) - 24px)}.die.b{left:calc(50% + 24px)}
+.die i{width:17px;height:17px;border-radius:50%;place-self:center;visibility:hidden;background:radial-gradient(circle at 35% 30%,#ff9fc4,#ff2e83 60%,#c4005a);box-shadow:inset 0 1px 3px #7a0036aa,0 1px 0 #fff}.die i.on{visibility:visible}
+.die.r{animation:tumble .16s linear infinite}@keyframes tumble{0%{transform:rotate(0) scale(1.18)}50%{transform:rotate(180deg) scale(1.3)}100%{transform:rotate(360deg) scale(1.18)}}
+.shadow{position:absolute;top:108px;width:var(--s);height:16px;background:radial-gradient(#000c,transparent 70%);transition:opacity .3s}.shadow.a{left:calc(50% - var(--s) - 24px)}.shadow.b{left:calc(50% + 24px)}
+.walker{position:fixed;left:0;top:0;width:96px;pointer-events:none;will-change:transform}
+.walker svg{display:block;width:100%;filter:drop-shadow(0 0 10px #ff4fa0);transform-origin:50% 100%}
+.walker .bob{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}.walker.still .bob{animation:sway 2.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-7px)}}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 </style>
+<div class=stars></div><div class=sun></div><div class=floor></div>
 <svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><g fill="none" stroke-linecap="round"><path d="M104 214 L98 300 M98 300 l-14 6 M118 214 L124 258 L112 250" stroke="#e8557f" stroke-width="7"/><path d="M96 120 C60 90 70 30 112 38 C130 40 128 56 118 58" stroke="#ff7aa2" stroke-width="16"/></g><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/><circle cx="118" cy="48" r="3.5" fill="#222"/><path d="M114 40 l30 12 -16 14z" fill="#ffd2c4" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 48 l14 4 -8 6z" fill="#222"/></symbol></svg>
-<div class="beam l"></div><div class="beam r"></div><div class=w><span class=star style="left:calc(50% - 330px);top:30px;font-size:34px">✦</span><span class=star style="left:calc(50% + 300px);top:80px;font-size:26px;animation-delay:-1s">✦</span><span class=star style="left:calc(50% - 280px);top:210px;font-size:20px;animation-delay:-1.6s">✦</span><svg class=fl viewBox="0 0 200 320"><use href="#f"/></svg><h1>FLAMING.OOO</h1>
-<div class=table><div class="chips l"><div class=stk><div class=chip style="--c:#c4122f"></div><div class=chip style="--c:#c4122f"></div><div class=chip style="--c:#c4122f"></div></div><div class=stk><div class=chip style="--c:#111"></div><div class=chip style="--c:#111"></div></div></div><div class="chips r"><div class=stk><div class=chip style="--c:#2a5bd7"></div><div class=chip style="--c:#2a5bd7"></div></div><div class=stk><div class=chip style="--c:#e6a800"></div><div class=chip style="--c:#e6a800"></div><div class=chip style="--c:#e6a800"></div><div class=chip style="--c:#e6a800"></div></div></div><div class=cards><i>A♠</i><i class=rd>K♥</i><i>Q♣</i></div><div class=dice><div class=die></div><div class=die></div></div></div>
-</div>
+
+<svg class=sky viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<line class=ground x1="0" y1="200" x2="1200" y2="200"/>
+<!-- Mandalay Bay -->
+<path class=d pathLength=1 d="M40 200V122Q70 104 104 114V200M58 200V116M76 200V110M92 200V112"/>
+<!-- Luxor pyramid + beam -->
+<path class="d y" pathLength=1 d="M130 200L200 124L270 200M165 162H235M150 181H250M178 146H222"/><line class=beam x1="200" y1="124" x2="200" y2="0"/>
+<!-- Excalibur -->
+<path class=d pathLength=1 d="M292 200V152H302V136L311 124L320 136V152H338V134L347 122L356 134V152H376V200M311 124V114M347 122V112"/>
+<!-- Paris Eiffel -->
+<path class="d c" pathLength=1 d="M420 200L440 134L450 102L455 62L460 102L470 134L490 200M430 168H480M437 138H473M440 134L480 168M470 134L430 168M455 62V44"/>
+<!-- Bellagio / Caesars -->
+<path class=d pathLength=1 d="M520 200V112H562V200M562 152H604V200M534 112V200M548 112V200M580 152V200"/>
+<!-- Sphere -->
+<circle class="d c" pathLength=1 cx="682" cy="132" r="54"/><ellipse class="d c" pathLength=1 cx="682" cy="132" rx="54" ry="18"/><ellipse class="d c" pathLength=1 cx="682" cy="132" rx="20" ry="54"/><path class="d c" pathLength=1 d="M660 186L650 200M704 186L714 200"/>
+<!-- Wynn -->
+<path class=d pathLength=1 d="M760 200V96Q792 74 824 96V200M776 200V92M792 200V86M808 200V92"/>
+<!-- High Roller -->
+<circle class="d y" pathLength=1 cx="904" cy="124" r="66"/><circle class="d y" pathLength=1 cx="904" cy="124" r="50"/>
+<path class="d y" pathLength=1 d="M904 58V190M838 124H970M857 77L951 171M951 77L857 171M904 124L874 200M904 124L934 200"/>
+<!-- STRAT -->
+<path class="d c" pathLength=1 d="M1010 200L1018 70M1030 200L1022 70M1000 62H1040M1006 62L1012 44H1028L1034 62M1012 44L1020 18L1028 44M1020 18V2"/><ellipse class="d c" pathLength=1 cx="1020" cy="62" rx="26" ry="7"/>
+<!-- far right blocks -->
+<path class=d pathLength=1 d="M1070 200V144H1108V200M1108 200V124H1146V200M1146 200V158H1186V200M1084 144V200M1124 124V200"/>
+</svg>
+
+<div class=head><h1>FLAMING.OOO</h1><div class=tag>NOW SERVING: ABSOLUTELY NOTHING</div></div>
+<div class=stage><div class="shadow a"></div><div class="shadow b"></div><div class="die a" id=da></div><div class="die b" id=db></div></div>
+<div id=flock></div>
 <script>
 const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const dice=[...document.querySelectorAll('.die')],tag=document.getElementById('tag');
+const dice=[document.getElementById('da'),document.getElementById('db')];
 dice.forEach(d=>d.innerHTML='<i></i>'.repeat(9));
-function face(d,n){[...d.children].forEach((p,i)=>p.classList.toggle('on',pips[n].includes(i)))}
+const face=(d,n)=>[...d.children].forEach((p,i)=>p.classList.toggle('on',pips[n].includes(i)));
 const combos=[[1,6],[2,5],[3,4],[4,3],[5,2],[6,1]];let last=-1;
-function roll(){dice.forEach(d=>d.classList.add('r'));
- const t=setInterval(()=>dice.forEach(d=>face(d,1+Math.floor(Math.random()*6))),90);
- setTimeout(()=>{clearInterval(t);dice.forEach(d=>d.classList.remove('r'));let k;do{k=Math.floor(Math.random()*combos.length)}while(k===last);last=k;face(dice[0],combos[k][0]);face(dice[1],combos[k][1])},1500)}
-roll();setInterval(roll,4200);
+function roll(){dice.forEach(d=>{d.classList.add('r')});
+ const t=setInterval(()=>dice.forEach(d=>face(d,1+Math.floor(Math.random()*6))),85);
+ setTimeout(()=>{clearInterval(t);let k;do{k=Math.floor(Math.random()*combos.length)}while(k===last);last=k;
+  dice.forEach((d,i)=>{d.classList.remove('r');face(d,combos[k][i]);d.style.transform='rotate('+(Math.random()*24-12)+'deg)'})},1500)}
+roll();setInterval(roll,4600);
+// seven flamingos wander the lower part of the page
+const flock=document.getElementById('flock'),birds=[];
+for(let n=0;n<7;n++){const el=document.createElement('div');el.className='walker';el.innerHTML='<div class=bob><svg viewBox="0 0 200 320"><use href="#f"/></svg></div>';flock.appendChild(el);
+ const b={el,svg:el.querySelector('svg'),x:Math.random()*innerWidth,y:innerHeight*(.52+Math.random()*.4),dir:1,pause:Math.random()*2,v:45+Math.random()*40,tx:0,ty:0,sz:.9+Math.random()*.4};birds.push(b);el.firstChild.style.animationDelay=(-Math.random()).toFixed(2)+'s';pick(b)}
+function pick(b){const W=innerWidth,H=innerHeight;b.tx=20+Math.random()*(W-130);b.ty=H*.5+Math.random()*(H*.46-150)}
+let t0=performance.now();
+function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;const H=innerHeight;
+ for(const b of birds){
+  if(b.pause>0){b.pause-=dt;b.el.classList.add('still')}else{const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
+   if(d<6){b.pause=1+Math.random()*3;pick(b)}else{b.x+=dx/d*b.v*dt;b.y+=dy/d*b.v*dt;if(Math.abs(dx)>4)b.dir=dx>0?1:-1;b.el.classList.remove('still')}}
+  const depth=Math.max(.75,Math.min(1.35,.75+.65*((b.y-H*.45)/(H*.55))))*b.sz;
+  b.el.style.transform='translate('+b.x+'px,'+b.y+'px) scale('+depth+')';b.el.style.zIndex=5+Math.round(b.y/10);b.svg.style.transform='scaleX('+b.dir+')'}
+ requestAnimationFrame(step)}
+requestAnimationFrame(step);
 </script>
