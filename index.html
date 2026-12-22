@@ -17,12 +17,12 @@ h1{font-size:clamp(38px,9.5vw,84px);margin:0;font-weight:400;letter-spacing:4px;
 .shadow{position:absolute;top:108px;width:var(--s);height:16px;background:radial-gradient(#000c,transparent 70%);transition:opacity .3s}.shadow.a{left:calc(50% - var(--s) - 24px)}.shadow.b{left:calc(50% + 24px)}
 .walker{position:fixed;left:0;top:0;width:96px;pointer-events:none;will-change:transform}
 .walker svg{display:block;width:100%;filter:drop-shadow(0 0 10px #ff4fa0);transform-origin:50% 100%}
-.walker .bob{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}.walker.still .bob{animation:sway 2.6s ease-in-out infinite alternate}
-@keyframes bob{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-7px)}}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.walker .bob{transform-origin:50% 100%}
 @media (max-width:600px){.sky{height:clamp(110px,22vh,170px)}h1{letter-spacing:2px}.tag{letter-spacing:1.5px;padding:0 10px}.stage{--s:76px;height:110px}.die{padding:10px;border-radius:15px;top:10px}.die i{width:13px;height:13px}.shadow{top:92px}.walker{width:64px}.sun{bottom:30vh}}
+.cl{position:fixed;right:14px;bottom:10px;z-index:40;color:#9ff;font-size:12px;letter-spacing:2px;text-decoration:none;text-shadow:0 0 8px #0ff;opacity:.7}.cl:hover{opacity:1}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
-<svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><g fill="none" stroke-linecap="round"><path d="M104 214 L98 300 M98 300 l-14 6 M118 214 L124 258 L112 250" stroke="#e8557f" stroke-width="7"/><path d="M96 120 C60 90 70 30 112 38 C130 40 128 56 118 58" stroke="#ff7aa2" stroke-width="16"/></g><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/><circle cx="118" cy="48" r="3.5" fill="#222"/><path d="M114 40 l30 12 -16 14z" fill="#ffd2c4" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 48 l14 4 -8 6z" fill="#222"/></symbol></svg>
+<svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><g class=neck fill="none" stroke-linecap="round"><path d="M96 120 C60 90 70 30 112 38 C130 40 128 56 118 58" stroke="#ff7aa2" stroke-width="16"/></g><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/><circle cx="118" cy="48" r="3.5" fill="#222"/><path d="M114 40 l30 12 -16 14z" fill="#ffd2c4" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 48 l14 4 -8 6z" fill="#222"/></symbol></svg>
 
 <svg class="sky" viewBox="0 0 1780 244" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="filter:drop-shadow(0 0 4px #ff4fa0) drop-shadow(0 0 12px #ff1f7a66)"><defs>
 <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a7a" stop-opacity=".9"/><stop offset="1" stop-color="#1a0b36"/></linearGradient>
@@ -34,6 +34,7 @@ h1{font-size:clamp(38px,9.5vw,84px);margin:0;font-weight:400;letter-spacing:4px;
 
 <div class=head><h1>FLAMING.OOO</h1><div class=tag>NOW SERVING: ABSOLUTELY NOTHING</div></div>
 <div class=stage><div class="shadow a"></div><div class="shadow b"></div><div class="die a" id=da></div><div class="die b" id=db></div></div>
+<a class=cl href="changelog/">changelog</a>
 <div id=flock></div>
 <script>
 const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -48,16 +49,42 @@ function roll(){dice.forEach(d=>{d.classList.add('r')});
 roll();setInterval(roll,4600);
 // seven flamingos wander the lower part of the page
 const flock=document.getElementById('flock'),birds=[];
-const small=innerWidth<=600;if(small)document.querySelector('.sky').setAttribute('preserveAspectRatio','xMidYMax slice');for(let n=0;n<(small?5:7);n++){const el=document.createElement('div');el.className='walker';el.innerHTML='<div class=bob><svg viewBox="0 0 200 320"><use href="#f"/></svg></div>';flock.appendChild(el);
- const b={el,svg:el.querySelector('svg'),x:Math.random()*innerWidth,y:innerHeight*(.62+Math.random()*.3),dir:1,pause:Math.random()*2,v:45+Math.random()*40,tx:0,ty:0,sz:.9+Math.random()*.4};birds.push(b);el.firstChild.style.animationDelay=(-Math.random()).toFixed(2)+'s';pick(b)}
+const small=innerWidth<=600;if(small)document.querySelector('.sky').setAttribute('preserveAspectRatio','xMidYMax slice');for(let n=0;n<(small?5:7);n++){const el=document.createElement('div');el.className='walker';el.innerHTML='<div class=bob><svg viewBox="0 0 200 320"><path class=lb fill=none stroke=#c9446b stroke-width=7 stroke-linecap=round stroke-linejoin=round /><g class=body><use href="#f"/></g><path class=lf fill=none stroke=#e8557f stroke-width=7 stroke-linecap=round stroke-linejoin=round /></svg></div>';flock.appendChild(el);
+ const b={el,svg:el.querySelector('svg'),bob:el.firstChild,body:el.querySelector('.body'),lf:el.querySelector('.lf'),lb:el.querySelector('.lb'),ph:Math.random(),mv:0,tuck:0,tuckTo:0,sway:Math.random()*6,x:Math.random()*innerWidth,y:innerHeight*(.62+Math.random()*.3),dir:1,pause:Math.random()*2,v:45+Math.random()*40,tx:0,ty:0,sz:.9+Math.random()*.4};birds.push(b);pick(b)}
 function pick(b){const W=innerWidth,H=innerHeight;b.tx=20+Math.random()*(W-130);const top=Math.max(H*.5,document.querySelector('.stage').getBoundingClientRect().bottom+20);b.ty=top+Math.random()*Math.max(20,H-top-(small?90:150))}
+// Legs: two-bone IK. Each foot plants on the ground and slides back as the bird advances, then lifts and swings forward.
+const L1=44,L2=46,GY=300,HY=214,S=20,STANCE=.62,CYCLE=2*S/STANCE;
+const sm=x=>x*x*(3-2*x);
+function leg(el,hx,q,m,tuck){
+ let fx,fy;
+ if(q<STANCE){fx=S-2*S*(q/STANCE);fy=0}else{const u=(q-STANCE)/(1-STANCE);fx=-S+2*S*sm(u);fy=-22*Math.sin(Math.PI*u)}
+ fx*=m;fy*=m;let toe=fy<0?-5*Math.sin(Math.PI*(q-STANCE)/(1-STANCE)):0;
+ let X=hx+fx,Y=GY+fy;
+ if(tuck>0){X+=(hx+10-X)*tuck;Y+=(HY+46-Y)*tuck;toe+=(10-toe)*tuck}   // flamingo pose: one foot tucked up
+ let dx=X-hx,dy=Y-HY,d=Math.min(Math.hypot(dx,dy),L1+L2-.01);
+ const a=Math.atan2(dy,dx),A=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d));
+ const kx=hx+L1*Math.cos(a+A),ky=HY+L1*Math.sin(a+A);
+ X=hx+d*Math.cos(a);Y=HY+d*Math.sin(a);
+ el.setAttribute('d','M'+hx+' '+HY+' L'+kx.toFixed(1)+' '+ky.toFixed(1)+' L'+X.toFixed(1)+' '+Y.toFixed(1)+' l'+(13).toFixed(1)+' '+(toe).toFixed(1))}
 let t0=performance.now();
 function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;const H=innerHeight;
  for(const b of birds){
-  if(b.pause>0){b.pause-=dt;b.el.classList.add('still')}else{const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
-   if(d<6){b.pause=1+Math.random()*3;pick(b)}else{b.x+=dx/d*b.v*dt;b.y+=dy/d*b.v*dt;if(Math.abs(dx)>4)b.dir=dx>0?1:-1;b.el.classList.remove('still')}}
+  let speed=0;
+  if(b.pause>0){b.pause-=dt;b.el.classList.add('still');if(b.pause<=0)b.tuckTo=0}else{const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
+   if(d<6){b.pause=1+Math.random()*3;b.tuckTo=Math.random()<.4?1:0;pick(b)}else{
+    const k=Math.min(1,d/40,(b.mv*3+.15)),v=b.v*Math.max(.35,k);   // ease in and out of each walk
+    b.x+=dx/d*v*dt;b.y+=dy/d*v*dt;speed=v;if(Math.abs(dx)>4)b.dir=dx>0?1:-1;b.el.classList.remove('still')}}
   const depth=Math.max(.75,Math.min(1.35,.75+.65*((b.y-H*.45)/(H*.55))))*b.sz;
-  b.el.style.transform='translate('+b.x+'px,'+b.y+'px) scale('+depth+')';b.el.style.zIndex=5+Math.round(b.y/10);b.svg.style.transform='scaleX('+b.dir+')'}
+  // gait amplitude follows speed smoothly; phase advances with ground covered so feet don't skate
+  const target=speed?1:0;b.mv+=(target-b.mv)*Math.min(1,dt*7);
+  b.tuck+=(b.tuckTo-b.tuck)*Math.min(1,dt*4);
+  b.ph=(b.ph+speed*dt/(.48*depth)/CYCLE)%1;
+  leg(b.lf,118,b.ph,b.mv,0);leg(b.lb,104,(b.ph+.5)%1,b.mv,b.tuck);
+  b.sway+=dt;const step2=Math.abs(Math.sin(Math.PI*b.ph*2))   // body rises and falls with each step
+  const rise=-3*step2*b.mv,lean=Math.sin(2*Math.PI*b.ph)*2.5*b.mv+Math.sin(b.sway*.9)*1.5*(1-b.mv);
+  b.bob.style.transform='rotate('+lean.toFixed(2)+'deg)';b.body.setAttribute('transform','translate(0 '+rise.toFixed(2)+')');
+  b.svg.style.transform='scaleX('+b.dir+')';
+  b.el.style.transform='translate('+b.x+'px,'+b.y+'px) scale('+depth+')';b.el.style.zIndex=5+Math.round(b.y/10)}
  requestAnimationFrame(step)}
 requestAnimationFrame(step);
 </script>
