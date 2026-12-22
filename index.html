@@ -19,6 +19,7 @@ h1{font-size:clamp(38px,9.5vw,84px);margin:0;font-weight:400;letter-spacing:4px;
 .walker svg{display:block;width:100%;filter:drop-shadow(0 0 10px #ff4fa0);transform-origin:50% 100%}
 .walker .bob{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}.walker.still .bob{animation:sway 2.6s ease-in-out infinite alternate}
 @keyframes bob{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-7px)}}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@media (max-width:600px){.sky{height:clamp(110px,22vh,170px)}h1{letter-spacing:2px}.tag{letter-spacing:1.5px;padding:0 10px}.stage{--s:76px;height:110px}.die{padding:10px;border-radius:15px;top:10px}.die i{width:13px;height:13px}.shadow{top:92px}.walker{width:64px}.sun{bottom:30vh}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
 <svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><g fill="none" stroke-linecap="round"><path d="M104 214 L98 300 M98 300 l-14 6 M118 214 L124 258 L112 250" stroke="#e8557f" stroke-width="7"/><path d="M96 120 C60 90 70 30 112 38 C130 40 128 56 118 58" stroke="#ff7aa2" stroke-width="16"/></g><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/><circle cx="118" cy="48" r="3.5" fill="#222"/><path d="M114 40 l30 12 -16 14z" fill="#ffd2c4" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 48 l14 4 -8 6z" fill="#222"/></symbol></svg>
@@ -47,9 +48,9 @@ function roll(){dice.forEach(d=>{d.classList.add('r')});
 roll();setInterval(roll,4600);
 // seven flamingos wander the lower part of the page
 const flock=document.getElementById('flock'),birds=[];
-for(let n=0;n<7;n++){const el=document.createElement('div');el.className='walker';el.innerHTML='<div class=bob><svg viewBox="0 0 200 320"><use href="#f"/></svg></div>';flock.appendChild(el);
- const b={el,svg:el.querySelector('svg'),x:Math.random()*innerWidth,y:innerHeight*(.52+Math.random()*.4),dir:1,pause:Math.random()*2,v:45+Math.random()*40,tx:0,ty:0,sz:.9+Math.random()*.4};birds.push(b);el.firstChild.style.animationDelay=(-Math.random()).toFixed(2)+'s';pick(b)}
-function pick(b){const W=innerWidth,H=innerHeight;b.tx=20+Math.random()*(W-130);b.ty=H*.5+Math.random()*(H*.46-150)}
+const small=innerWidth<=600;if(small)document.querySelector('.sky').setAttribute('preserveAspectRatio','xMidYMax slice');for(let n=0;n<(small?5:7);n++){const el=document.createElement('div');el.className='walker';el.innerHTML='<div class=bob><svg viewBox="0 0 200 320"><use href="#f"/></svg></div>';flock.appendChild(el);
+ const b={el,svg:el.querySelector('svg'),x:Math.random()*innerWidth,y:innerHeight*(.62+Math.random()*.3),dir:1,pause:Math.random()*2,v:45+Math.random()*40,tx:0,ty:0,sz:.9+Math.random()*.4};birds.push(b);el.firstChild.style.animationDelay=(-Math.random()).toFixed(2)+'s';pick(b)}
+function pick(b){const W=innerWidth,H=innerHeight;b.tx=20+Math.random()*(W-130);const top=Math.max(H*.5,document.querySelector('.stage').getBoundingClientRect().bottom+20);b.ty=top+Math.random()*Math.max(20,H-top-(small?90:150))}
 let t0=performance.now();
 function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;const H=innerHeight;
  for(const b of birds){
