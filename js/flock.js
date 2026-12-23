@@ -48,7 +48,7 @@ const Flock=(()=>{
   else rest(b,'idle',rnd(1.2,4))}
  function flyTo(b,x,y,dur,then,arc){b.mode='fly';b.f={x0:b.x,y0:b.y,x1:x,y1:y,t:0,dur,arc:arc===undefined?90:arc,then};b.dir=x>b.x?1:-1}
  function startle(b){if(b.mode==='fly'||b.mode==='away')return;
-  const s=scaleAt(b,b.y)*UNIT;FX.feathers(b.x,b.y-75*s,11);Sound.squawk();
+  const s=scaleAt(b,b.y)*UNIT;FX.feathers(b.x,b.y-75*s-scrollY,11);Sound.squawk();
   b.role=null;b.slT=0;
   const side=b.x<W()/2?1:-1;
   flyTo(b,side>0?W()+90:-90,rnd(H()*.15,H()*.45),rnd(1.3,1.9),()=>{b.mode='away';b.timer=rnd(3,6)},60)}
