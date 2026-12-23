@@ -105,16 +105,17 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 #board{flex-wrap:nowrap;gap:6px;letter-spacing:1px;font-size:11px;padding:3px 6px;margin-top:0}#flaps b{width:11px}
 #slot{--w:max(212px,min(300px,80vw,31vh));margin-top:1.8em}#call{font-size:11px;letter-spacing:2px}.cab{padding:.4em 1.2em .6em}.cab h2{margin-bottom:.2em}.reel{height:8.6em}.reel>div{transform:translateY(-6.8em)}#msg{margin:.35em 0;min-height:2em}
 #lever{top:1em;height:11.5em}#lever i{height:calc(7em * (1 - var(--pull) * .8))}}
-/* wide screens: sign and game side by side, the board along the bottom above the lights, the sun setting behind it.
+/* wide screens: a small sign over a big game, both centered; the sign overlaps the skyline to give the game height.
+   The board runs along the bottom and the sun is just rising over the foot of the page, below the game.
    Narrower, the wrapper vanishes and everything stacks. */
 .pit{display:contents}
 @media (min-width:900px) and (min-height:500px){
-.pit{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:4vw;margin-top:2.5vh;padding:0 16px}
-.head{grid-area:1/1;width:min(720px,48vw,64vh);margin:0}.sign{width:100%;margin-bottom:-7%}
-#slot{--w:max(300px,min(640px,41vw,57vh));grid-area:1/2;margin:0}
+.pit{display:flex;flex-direction:column;align-items:center;margin-top:-10vh}
+.head{width:min(34vh,30vw);margin:0}.sign{width:100%;min-width:0;margin-bottom:-3%}
+#slot{--w:max(300px,min(60vw,100vh - 215px));margin:.6vh 0 0}
+#call{align-self:stretch}
 #board{position:fixed;left:50%;bottom:82px;translate:-50% 0;margin:0}
-#call{grid-area:3/1/4/3}
-.sun{--r:clamp(90px,19vh,230px);position:fixed;left:50%;bottom:50px;translate:-50% 0;margin:0;width:calc(var(--r) * 2);height:var(--r);aspect-ratio:auto;border-radius:var(--r) var(--r) 0 0;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}}
+.sun{--d:min(760px,64vw);position:fixed;left:50%;top:calc(100vh - 140px);bottom:auto;margin:0;translate:-50% 0;width:var(--d);-webkit-mask:linear-gradient(#000 6%,transparent 22%);mask:linear-gradient(#000 6%,transparent 22%);opacity:.6}}
 /* holiday scenery */
 .flyer{display:block;width:var(--w);height:auto;filter:drop-shadow(0 0 8px #ffd54a99)}.plane.seasonal span{font-size:15px}.car.seasonal{width:calc(var(--w) * .9px)}.emblem{filter:drop-shadow(0 0 8px #fff9)}
 @media (max-width:600px){.flyer{width:calc(var(--w) * .55)}.plane.seasonal span{font-size:11px}.car.seasonal{width:calc(var(--w) * .62px)}}
