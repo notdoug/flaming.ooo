@@ -110,7 +110,7 @@ const City=(()=>{
  // ---- sky traffic --------------------------------------------------------------
  function fireworks(n){const h=sky.getBoundingClientRect().height;for(let i=0;i<n;i++)setTimeout(()=>FX.firework(rnd(.1,.9)*innerWidth,rnd(.12,.55)*h),i*320)}
  function shootingStar(){const s=document.createElement('div');s.className='shoot';s.style.left=rnd(10,70)+'vw';s.style.top=rnd(1,8)+'vh';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
- const ADS=['NOTHING YOU CAN EAT','FREE PARKING FOR FLAMINGOS','NOTHING: NOW 20% OFF','YOU ARE HERE. WHY?','WHAT HAPPENS HERE IS NOTHING'];
+ const ADS=['NOTHING YOU CAN EAT','FREE PARKING FOR FLAMINGOS','NOTHING: NOW 20% OFF','YOU ARE HERE. WHY?','WHAT HAPPENS HERE IS NOTHING','NOW HIRING: NOBODY','VISIT OUR WORLD-FAMOUS NOTHING','FLAMINGOS DRINK FREE'];
  const SEASON=[HOL.main,...HOL.extras].filter(Boolean),QUIET=!!(HOL.main&&HOL.main.quiet);
  if(SEASON.length){const theirs=SEASON.flatMap(t=>t.ads);if(!QUIET&&!SEASON.some(t=>t.key==='aprilfools'))theirs.push(ADS[0]);ADS.length=0;ADS.push(...theirs)}
  let ad=0;
