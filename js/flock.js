@@ -77,7 +77,7 @@ const Flock=(()=>{
   const gap=Math.min(W()/(crew.length+.5),small?74:118),y=H()-(small?12:22);
   let xs=crew.map((b,i)=>W()/2+gap*(i-(crew.length-1)/2));
   // a kick line that would stand behind the slot machine splits to either side of it
-  const r=Slot.el.getBoundingClientRect(),half=Math.ceil(crew.length/2),g=Math.min(gap,(r.left-20)/half);
+  const r=Slot.el.getBoundingClientRect(),half=Math.ceil(crew.length/2),g=Math.min(gap,(r.left-20)/half,(W()-r.right-20)/half);
   if((kind==='kick'||kind==='jig')&&y-60>0&&r.bottom>y-90&&g>=80)xs=crew.map((b,i)=>i<half?r.left-20-g*(half-i-.5):r.right+20+g*(i-half+.5));
   line={kind,t:0,crew,gap};
   crew.forEach((b,i)=>{b.role='line';b.slot=xs[i];b.szWas=b.sz;b.sz=small?.95:.9;flyTo(b,b.slot,y,1.5,()=>{b.mode='line';b.dir=1},70)});

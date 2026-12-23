@@ -56,7 +56,7 @@
   roulette(){
    const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
    const RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],color=n=>n===0?'green':RED.includes(n)?'red':'black';
-   const FILL={red:'#ff2e63',black:'#3b1f7a',green:'#12b886'},step=360/37;
+   const FILL={red:'#d4001a',black:'#0d0d0d',green:'#0a8a2a'},step=360/37;
    const pt=a=>(98*Math.sin(a*Math.PI/180)).toFixed(2)+' '+(-98*Math.cos(a*Math.PI/180)).toFixed(2);
    const wrap=el('wheel',null,stage),svg=svgEl('svg',{viewBox:'-100 -100 200 200'},wrap);
    ORDER.forEach((n,i)=>{svgEl('path',{d:'M0 0L'+pt((i-.5)*step)+'A98 98 0 0 1 '+pt((i+.5)*step)+'Z',fill:FILL[color(n)],stroke:'#ffd54a','stroke-width':1},svg);
