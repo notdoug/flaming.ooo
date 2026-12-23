@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><title>FLAMING.OOO · Now serving: absolutely nothing</title><meta name="description" content="A neon skyline, a free slot machine and a flock of flamingos. Now serving: absolutely nothing."><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1b0a3a"><meta property="og:type" content="website"><meta property="og:title" content="FLAMING.OOO"><meta property="og:description" content="Now serving: absolutely nothing."><meta property="og:image" content="https://flaming.ooo/og.png"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1"><style>
+<!doctype html><meta charset=utf-8><title>FLAMING.OOO · Now serving: absolutely nothing</title><meta name="description" content="A neon skyline, free casino games and a flock of flamingos. Now serving: absolutely nothing."><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1b0a3a"><meta property="og:type" content="website"><meta property="og:title" content="FLAMING.OOO"><meta property="og:description" content="Now serving: absolutely nothing."><meta property="og:image" content="https://flaming.ooo/og.png"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}html,body{margin:0}body{position:relative;background:linear-gradient(#08021a 0,#1b0a3a 45%,#3a1070 75%,#7b2ff7 100%);color:#fff;font-family:'Courier New',monospace;text-align:center}
 body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0003 3px);pointer-events:none;z-index:30}
 .stars{position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ff9fd0 1px,transparent 1.5px);background-size:110px 110px,170px 170px;background-position:0 0,50px 70px;opacity:.35;animation:tw 4s infinite alternate}@keyframes tw{to{opacity:.12}}
@@ -61,6 +61,27 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 #lever i:after{content:"";position:absolute;left:-1em;top:-1.6em;width:2.8em;height:2.8em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff2e83 35%,#8a0040);box-shadow:0 0 .8em #ff4fa0}
 .pulled #lever{--pull:1}
 #slot.win .cab{animation:winf .25s steps(1) infinite}@keyframes winf{50%{border-color:#6ff;box-shadow:0 0 3em #ffd54a}}
+/* the other games (games.js): same cabinet, same height as the reels */
+.felt{height:10.4em;overflow:hidden;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#14a37f,#0a5c55)}
+.felt.blackjack,.felt.craps{flex-direction:column;gap:.5em}
+.hand{display:flex;gap:.4em;justify-content:center;height:4.8em}
+.card{--u:calc(var(--w) / 34);width:calc(var(--u) * 3.6);height:calc(var(--u) * 4.9);border-radius:.5em;background:#fff6e3;color:#2a1b55;display:flex;align-items:center;justify-content:center;font:900 1em Montserrat,sans-serif;box-shadow:0 .2em .4em #0007;white-space:nowrap}
+.card{font-size:max(12px,1.45em)}.card.red{color:#e0184f}.card.back{background:repeating-linear-gradient(45deg,#ff4f8f 0 .4em,#ffc23a .4em .8em)}
+.hand:has(.card:nth-child(6)) .card{margin-right:-1.1em}
+.wheel{position:relative;width:10.2em;height:10.2em}.wheel svg{display:block;width:100%;height:100%;transition:transform 3s cubic-bezier(.15,.7,.1,1)}
+.ball{position:absolute;left:50%;top:-.2em;width:1.1em;height:1.1em;margin-left:-.55em;border-radius:50%;background:#fff;box-shadow:0 0 .5em #6ff}
+.hub{position:absolute;inset:3em;display:flex;align-items:center;justify-content:center;border-radius:50%;font:900 max(14px,1.8em) Montserrat,sans-serif;color:#7a0030}
+.hub.red{background:#ff2e63;color:#fff}.hub.black{background:#3b1f7a;color:#fff}.hub.green{background:#12b886;color:#fff}
+.puck{font:900 max(11px,1em) Montserrat,sans-serif;letter-spacing:.12em;color:#fff6e3;border:2px solid #fff6e3;border-radius:2em;padding:.1em 1em}.puck.on{background:#fff6e3;color:#d81e3a}
+.dice{display:flex;gap:1.6em}.die{width:6em;height:6em;padding:.6em;box-sizing:border-box;border-radius:1.2em;background:#fff6e3;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-shadow:0 .4em .8em #0008}
+.die div{width:1.2em;height:1.2em;border-radius:50%;place-self:center}.die div.on{background:#ff2e83}.die:last-child div.on{background:#7b2ff7}
+.rolling .die{animation:tumble .18s linear infinite}@keyframes tumble{50%{transform:rotate(18deg) translateY(-.6em)}}
+.bar2{display:flex;gap:.6em;justify-content:center}
+.go{font:900 max(13px,1.3em) Montserrat,sans-serif;letter-spacing:.14em;color:#7a0030;background:linear-gradient(#ffe9a8,#ffc23a);border:0;border-radius:2em;padding:.45em 1.6em;cursor:pointer;box-shadow:0 .22em 0 #a8740a}
+.go.alt{background:linear-gradient(#b8fff0,#3fe0c0);color:#05463c;box-shadow:0 .22em 0 #12806a}
+.go.red,.go.black,.go.green{color:#fff;letter-spacing:.06em;padding:.45em 1em;box-shadow:0 .22em 0 #0008}.go.red{background:#ff2e63}.go.black{background:#3b1f7a}.go.green{background:#0f9d74}
+.go:active{transform:translateY(.15em)}.go:disabled{opacity:.6;cursor:default}.go:focus-visible{outline:3px solid #6ff}.go[hidden]{display:none}
+@media (max-width:600px){.felt{height:8.6em}.hand{height:3.9em}.felt.blackjack{gap:.3em}.card{width:calc(var(--u) * 5);height:calc(var(--u) * 3.9);font-size:11px}.wheel{width:8.5em;height:8.5em}.hub{inset:2.5em}.die{width:5em;height:5em;padding:.5em}.die div{width:1em;height:1em}.go{padding:.45em 1.3em}}
 /* sky, street, effects */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
 .shoot{position:fixed;width:120px;height:2px;z-index:2;background:linear-gradient(90deg,transparent,#fff);transform:rotate(20deg);animation:sh 1.3s ease-in forwards;pointer-events:none}@keyframes sh{from{translate:0 0;opacity:1}to{translate:260px 95px;opacity:0}}
@@ -146,4 +167,4 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js></script><script src=js/holidays.js></script><script src=js/rides.js></script><script src=js/slot.js></script><script src=js/city.js></script><script src=js/flock.js></script><script src=js/decor.js></script>
+<script src=js/fx.js></script><script src=js/holidays.js></script><script src=js/rides.js></script><script src=js/slot.js></script><script src=js/games.js></script><script src=js/city.js></script><script src=js/flock.js></script><script src=js/decor.js></script>

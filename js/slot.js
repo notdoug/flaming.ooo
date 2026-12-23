@@ -1,6 +1,6 @@
 // The slot machine. Always free, pays out absolutely nothing.
 'use strict';
-const Slot=(()=>{
+let Slot=(()=>{
  const ART={
   flamingo:'<path d="M30 52V42M36 50l-6-8" stroke="#c9446b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="36" rx="16" ry="11" fill="#ff6f9c"/><path d="M24 34C8 26 14 8 28 10c8 1 9 10 2 12" stroke="#ff6f9c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 17l8 8-9 1z" fill="#222"/>',
   seven:'<path d="M14 10H48V19L32 54H19L34 21H14Z" fill="#d81e3a" stroke="#ffc23a" stroke-width="3" stroke-linejoin="round"/>',
