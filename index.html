@@ -38,7 +38,7 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 .puddle i{position:absolute;inset:2px 10px;border:1.5px solid #fff;border-radius:50%;animation:rip 1.8s ease-out infinite}.puddle i+i{animation-delay:.9s}
 @keyframes rip{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.2);opacity:0}}
 .walker.drink .puddle{opacity:.85}
-@media (max-width:600px){body{padding-bottom:150px}.sky{height:clamp(110px,21vh,200px)}.walker{width:64px}.puddle{top:90px;height:12px}.sun{bottom:30vh}}
+@media (max-width:600px){body{padding-bottom:110px}.sky{height:clamp(96px,17vh,170px)}.walker{width:56px}.puddle{top:79px;height:11px}.sun{bottom:30vh}}
 /* flip board */
 #board{position:relative;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;margin:4px auto 0;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320b0;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
 #flaps{display:flex;gap:1px}#flaps b{width:clamp(11px,3.6vw,15px);height:1.5em;line-height:1.5em;background:linear-gradient(#2a1b55 49%,#08021a 50%,#1c1040 52%);border-radius:2px;color:#ffe;font-weight:700;letter-spacing:0;text-shadow:none}#flaps b.f{filter:brightness(1.5)}
@@ -78,6 +78,11 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 .corner,.cl{text-shadow:0 0 3px #000,0 0 8px #000}
 /* bulbs */
 .sign .bb circle.dead{fill:#7a5a3a;filter:none}.sign .bb circle.flick{animation:fk 2.3s steps(1) infinite}@keyframes fk{0%,8%,14%,60%{opacity:1}5%,11%,62%,70%{opacity:.1}}
+/* phones */
+@media (max-width:600px){.sign{width:min(92vw,42vh);min-width:240px}
+#board{flex-wrap:nowrap;gap:6px;letter-spacing:1px;font-size:11px;padding:3px 6px;margin-top:0}#flaps b{width:11px}
+#slot{--w:max(212px,min(300px,80vw,31vh));margin-top:1.8em}#call{font-size:11px;letter-spacing:2px}.cab{padding:.4em 1.2em .6em}.cab h2{margin-bottom:.2em}.reel{height:8.6em}.reel>div{transform:translateY(-6.8em)}#msg{margin:.35em 0;min-height:2em}
+#lever{top:1em;height:11.5em}#lever i{height:calc(7em * (1 - var(--pull) * .8))}}
 /* time of day in Nevada */
 .stars,.sun{transition:opacity 1s}
 body[data-time=dawn]{background:linear-gradient(#241a55 0,#6a3f8f 40%,#e0708f 70%,#ffb27a 100%)}

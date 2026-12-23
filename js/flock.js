@@ -3,7 +3,7 @@
 const Flock=(()=>{
  const flock=$('#flock'),birds=[];
  const small=innerWidth<=600;
- const BASE=small?64:96,UNIT=BASE/96;
+ const BASE=small?56:96,UNIT=BASE/96;
  const W=()=>document.documentElement.clientWidth,H=()=>document.body.clientHeight;
  const L1=44,L2=46,GY=300,HY=214,S=20,STANCE=.62,CYCLE=2*S/STANCE;
  // neck: two bezier segments from the body to the head: awake, asleep (folded back) and feeding (head upside down at the ground)
@@ -31,12 +31,12 @@ const Flock=(()=>{
  function blockers(){return ['.sign','#board','#slot'].map(s=>{const r=$(s).getBoundingClientRect();return{l:r.left,r:r.right,t:r.top+scrollY,b:r.bottom+scrollY}})}
  const covered=(b,x,y,rs)=>{const c=box(b,x,y);return rs.some(r=>x+c.w*.6>r.l&&x-c.w*.6<r.r&&y-c.h*.75<r.b&&y-c.h*.2>r.t)};
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
- function freeSpot(b){const rs=blockers(),top=Math.max(H()*.46,skyBottom()+60);let fallback=null;
-  for(let i=0;i<90;i++){const x=rnd(30,W()-40),y=rnd(top,H()-8);
+ function freeSpot(b){const rs=blockers(),top=small?Math.min(H()-40,rs[2].b+50):Math.max(H()*.46,skyBottom()+60);let fallback=null;
+  for(let i=0;i<(small?250:90);i++){const x=rnd(22,W()-22),y=rnd(top,H()-8);
    if(crowded(b,x,y))continue;
    if(!covered(b,x,y,rs))return{x,y};
    fallback=fallback||{x,y}}
-  return fallback||{x:rnd(30,W()-40),y:H()-10}}
+  return small?{x:b.x,y:b.y}:fallback||{x:rnd(30,W()-40),y:H()-10}}
 
  // ---- behaviours -----------------------------------------------------------
  function wander(b){const p=freeSpot(b);b.tx=p.x;b.ty=p.y;b.mode='walk';b.blocked=0}
@@ -152,13 +152,13 @@ const Flock=(()=>{
   b.el.style.zIndex=Math.round(b.y)}
 
  // ---- setup ----------------------------------------------------------------
- const count=small?4:W()<1000?5:6;
+ const count=7;
  for(let n=0;n<count;n++){
   const el=document.createElement('div');el.className='walker';el.innerHTML=HTML;flock.appendChild(el);
   const q=s=>el.querySelector(s);
   const b={el,svg:q('svg'),bob:q('.bob'),top:q('.top'),neck:q('.neck'),head:q('.head'),eye:q('.eye'),zz:q('.zz'),pd:q('.puddle'),lf:q('.lf'),lb:q('.lb'),wn:q('.near'),wf:q('.far'),
    lgp:0,hdp:0,fdp:0,tl:Math.random()<.5?0:1,ph:Math.random(),mv:0,sway:Math.random()*6,dir:1,v:45+Math.random()*40,sz:rnd(.9,1.12),x:-999,y:-999,mode:'idle',timer:rnd(.2,3),role:null,blocked:0};
-  birds.push(b);const p=freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;dress(b);
+  birds.push(b);const p=small?{x:W()*(n+.6)/(count+.2),y:H()-(n%2?14:42)}:freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;dress(b);
   q('svg').addEventListener('pointerdown',()=>{if(b.role==='line')endLine();startle(b);
    for(const o of birds)if(o!==b&&onGround(o)&&!o.role&&Math.hypot(o.x-b.x,o.y-b.y)<130)setTimeout(()=>startle(o),rnd(80,300))});
  }
