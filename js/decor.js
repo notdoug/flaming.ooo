@@ -133,9 +133,10 @@
  };
  function flags(solemn){corners('0 0 96 124',flag(solemn),88);for(const x of[12,84])put(ground,'0 0 96 124',flag(solemn),52,'left:'+x+'%;bottom:40px')}
  if(SCENE[M.key])SCENE[M.key]();
+ if(MOVIES.scene[M.key])MOVIES.scene[M.key]({put,back,ground,skyArt});
  // every holiday dresses the Strip: big lights where it is festive, big emblems too
  const EMBLEMS={newyear:['🌟','🍾','🎉'],mardigras:['🎭','⚜️','👑'],valentine:['💗','💘','🌹'],stpatrick:['🍀','🌈','🍀'],easter:['🥚','🐰','🌷','🐣'],aprilfools:['🤡','🙃','❓'],cinco:['🌵','🪅','🌮'],memorial:['🇺🇸'],veterans:['🇺🇸','🎖️'],flamingoday:['🦩','🌴'],july4:['🗽','🌟','🇺🇸'],laborday:['🌴','⛱️','🏄'],thanksgiving:['🦃','🌽','🍁'],hanukkah:['🕎','✡️','🔯']};
- if(!M.quiet&&!['christmas','lunar','mardigras','aprilfools','halloween'].includes(M.key)&&M.bulbs)stringLights(M.bulbs);
+ if(!M.quiet&&!['christmas','lunar','mardigras','aprilfools','halloween'].includes(M.key)&&M.bulbs&&M.strings!==false)stringLights(M.bulbs);
  if(EMBLEMS[M.key])emblems(EMBLEMS[M.key]);
 
  // ---- weather ------------------------------------------------------------------

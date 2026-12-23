@@ -103,6 +103,7 @@ const RIDES=(()=>{
  };
  const HEROES={christmas:['santa','snowman','reindeer'],newyear:['disco','gentleman'],lunar:['lion','fortune'],mardigras:['jester','king'],valentine:['cupid','heart'],stpatrick:['leprechaun','goldpot'],easter:['bunnysuit','chick'],aprilfools:['clown','penguin'],cinco:['mariachi','pinatabird'],flamingoday:['golden','king'],july4:['sam','liberty'],laborday:['lifeguard','builder'],halloween:['frank','mummy'],thanksgiving:['turkeysuit','pilgrimsuit'],hanukkah:['dreidelsuit','menorahsuit']};
 
+ Object.assign(STREET,MOVIES.STREET);Object.assign(SKY,MOVIES.SKY);Object.assign(hero,MOVIES.hero);Object.assign(HEROES,MOVIES.HEROES);
  return{STREET,SKY,hero,HEROES}
 })();
 window.RIDES=RIDES;

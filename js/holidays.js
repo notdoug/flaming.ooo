@@ -92,6 +92,9 @@ const HOL=(()=>{
   hanukkah:{name:'Hanukkah',costumes:kit('bluescarf'),share:.9,weather:'sparkle',ads:['HAPPY HANUKKAH'],board:['A GREAT MIRACLE','EIGHT NIGHTS OF IT'],symbols:['dreidel','menorah'],bulbs:['#4a8fff','#fff','#4a8fff']}
  };
 
+ Object.assign(T,MOVIES.T);   // movie themes: preview only, no dates
+ for(const k in MOVIES.T)WHEN[k]=()=>null;
+
  // ---- choose ----------------------------------------------------------------------
  const q=new URLSearchParams(location.search);
  function nevada(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));return p}
@@ -104,6 +107,7 @@ const HOL=(()=>{
  const forced=q.get('holiday');
  let list;
  if(forced==='none')list=[];
+ else if(MOVIES.T[forced])list=[{key:forced,from:today,day:today,to:today}];
  else if(T[forced]){let w;for(const y of[year-1,year,year+1,year+2]){w=WHEN[forced](y);if(w&&today<=w[2])break}list=[{key:forced,from:w[0],day:w[1],to:w[2]}]}
  else list=activeOn(today);
  const main=list[0]?Object.assign({key:list[0].key,date:list[0].day},T[list[0].key]):null;

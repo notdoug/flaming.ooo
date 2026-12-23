@@ -11,12 +11,13 @@ let Slot=(()=>{
  };
  // holiday symbols join the reels, and turn up twice as often as the everyday ones
  const EXTRA={present:'<path d="M10 24h42v30H10Z" fill="#d81e3a"/><path d="M7 18h48v10H7Z" fill="#ff3b4f"/><path d="M27 18h8v36h-8Z" fill="#ffd54a"/><path d="M31 18q-18-18-14-2M31 18q18-18 14-2" stroke="#ffd54a" stroke-width="4" fill="none"/>',tree:'<path d="M28 50h6v9h-6Z" fill="#5a3418"/><path d="M31 4l14 20h-7l13 17h-8l11 12H8l11-12h-8l13-17h-7Z" fill="#128a4a"/><circle cx="26" cy="32" r="3" fill="#ff3b4f"/><circle cx="36" cy="44" r="3" fill="#ffd54a"/>'};
+ Object.assign(EXTRA,MOVIES.symbols);
  const EMOJI={clock:'🕛',glass:'🥂',envelope:'🧧',lantern:'🏮',mask:'🎭',heart:'💖',ring:'💍',clover:'🍀',pot:'🍯',egg:'🥚',bunny:'🐰',bat:'🦇',candy:'🍬',mustache:'🥸',pinata:'🪅',pepper:'🌶️',flag:'🇺🇸',rocket:'🚀',umbrella:'⛱️',sun:'☀️',pumpkin:'🎃',ghost:'👻',pie:'🥧',dreidel:'🔯',menorah:'🕎',crown:'👑'};
  const seasonal=[];
  for(const k of(HOL.main&&HOL.main.symbols)||[]){if(!ART[k])ART[k]=EXTRA[k]||'<text x="31" y="47" font-size="44" text-anchor="middle">'+EMOJI[k]+'</text>';seasonal.push(k)}
  const KEYS=[...Object.keys(ART),...seasonal,...seasonal],sym=k=>'<b><svg viewBox="0 0 62 62">'+ART[k]+'</svg></b>';
  const box=$('#slot'),reels=[...box.querySelectorAll('.reel>div')],msg=$('#msg'),btn=$('#pull'),lever=$('#lever');
- let shown=['seven','flamingo','die'],busy=false,lastUser=0,sinceWin=0;
+ let shown=HOL.main&&MOVIES.T[HOL.main.key]?HOL.main.symbols.slice():['seven','flamingo','die'],busy=false,lastUser=0,sinceWin=0;
  const nb=()=>sym(pickOne(KEYS));
  reels.forEach((r,i)=>r.innerHTML=nb()+sym(shown[i])+nb());
 

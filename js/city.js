@@ -167,6 +167,7 @@ const City=(()=>{
  const M=HOL.main;
  if(M&&M.iris){ic.setAttribute('fill',M.iris);colors=[M.iris,'#ff8a1f','#7dff4a','#c9a0ff']}
  if(M&&M.bulbs)bulbs.forEach((b,i)=>{if(!b.classList.contains('dead'))b.style.fill=M.bulbs[i%M.bulbs.length]});
+ if(M&&M.sign){const t=[...document.querySelectorAll('.sign text')].find(t=>t.textContent==='NEVADA'),b=t.getBBox();t.setAttribute('x',b.x+b.width/2);t.setAttribute('text-anchor','middle');t.style.letterSpacing='6px';t.textContent=M.sign}
  if(M&&M.sky)document.body.style.background=M.sky;
  // April Fools: the sign cannot spell its own name
  if(HOL.has('aprilfools')){const name=[...document.querySelectorAll('.sign text')].find(t=>t.textContent==='FLAMING.OOO');
