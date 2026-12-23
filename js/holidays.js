@@ -26,7 +26,7 @@ const HOL=(()=>{
   flamingoday:y=>week(D(y,6,23)),
   july4:y=>week(D(y,7,4)),
   laborday:y=>week(nth(y,9,1,1)),
-  halloween:y=>{const nv=last(y,10,5);return[new Date(Math.min(+D(y,10,22),+add(nv,-7))),D(y,10,31),D(y,11,1)]},
+  halloween:y=>[D(y,10,22),D(y,10,31),D(y,11,1)],
   veterans:y=>week(D(y,11,11)),
   thanksgiving:y=>week(nth(y,11,4,4)),
   hanukkah:y=>week(listed(HANUKKAH,y),8)
@@ -59,9 +59,11 @@ const HOL=(()=>{
   sparkler:{hat:LINE('M144 54L178 30','#aaa',3)+'<g class="spark">'+LINE('M178 30l14-10M178 30l16 2M178 30l4-17M178 30l-8-13M178 30l10 12','#ffe9a8',3)+C(178,30,5,'#fff')+'</g>'},
   float:{suit:'<ellipse cx="116" cy="192" rx="74" ry="24" fill="none" stroke="#fff" stroke-width="20"/><ellipse cx="116" cy="192" rx="74" ry="24" fill="none" stroke="#1fc8d8" stroke-width="20" stroke-dasharray="28 28"/>'},
   shades:{hat:'<g fill="#111" stroke="#6ff" stroke-width="2"><rect x="108" y="41" width="15" height="11" rx="4"/><rect x="125" y="43" width="12" height="10" rx="4"/><path d="M123 46h3M108 45l-10-3" fill="none"/></g>'},
-  witch:{hat:'<ellipse cx="119" cy="38" rx="34" ry="7" fill="#17101f" stroke="#c9a0ff" stroke-width="2"/>'+P('M104 36Q116 14 108 -10Q132 2 134 36Z','#17101f','stroke="#c9a0ff" stroke-width="2"')+LINE('M106 30Q120 36 133 30','#ff8a1f',6)},
+  witch:{suit:P('M92 130Q56 150 40 206Q70 196 92 206Q96 164 112 140Z','#3a1070','stroke="#c9a0ff" stroke-width="3"'),hat:'<ellipse cx="119" cy="38" rx="34" ry="7" fill="#17101f" stroke="#c9a0ff" stroke-width="2"/>'+P('M104 36Q116 14 108 -10Q132 2 134 36Z','#17101f','stroke="#c9a0ff" stroke-width="2"')+LINE('M106 30Q120 36 133 30','#ff8a1f',6)},
   vampire:{suit:P('M84 126Q150 108 182 170Q120 160 84 196Q60 224 24 236Q48 196 52 164Q64 134 84 126Z','#15081c','stroke="#d81e3a" stroke-width="4"'),hat:P('M140 56l3 9 4-8Z','#fff')},
   ghost:{suit:P('M56 236Q48 130 90 100Q64 66 92 36Q118 8 142 34Q158 56 132 66Q112 64 112 84Q116 112 152 130Q186 150 182 236L164 222L146 238L128 222L108 238L92 222L74 238Z','#f4f2ff','opacity=".96"')+C(108,46,7,'#15081c')+C(132,44,7,'#15081c'),ghost:true},
+  pumpkin:{suit:'<ellipse cx="114" cy="174" rx="66" ry="54" fill="#ff8a1f" stroke="#b85400" stroke-width="4"/><ellipse cx="114" cy="174" rx="30" ry="54" fill="none" stroke="#b85400" stroke-width="3"/>'+P('M108 122q0-16 14-18l4 8q-8 2-8 12Z','#3a7a2a')+P('M84 154h20l-10-16ZM126 154h20l-10-16ZM78 184q36 34 74 0l-14 7-9-6-12 10-13-10-10 6Z','#2a1000')},
+  skeleton:{suit:'<ellipse cx="116" cy="170" rx="58" ry="46" fill="#17101f"/>'+LINE('M70 160Q116 148 166 168','#fff',7)+[84,102,120,138].map((x,i)=>LINE('M'+x+' '+(156+i)+'q-10 22 6 44','#fff',6)).join(''),hat:C(116,46,9,'#fff')+C(116,46,4,'#15081c')},
   pilgrim:{hat:'<ellipse cx="119" cy="38" rx="30" ry="6" fill="#1d1710"/>'+P('M106 38L109 8H129L133 38Z','#1d1710')+P('M107 24h25v10h-25Z','#8a5a2a')+P('M114 25h11v8h-11Z','none','stroke="#ffd54a" stroke-width="3"')},
   turkey:{suit:[-88,-66,-44,-22,0].map((a,i)=>'<ellipse cx="62" cy="128" rx="11" ry="40" fill="'+['#8a4a1f','#d8701f','#e8b02a','#b83a1f','#7a3a14'][i]+'" transform="rotate('+a+' 70 170)"/>').join(''),hat:P('M136 62q-4 22 6 20q8-4 2-22Z','#d81e3a')},
   bluescarf:scarf('#1f4fa8','#fff')
@@ -84,7 +86,7 @@ const HOL=(()=>{
   flamingoday:{name:'Pink Flamingo Day',costumes:kit('crown'),share:.6,weather:'petals',ornaments:16,sky:'linear-gradient(#3a0630 0,#8a1466 40%,#e0398f 72%,#ff8fc4 100%)',ads:['HAPPY PINK FLAMINGO DAY','23 FLAMINGOS ON JUNE 23'],board:['PINK NOTHING','MAXIMUM FLAMINGO'],symbols:['flamingo','crown'],bulbs:['#ff2e83','#ff9fc4','#ff2e83']},
   july4:{name:'Independence Day',costumes:kit('uncle','sparkler','uncle'),share:1,colors:['#ff3b4f','#fff','#4a8fff'],ads:['HAPPY FOURTH OF JULY','LAND OF THE FREE SLOTS'],board:['FREEDOM FROM STUFF','STARS AND NOTHING'],symbols:['flag','rocket'],bulbs:['#ff3b4f','#fff','#4a8fff'],sparks:true},
   laborday:{name:'Labor Day',costumes:kit('float','shades','float'),share:1,lounge:true,ads:['HAPPY LABOR DAY','NOBODY WORKS HERE'],board:['DOING NOTHING','OFF DUTY'],symbols:['umbrella','sun']},
-  halloween:{name:'Halloween and Nevada Day',costumes:kit('witch','vampire','ghost','witch','vampire'),share:1,weather:'bats',colors:['#ff8a1f','#c9a0ff','#7dff4a'],sky:'linear-gradient(#05010d 0,#1d0a33 40%,#4a1650 70%,#d8621a 100%)',ads:['HAPPY NEVADA DAY · THE SILVER STATE','TRICK OR NOTHING','BATTLE BORN'],board:['BOO. NOTHING.','TRICK OR NOTHING','SILVER STATE'],symbols:['pumpkin','ghost'],bulbs:['#ff8a1f','#c9a0ff','#ff8a1f']},
+  halloween:{name:'Halloween',costumes:kit('witch','pumpkin','ghost','vampire','witch','ghost','skeleton'),share:1,weather:'bats',plane:'witch',iris:'#ff2a2a',colors:['#ff8a1f','#c9a0ff','#7dff4a'],sky:'linear-gradient(#05010d 0,#1d0a33 40%,#4a1650 70%,#d8621a 100%)',ads:['HAPPY HALLOWEEN','TRICK OR NOTHING','I\u2019LL GET YOU, MY FLAMINGO'],board:['BOO. NOTHING.','TRICK OR NOTHING','NOTHING TO FEAR'],symbols:['pumpkin','ghost','bat','candy'],bulbs:['#ff8a1f','#c9a0ff','#7dff4a']},
   veterans:{name:'Veterans Day',costumes:[],share:0,quiet:true,ads:['THANK YOU, VETERANS'],board:['THANK YOU','HONORING VETERANS'],symbols:['flag'],bulbs:['#d81e3a','#fff','#4a7fe0']},
   thanksgiving:{name:'Thanksgiving',costumes:kit('pilgrim','pilgrim','turkey','pilgrim'),share:.75,weather:'leaves',colors:['#ff8a1f','#e8b02a','#b83a1f'],ads:['HAPPY THANKSGIVING','GOBBLE NOTHING'],board:['THANKFUL FOR NOTHING','SECOND HELPINGS'],symbols:['pumpkin','pie'],bulbs:['#ff8a1f','#e8b02a','#b83a1f']},
   hanukkah:{name:'Hanukkah',costumes:kit('bluescarf'),share:.9,weather:'sparkle',ads:['HAPPY HANUKKAH'],board:['A GREAT MIRACLE','EIGHT NIGHTS OF IT'],symbols:['dreidel','menorah'],bulbs:['#4a8fff','#fff','#4a8fff']}

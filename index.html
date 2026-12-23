@@ -84,6 +84,7 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 #slot{--w:max(212px,min(300px,80vw,31vh));margin-top:1.8em}#call{font-size:11px;letter-spacing:2px}.cab{padding:.4em 1.2em .6em}.cab h2{margin-bottom:.2em}.reel{height:8.6em}.reel>div{transform:translateY(-6.8em)}#msg{margin:.35em 0;min-height:2em}
 #lever{top:1em;height:11.5em}#lever i{height:calc(7em * (1 - var(--pull) * .8))}}
 /* holiday scenery */
+.haunt{animation:hnt 6s ease-in-out infinite alternate;opacity:.82;transition:opacity .4s}@keyframes hnt{from{translate:-14px -10px}to{translate:16px 14px}}.haunt.gone{opacity:0;pointer-events:none}
 html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-radius:6px;padding:2px 7px}
 .strung .plane{top:46px}
 .decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}#decor{z-index:2}#decor-back{z-index:1}.decor:not([id]){z-index:2}
@@ -97,7 +98,7 @@ html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-ra
 .flame{animation:flk .35s steps(2) infinite alternate}@keyframes flk{to{opacity:.65}}
 .spin>svg{animation:spn 1.1s linear infinite}@keyframes spn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
 .float-by{animation:flo 26s linear infinite;left:0}@keyframes flo{from{translate:-200px 0}to{translate:100vw 0}}
-.fog{position:absolute;left:-60%;bottom:0;width:220%;height:130px;background:radial-gradient(40% 60% at 25% 80%,#d8cfff55,transparent),radial-gradient(35% 55% at 55% 90%,#d8cfff44,transparent),radial-gradient(40% 60% at 85% 80%,#d8cfff55,transparent);animation:fg 24s ease-in-out infinite alternate}.fog.two{bottom:-30px;animation-duration:17s;animation-direction:alternate-reverse}@keyframes fg{to{translate:22% 0}}
+.fog{position:absolute;left:-60%;bottom:0;width:220%;height:130px;background:radial-gradient(40% 60% at 25% 80%,#d8cfff2e,transparent),radial-gradient(35% 55% at 55% 90%,#d8cfff24,transparent),radial-gradient(40% 60% at 85% 80%,#d8cfff2e,transparent);animation:fg 24s ease-in-out infinite alternate}.fog.two{bottom:-30px;animation-duration:17s;animation-direction:alternate-reverse}@keyframes fg{to{translate:22% 0}}
 .shimmer{position:absolute;left:0;right:0;bottom:0;height:34vh;background:repeating-linear-gradient(#ffb27a00 0 9px,#ffb27a22 12px);animation:shm 1.8s linear infinite}@keyframes shm{to{background-position:0 24px}}
 #weather{position:fixed;inset:0;width:100%;height:100%;z-index:19;pointer-events:none}
 .dragon{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5000;pointer-events:none}

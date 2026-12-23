@@ -90,8 +90,20 @@
    put(ground,'0 0 100 126',umbrella('#ff4fa0'),120,'left:1%;bottom:50px');put(ground,'0 0 100 126',umbrella('#ffd54a'),100,'right:3%;bottom:36px');
    const shimmer=document.createElement('div');shimmer.className='shimmer';back.appendChild(shimmer)},
   halloween(){put(back,'0 0 100 100',C(50,50,46,'#fff3c4')+C(34,36,8,'#e6d69a')+C(64,62,11,'#e6d69a')+C(62,28,5,'#e6d69a'),110,'right:14%;top:3vh','moon');
-   for(const[x,w,b]of[[2,86,26],[9,56,16],[88,74,30],[95,48,18]])put(ground,'0 0 70 66',pumpkin(true),w,'left:'+x+'%;bottom:'+b+'px','glowy');
-   for(const x of[240,700,1090,1460])skyArt('<g transform="translate('+x+' 213) scale(.42)">'+pumpkin(true)+'</g>');
+   // cobwebs in the top corners, one with a spider on a thread
+   const web=[0,22,45,68,90].map(a=>L('M0 0L'+(150*Math.cos(a*Math.PI/180)).toFixed(0)+' '+(150*Math.sin(a*Math.PI/180)).toFixed(0),'#fff9',1)).join('')+[40,75,110,142].map(r=>L([0,22,45,68,90].map((a,i)=>(i?'Q'+(r*.82*Math.cos((a-11)*Math.PI/180)).toFixed(0)+' '+(r*.82*Math.sin((a-11)*Math.PI/180)).toFixed(0)+' ':'M')+(r*Math.cos(a*Math.PI/180)).toFixed(0)+' '+(r*Math.sin(a*Math.PI/180)).toFixed(0)).join(''),'#fff7',1)).join('');
+   put(back,'0 0 150 150',web,170,'left:0;top:0');put(back,'0 0 150 150',web,170,'right:0;top:0').firstChild.style.transform='scaleX(-1)';
+   put(back,'0 0 40 130',L('M20 0V98','#fff8',1)+L('M12 104l-10-8M12 110L0 110M13 116L3 126M28 104l10-8M28 110h12M27 116l10 10','#111',3)+'<ellipse cx="20" cy="110" rx="11" ry="13" fill="#111" stroke="#c9a0ff" stroke-width="1.5"/>'+C(16,116,2.5,'#ff2a2a')+C(24,116,2.5,'#ff2a2a'),40,'left:7%;top:0','swing');
+   // ghosts drifting at the sides; poke one and it vanishes for a while
+   const ghost=P('M6 70V30Q6 2 30 2T54 30V70L46 62L38 72L30 62L22 72L14 62Z','#f4f2ff')+'<ellipse cx="21" cy="28" rx="5" ry="8" fill="#15081c"/><ellipse cx="39" cy="28" rx="5" ry="8" fill="#15081c"/><ellipse cx="30" cy="46" rx="6" ry="8" fill="#15081c"/>';
+   [[7,36],[86,30],[17,52],[78,54]].forEach(([x,y],i)=>put(back,'0 0 60 74',ghost,i<2?66:46,'left:'+x+'%;top:'+y+'%','haunt','Boo',d=>{say('BOO!');Sound.squawk();d.classList.add('gone');setTimeout(()=>d.classList.remove('gone'),5000)}).style.animationDelay=-i*1.7+'s');
+   const stone=(t)=>P('M8 90V30Q8 4 38 4T68 30V90Z','#6a6478','stroke="#2a2436" stroke-width="4"')+'<text x="38" y="38" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="17" fill="#1d1728">R.I.P.</text><text x="38" y="58" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="10" fill="#1d1728">'+t+'</text>';
+   put(ground,'0 0 76 92',stone('NOTHING'),70,'left:15%;bottom:30px');put(ground,'0 0 76 92',stone('THE DICE'),58,'right:16%;bottom:44px');
+   const cat=L('M62 66q26-2 16-34','#0b0710',7)+'<ellipse cx="44" cy="56" rx="22" ry="20" fill="#0b0710" stroke="#c9a0ff" stroke-width="1.5"/>'+C(30,28,17,'#0b0710','stroke="#c9a0ff" stroke-width="1.5"')+P('M15 20L14 0L28 12ZM34 12L48 0L45 22Z','#0b0710')+'<g class="twinkle"><ellipse cx="23" cy="27" rx="4" ry="5" fill="#d8ff3a"/><ellipse cx="38" cy="27" rx="4" ry="5" fill="#d8ff3a"/></g>';
+   put(ground,'0 0 86 78',cat,76,'left:24%;bottom:22px','','Black cat',()=>{say('MEOW. NOTHING.');Sound.squawk()});
+   // jack-o'-lanterns: a patch on each side, and a few along the skyline
+   for(const[side,x,w,b]of[['left',1,96,26],['left',7,62,14],['left',10,44,48],['right',2,88,24],['right',9,58,16],['right',6,44,70]])put(ground,'0 0 70 66',pumpkin(true),w,side+':'+x+'%;bottom:'+b+'px','glowy');
+   for(const x of[130,420,700,900,1090,1330,1520,1700])skyArt('<g transform="translate('+x+' 209) scale(.48)">'+pumpkin(true)+'</g>');
    for(const c of['fog','fog two']){const f=document.createElement('div');f.className=c;ground.appendChild(f)}},
   thanksgiving(){for(const[x,w,b]of[[2,76,26],[8,48,16],[90,66,30]])put(ground,'0 0 70 66',pumpkin(false),w,'left:'+x+'%;bottom:'+b+'px');
    const feast=P('M10 50h180v14H10Z','#8a5a2a')+L('M26 64v34M174 64v34','#5a3418',9)+P('M18 44h164l8 10H10Z','#fff6e3')+'<ellipse cx="100" cy="36" rx="30" ry="18" fill="#b86a2a"/>'+L('M76 36l-14-12M124 36l14-12','#b86a2a',9)+C(61,22,5,'#fff')+C(139,22,5,'#fff')+P('M36 44q0-18 18-18t18 18Z','#d8701f')+P('M142 44v-16h20v16Z','#d81e3a');
