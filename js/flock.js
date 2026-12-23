@@ -5,6 +5,8 @@ const Flock=(()=>{
  const small=innerWidth<=600;
  const BASE=small?56:96,UNIT=BASE/96;
  const W=()=>document.documentElement.clientWidth,H=()=>document.body.clientHeight;
+ // the lowest a flamingo's feet may go: on phones, the top of the weather board
+ const FLOOR=()=>small?H()-(innerHeight-$('#board').getBoundingClientRect().top):H();
  const L1=44,L2=46,GY=300,HY=214,S=20,STANCE=.62,CYCLE=2*S/STANCE;
  // neck: two bezier segments from the body to the head: awake, asleep (folded back) and feeding (head upside down at the ground)
  const NA=[96,150,60,110,70,30,112,38,130,40,128,56,118,58],
@@ -44,8 +46,8 @@ const Flock=(()=>{
  function blockers(){return ['.sign','#slot','#board'].map(s=>{const r=$(s).getBoundingClientRect();return{l:r.left,r:r.right,t:r.top+scrollY,b:r.bottom+scrollY}})}
  const covered=(b,x,y,rs)=>{const c=box(b,x,y);return rs.some(r=>x+c.w*.6>r.l&&x-c.w*.6<r.r&&y-c.h*.75<r.b&&y-c.h*.2>r.t)};
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
- function freeSpot(b){const rs=blockers(),top=small?Math.min(H()-40,rs[1].b+50):Math.max(H()*.46,skyBottom()+60);let fallback=null;
-  for(let i=0;i<(small?250:90);i++){const x=rnd(22,W()-22),y=rnd(top,H()-8);
+ function freeSpot(b){const rs=blockers(),top=small?Math.min(FLOOR()-40,rs[1].b+50):Math.max(H()*.46,skyBottom()+60);let fallback=null;
+  for(let i=0;i<(small?250:90);i++){const x=rnd(22,W()-22),y=rnd(top,FLOOR()-(small?0:8));
    if(crowded(b,x,y))continue;
    if(!covered(b,x,y,rs))return{x,y};
    fallback=fallback||{x,y}}
@@ -74,7 +76,7 @@ const Flock=(()=>{
   if(M&&M.line&&(M.line==='jig'?kind==='kick':kind==='conga'))kind=M.line;
   if(kind==='heart')return startHearts();
   const crew=birds.filter(b=>onGround(b)&&!b.role&&!b.fixed).sort((a,c)=>a.x-c.x);if(crew.length<3)return;
-  const gap=Math.min(W()/(crew.length+.5),small?74:118),y=H()-(small?12:22);
+  const gap=Math.min(W()/(crew.length+.5),small?74:118),y=small?FLOOR():H()-22;
   let xs=crew.map((b,i)=>W()/2+gap*(i-(crew.length-1)/2));
   // a kick line that would stand behind the slot machine splits to either side of it
   const r=Slot.el.getBoundingClientRect(),half=Math.ceil(crew.length/2),g=Math.min(gap,(r.left-20)/half);
@@ -86,7 +88,7 @@ const Flock=(()=>{
  function startHearts(){
   const free=birds.filter(b=>onGround(b)&&!b.role&&!b.fixed).sort((a,c)=>a.x-c.x);if(free.length<2)return;
   const i=Math.floor(Math.random()*(free.length-1)),pair=[free[i],free[i+1]];
-  const y=H()-(small?14:30),sep=80*UNIT*1.05,cx=small?clamp(W()*rnd(.25,.75),70,W()-70):pickOne([W()*.18,W()*.8]);
+  const y=small?FLOOR()-2:H()-30,sep=80*UNIT*1.05,cx=small?clamp(W()*rnd(.25,.75),70,W()-70):pickOne([W()*.18,W()*.8]);
   if(birds.some(o=>!pair.includes(o)&&onGround(o)&&Math.abs(o.x-cx)<sep+30*UNIT&&Math.abs(o.y-y)<90*UNIT))return;
   line={kind:'heart',t:0,crew:pair};
   pair.forEach((b,k)=>{b.role='line';b.szWas=b.sz;b.sz=1;b.slot=cx+(k?sep/2:-sep/2);flyTo(b,b.slot,y,1.5,()=>{b.mode='heart';b.dir=k?-1:1},60)});
@@ -97,7 +99,7 @@ const Flock=(()=>{
   if(Slot.busy||Slot.idleFor()<12000)return;
   const free=birds.filter(b=>onGround(b)&&!b.role&&!b.fixed);if(!free.length)return;
   const b=pickOne(free),r=Slot.el.getBoundingClientRect();
-  const x=Math.min(W()-34,r.right+34),y=Math.min(H()-8,r.bottom+scrollY+(small?54:24));
+  const x=Math.min(W()-34,r.right+34),y=Math.min(FLOOR()-(small?0:8),r.bottom+scrollY+(small?54:24));
   if(birds.some(o=>o!==b&&onGround(o)&&hits(box(b,x,y),box(o,o.x,o.y))))return;
   b.role='gamble';
   flyTo(b,x,y,1.4,()=>{b.mode='gamble';b.dir=-1;b.timer=1.6;b.spun=false},50)}
@@ -192,7 +194,7 @@ const Flock=(()=>{
   const b={el,svg:q('svg'),bob:q('.bob'),top:q('.top'),neck:q('.neck'),head:q('.head'),eye:q('.eye'),zz:q('.zz'),pd:q('.puddle'),lf:q('.lf'),lb:q('.lb'),wn:q('.near'),wf:q('.far'),
    n,hh:0,lgp:0,hdp:0,fdp:0,tl:Math.random()<.5?0:1,ph:Math.random(),mv:0,sway:Math.random()*6,dir:1,v:45+Math.random()*40,sz:rnd(.9,1.12),x:-999,y:-999,mode:'idle',timer:rnd(.2,3),role:null,blocked:0};
   if(n===heroBird){b.hero=heroKind;b.sz*=1.18;el.dataset.hero=heroKind}
-  birds.push(b);const p=small?{x:W()*(n+.6)/(count+.2),y:H()-(n%2?14:42)}:freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;dress(b);
+  birds.push(b);const p=small?{x:W()*(n+.6)/(count+.2),y:FLOOR()-(n%2?0:28)}:freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;dress(b);
   q('svg').addEventListener('pointerdown',()=>{if(b.role==='line')endLine();startle(b);
    for(const o of birds)if(o!==b&&onGround(o)&&!o.role&&Math.hypot(o.x-b.x,o.y-b.y)<130)setTimeout(()=>startle(o),rnd(80,300))});
  }
@@ -228,7 +230,7 @@ const Flock=(()=>{
   // a cursor that holds still draws one curious bird over
   if(mouse.x>-900&&t-mouse.t>2500&&followed!==mouse.t&&mouse.y>skyBottom()){followed=mouse.t;
    const free=birds.filter(b=>onGround(b)&&!b.role&&!b.fixed&&b.mode!=='sleep'&&b.lgp<=0&&b.fdp<=0).sort((a,c)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(c.x-mouse.x,c.y-mouse.y));
-   const b=free[0];if(b){const x=clamp(mouse.x+(b.x<mouse.x?-55:55),30,W()-30),y=clamp(mouse.y+60,H()*.5,H()-8);if(!crowded(b,x,y)){b.tx=x;b.ty=y;b.mode='walk';b.blocked=0}}}
+   const b=free[0];if(b){const x=clamp(mouse.x+(b.x<mouse.x?-55:55),30,W()-30),y=clamp(mouse.y+60,H()*.5,FLOOR()-(small?0:8));if(!crowded(b,x,y)){b.tx=x;b.ty=y;b.mode='walk';b.blocked=0}}}
   for(const b of birds)update(b,dt,t);
   drawDragon();
   requestAnimationFrame(step)}
