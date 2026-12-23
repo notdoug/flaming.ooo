@@ -71,6 +71,7 @@ const City=(()=>{
  // fountains
  const jets=Array.from({length:17},(_,i)=>svgEl('path',{fill:'none',stroke:'#cfefff','stroke-width':2,'stroke-linecap':'round',opacity:.75},sky));
  let dance=0;
+ if(HOL.main&&HOL.main.water)jets.forEach(j=>j.setAttribute('stroke',HOL.main.water));
  function water(now){const on=now<dance;
   jets.forEach((j,i)=>{const x=784+i*7.6,h=on?14+44*Math.abs(Math.sin(now/300+i*.55))*(1-.35*Math.abs(Math.sin(now/900))):5+2*Math.sin(now/500+i),
    sway=on?Math.sin(now/420+i*.3)*14:0;
@@ -110,12 +111,20 @@ const City=(()=>{
  function fireworks(n){const h=sky.getBoundingClientRect().height;for(let i=0;i<n;i++)setTimeout(()=>FX.firework(rnd(.1,.9)*innerWidth,rnd(.12,.55)*h),i*320)}
  function shootingStar(){const s=document.createElement('div');s.className='shoot';s.style.left=rnd(10,70)+'vw';s.style.top=rnd(1,8)+'vh';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
  const ADS=['ALL YOU CAN EAT: NOTHING','FREE PARKING FOR FLAMINGOS','NOTHING: NOW 20% OFF','MARRY ME? (CIRCLE NOTHING)','LOOSE SLOTS · TIGHT LEGS','YOU ARE HERE. WHY?','WHAT HAPPENS HERE IS NOTHING'];
- let ad=Math.floor(Math.random()*ADS.length);
+ const SEASON=[HOL.main,...HOL.extras].filter(Boolean),QUIET=!!(HOL.main&&HOL.main.quiet);
+ if(SEASON.length){const theirs=SEASON.flatMap(t=>t.ads);if(!QUIET&&!SEASON.some(t=>t.key==='aprilfools'))theirs.push(ADS[0]);ADS.length=0;ADS.push(...theirs)}
+ let ad=0;
+ const SLEIGH='<svg viewBox="0 0 190 50" width="170"><path d="M6 14q0 20 18 20h30q14 0 16-14l-6 0q-4 8-14 6V14Z" fill="#d81e3a" stroke="#ffd54a" stroke-width="2"/><path d="M4 40h60q10 0 10-9" stroke="#ffd54a" stroke-width="3" fill="none"/><circle cx="32" cy="10" r="8" fill="#ffd2c4"/><path d="M24 8q6-14 20-2Z" fill="#d81e3a"/><circle cx="44" cy="6" r="3" fill="#fff"/><path d="M26 13q6 12 14 0Z" fill="#fff"/><path d="M22 18h20v12H22Z" fill="#d81e3a"/><path d="M66 24L96 22M126 24L140 22" stroke="#ffd54a" stroke-width="1.5"/>'+[96,140].map(x=>'<g transform="translate('+x+' 0)" stroke="#a8682a" stroke-linecap="round" fill="none"><ellipse cx="14" cy="27" rx="15" ry="8" fill="#a8682a"/><path d="M26 24L34 13" stroke-width="7"/><path d="M33 11l-4-9M31 6l-6-2M36 11l4-9M38 6l6-2" stroke="#e8c090" stroke-width="2"/><path d="M5 32l-6 12M12 34l-2 12M22 34l6 11M27 31l11 8" stroke-width="3"/><circle cx="39" cy="15" r="2.5" fill="#ff2a2a" stroke="none"/></g>').join('')+'</svg>';
  function plane(){const p=document.createElement('div');p.className='plane';
   p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><svg viewBox="0 0 64 28" width="52"><path d="M4 14Q10 8 40 9Q60 10 62 15Q56 20 36 20L12 19Z" fill="#eee"/><path d="M8 13L2 2H10L20 12Z" fill="#d81e3a"/><path d="M28 16L18 27H28L44 17Z" fill="#1f4fa8"/><circle cx="50" cy="13" r="2" fill="#1f4fa8"/></svg>';
-  document.body.appendChild(p);p.addEventListener('animationend',()=>p.remove())}
+  if(HOL.has('christmas')&&HOL.main.plane==='santa')p.querySelector('svg').outerHTML=SLEIGH;
+  document.body.appendChild(p);p.addEventListener('animationend',e=>{if(e.target===p)p.remove()})}
  if(!calm){setTimeout(plane,5000);setInterval(plane,47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
-  setInterval(()=>phase!=='day'&&!document.hidden&&Math.random()<.6&&fireworks(3),31000)}
+  setInterval(()=>!QUIET&&phase!=='day'&&!document.hidden&&Math.random()<.6&&fireworks(3),31000);
+  if(HOL.has('newyear'))setInterval(()=>!document.hidden&&fireworks(1),HOL.main.key==='newyear'?1400:5000);
+  else if(HOL.main&&HOL.main.sparks)setInterval(()=>!document.hidden&&fireworks(2),7000)}
+
+ if(HOL.has('newyear')&&!calm)setInterval(()=>{const n=HOL.nevada();if(n.month===1&&n.day===1&&n.hour===0&&n.minute<10&&!document.hidden){fireworks(5);FX.chips()}},2500);
 
  // ---- street traffic -------------------------------------------------------------
  const wheels=(a,b)=>[a,b].map(x=>'<circle cx="'+x+'" cy="34" r="7" fill="#0b0420" stroke="#6ff" stroke-width="2"/><circle cx="'+x+'" cy="34" r="2" fill="#fff"/>').join('');
@@ -136,20 +145,37 @@ const City=(()=>{
 
  // ---- flip board ------------------------------------------------------------------
  const LINES=['ABSOLUTELY NOTHING','STILL NOTHING','NOTHING, BUT LOUDER','FRESH HOT NOTHING','NOTHING (NO REFUNDS)','PREMIUM NOTHING','NOTHING SINCE 2026','ASK ABOUT NOTHING'];
- const N=Math.max(...LINES.map(l=>l.length)),flaps=$('#flaps'),cells=Array.from({length:N},()=>flaps.appendChild(document.createElement('b')));
+ const seasonal=SEASON.flatMap(t=>t.board);
+ if(seasonal.length){const base=QUIET?[]:LINES.slice(0,2);LINES.length=0;LINES.push(...seasonal,...base)}
+ // time left until the new year, on Nevada time
+ function countdown(){const n=HOL.nevada();if(n.month===1)return'HAPPY '+n.year;
+  let s=Math.max(0,(Date.UTC(n.year+1,0,1)-Date.UTC(n.year,n.month-1,n.day,n.hour,n.minute,n.second))/1000);
+  const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'D '+h+'H '+m+'M TO '+(n.year+1):h+'H '+m+'M '+Math.floor(s%60)+'S LEFT'}
+ const text=l=>l==='COUNTDOWN'?countdown():l;
+ const N=Math.max(20,...LINES.map(l=>l.length)),flaps=$('#flaps'),cells=Array.from({length:N},()=>flaps.appendChild(document.createElement('b')));
  const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
  let li=0;
  function show(text,animate){const s=text.padStart(text.length+Math.floor((N-text.length)/2)).padEnd(N);flaps.setAttribute('aria-label',text);
   cells.forEach((c,i)=>{const end=s[i]===' '?'':s[i];if(c.textContent===end)return;
    let n=animate?4+Math.floor(i/2)+Math.floor(Math.random()*4):0;
    (function flip(){if(n-->0){c.textContent=CH[Math.floor(Math.random()*CH.length)];c.classList.toggle('f');setTimeout(flip,55)}else c.textContent=end})()})}
- show(LINES[0],false);
- const next=()=>show(LINES[li=(li+1)%LINES.length],!calm);
+ show(text(LINES[0]),false);
+ const next=()=>show(text(LINES[li=(li+1)%LINES.length]),!calm);
+ setInterval(()=>{if(LINES[li]==='COUNTDOWN')show(countdown(),false)},1000);
  setInterval(next,6500);$('#board').addEventListener('click',next);
 
  // ---- sign: one dead bulb, one that can't make up its mind --------------------------
  const bulbs=document.querySelectorAll('.sign .bb circle');
  bulbs[7].classList.add('dead');bulbs[31].classList.add('flick');
+
+ const M=HOL.main;
+ if(M&&M.bulbs)bulbs.forEach((b,i)=>{if(!b.classList.contains('dead'))b.style.fill=M.bulbs[i%M.bulbs.length]});
+ if(M&&M.sky)document.body.style.background=M.sky;
+ // April Fools: the sign cannot spell its own name
+ if(HOL.has('aprilfools')){const name=[...document.querySelectorAll('.sign text')].find(t=>t.textContent==='FLAMING.OOO');
+  name.setAttribute('textLength',Math.round(name.getComputedTextLength()));name.setAttribute('lengthAdjust','spacingAndGlyphs');
+  const wrong=['FLAMNIGO.OOO','FLAMINGO.OOO','FLAMING.OOPS','GNIMALF.OOO'];let k=0;
+  setInterval(()=>{name.textContent=wrong[k++%wrong.length];setTimeout(()=>name.textContent='FLAMING.OOO',1800)},6000)}
 
  return{fireworks,plane}
 })();
