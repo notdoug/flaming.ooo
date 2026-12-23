@@ -36,14 +36,18 @@
  const skyArt=(html)=>{const g=skyG();g.innerHTML=html;return g};
  // strings across the top of the page stay shallow, and the plane flies under them
  function strip(d){d.style.width='100%';const v=d.firstChild;v.setAttribute('preserveAspectRatio','none');v.style.height=(small?22:36)+'px';document.documentElement.classList.add('strung')}
- // bulbs strung along the foot of the skyline
- function stringLights(colors){const g=skyG(),step=small?150:120;
-  for(const[y0,sag,r]of[[206,30,9],[118,34,7]]){let d='M0 '+y0;for(let x=0;x<1780;x+=step)d+='Q'+(x+step/2)+' '+(y0+sag)+' '+(x+step)+' '+y0;
-   svgEl('path',{d,fill:'none',stroke:'#2a6a40','stroke-width':3},g);
-   for(let x=15,i=0;x<1780;x+=30,i++){const k=(x%step)/step,y=y0+2*sag*k*(1-k),c=colors[i%colors.length];
-    svgEl('rect',{x:x-4,y:y-1,width:8,height:7,fill:'#2a4a36'},g);
-    const b=svgEl('path',{d:'M'+x+' '+(y+4)+'c'+(r*1.3)+' '+(r*.3)+' '+r+' '+(r*1.7)+' 0 '+(r*2.4)+'c'+(-r)+' '+(-r*.7)+' '+(-r*1.3)+' '+(-r*2.1)+' 0 '+(-r*2.4)+'Z',fill:c,class:'twinkle'},g);
-    b.style.animationDelay=-(i%5)*.25+'s';b.style.filter='drop-shadow(0 0 5px '+c+')'}}}
+ // one string of bulbs along the Strip and another along the foot of the page, by the snow
+ function bulbs(g,colors,y0,sag,r,step,width){let d='M0 '+y0;for(let x=0;x<width;x+=step)d+='Q'+(x+step/2)+' '+(y0+sag)+' '+(x+step)+' '+y0;
+  svgEl('path',{d,fill:'none',stroke:'#2a6a40','stroke-width':3},g);
+  for(let x=15,i=0;x<width;x+=30,i++){const k=(x%step)/step,y=y0+2*sag*k*(1-k),c=colors[i%colors.length];
+   svgEl('rect',{x:x-4,y:y-1,width:8,height:7,fill:'#2a4a36'},g);
+   const b=svgEl('path',{d:'M'+x+' '+(y+4)+'c'+(r*1.3)+' '+(r*.3)+' '+r+' '+(r*1.7)+' 0 '+(r*2.4)+'c'+(-r)+' '+(-r*.7)+' '+(-r*1.3)+' '+(-r*2.1)+' 0 '+(-r*2.4)+'Z',fill:c,class:'twinkle'},g);
+   b.style.animationDelay=-(i%5)*.25+'s';b.style.filter='drop-shadow(0 0 5px '+c+')'}}
+ function stringLights(colors){bulbs(skyG(),colors,118,34,7,small?150:120,1780);
+  const foot=document.createElement('div');foot.id='footlights';back.appendChild(foot);
+  const draw=()=>{foot.textContent='';const w=innerWidth,s=svgEl('svg',{viewBox:'0 0 '+w+' 44',width:w,height:44,overflow:'visible'},foot);
+   bulbs(s,colors,4,16,w<=600?6:8,w<=600?90:120,w)};
+  draw();addEventListener('resize',draw)}
  // large emblems standing along the Strip
  function emblems(icons){[150,430,640,1010,1300,1480,1690].forEach((x,i)=>{const t=svgEl('text',{x,y:236,'font-size':64,'text-anchor':'middle',class:'emblem'},skyG());t.textContent=icons[i%icons.length]})}
  function bunting(colors){let h='';const n=28;for(let i=0;i<n;i++){const x=i*1000/n,y=4+Math.abs(Math.sin(i*Math.PI/7))*14;h+=P('M'+x+' '+y+'h30l-15 30Z',colors[i%colors.length])}strip(put(back,'0 0 1000 60',h,innerWidth/(small?.55:1),'left:0;top:0',''))}
