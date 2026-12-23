@@ -101,6 +101,11 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 @media (max-width:600px){.sign{width:min(92vw,42vh);min-width:240px}
 #slot{--w:max(212px,min(300px,80vw,31vh));margin-top:1.8em}#call{font-size:11px;letter-spacing:2px}.cab{padding:.4em 1.2em .6em}.cab h2{margin-bottom:.2em}.reel{height:8.6em}.reel>div{transform:translateY(-6.8em)}#msg{margin:.35em 0;min-height:2em}
 #lever{top:1em;height:11.5em}#lever i{height:calc(7em * (1 - var(--pull) * .8))}}
+/* wide screens: a slightly smaller sign, a bigger game, and the sunset low by the street */
+@media (min-width:900px) and (min-height:500px){
+.sign{width:min(500px,42vh,40vw)}
+#slot{--w:min(580px,53vh,56vw);margin-top:14px}
+.sun{bottom:3vh}}
 /* holiday scenery */
 .flyer{display:block;width:var(--w);height:auto;filter:drop-shadow(0 0 8px #ffd54a99)}.plane.seasonal span{font-size:15px}.car.seasonal{width:calc(var(--w) * .9px)}.emblem{filter:drop-shadow(0 0 8px #fff9)}
 @media (max-width:600px){.flyer{width:calc(var(--w) * .55)}.plane.seasonal span{font-size:11px}.car.seasonal{width:calc(var(--w) * .62px)}}
