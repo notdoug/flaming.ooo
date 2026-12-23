@@ -37,15 +37,22 @@
  // strings across the top of the page stay shallow, and the plane flies under them
  function strip(d){d.style.width='100%';const v=d.firstChild;v.setAttribute('preserveAspectRatio','none');v.style.height=(small?22:36)+'px';document.documentElement.classList.add('strung')}
  // bulbs strung along the foot of the skyline
- function stringLights(colors){const g=skyG();let d='M0 214';for(let x=0;x<1780;x+=90)d+='Q'+(x+45)+' 236 '+(x+90)+' 214';
-  svgEl('path',{d,fill:'none',stroke:'#1d4a30','stroke-width':1.5},g);
-  for(let x=0;x<1780;x+=15){const k=(x%90)/90,y=214+44*k*(1-k)+3;const c=svgEl('circle',{cx:x,cy:y,r:3.4,fill:colors[(x/15)%colors.length],class:'twinkle'},g);c.style.animationDelay=-((x/15)%5)*.25+'s'}}
+ function stringLights(colors){const g=skyG(),step=small?150:120;
+  for(const[y0,sag,r]of[[206,30,9],[118,34,7]]){let d='M0 '+y0;for(let x=0;x<1780;x+=step)d+='Q'+(x+step/2)+' '+(y0+sag)+' '+(x+step)+' '+y0;
+   svgEl('path',{d,fill:'none',stroke:'#2a6a40','stroke-width':3},g);
+   for(let x=15,i=0;x<1780;x+=30,i++){const k=(x%step)/step,y=y0+2*sag*k*(1-k),c=colors[i%colors.length];
+    svgEl('rect',{x:x-4,y:y-1,width:8,height:7,fill:'#2a4a36'},g);
+    const b=svgEl('path',{d:'M'+x+' '+(y+4)+'c'+(r*1.3)+' '+(r*.3)+' '+r+' '+(r*1.7)+' 0 '+(r*2.4)+'c'+(-r)+' '+(-r*.7)+' '+(-r*1.3)+' '+(-r*2.1)+' 0 '+(-r*2.4)+'Z',fill:c,class:'twinkle'},g);
+    b.style.animationDelay=-(i%5)*.25+'s';b.style.filter='drop-shadow(0 0 5px '+c+')'}}}
+ // large emblems standing along the Strip
+ function emblems(icons){[150,430,640,1010,1300,1480,1690].forEach((x,i)=>{const t=svgEl('text',{x,y:236,'font-size':64,'text-anchor':'middle',class:'emblem'},skyG());t.textContent=icons[i%icons.length]})}
  function bunting(colors){let h='';const n=28;for(let i=0;i<n;i++){const x=i*1000/n,y=4+Math.abs(Math.sin(i*Math.PI/7))*14;h+=P('M'+x+' '+y+'h30l-15 30Z',colors[i%colors.length])}strip(put(back,'0 0 1000 60',h,innerWidth/(small?.55:1),'left:0;top:0',''))}
  const hangingRow=(art,vb,w,xs,drop)=>xs.forEach((x,i)=>put(back,vb,art,w,'left:'+x+'%;top:'+(drop||0)+'px','swing').style.animationDelay=-i*.7+'s');
 
  const SCENE={
   christmas(){stringLights(['#ff3b4f','#34e07a','#ffd54a','#6ff']);
-   for(const x of[300,620,1150,1520])skyArt('<g transform="translate('+x+' 190) scale(.34)">'+tree()+'</g>');
+   for(const x of[90,520,960,1420,1690])skyArt('<g transform="translate('+x+' 138) scale(.72)">'+tree()+'</g>');
+   for(const x of[330,1180])skyArt('<text x="'+x+'" y="236" font-size="76" text-anchor="middle">⛄</text>');
    put(ground,'0 -10 100 154',tree(),130,'left:1%;bottom:30px');put(ground,'0 -10 100 154',tree(),96,'right:2%;bottom:40px');put(ground,'0 -10 100 154',tree(),70,'left:12%;bottom:26px');
    scatter([['0 0 60 62',gift('#d81e3a','#ffd54a'),44,9,0],['0 0 60 62',gift('#1f4fa8','#fff'),34,6,-4],['0 0 60 62',gift('#1a8a4a','#ff4fa0'),40,88,0]],28)},
   newyear(){const g=skyG();const ball=svgEl('g',{},g);svgEl('circle',{cx:1712,cy:22,r:11,fill:'#fff',stroke:'#ffd54a','stroke-width':2,class:'twinkle'},ball);
@@ -57,7 +64,7 @@
     const t=demo?(performance.now()-demo)/6000:0;if(t>1.4){demo=0}ball.setAttribute('transform','translate(0 '+(Math.max(real,Math.min(1,t))*74).toFixed(1)+')')},100);
    bunting(['#ffd54a','#fff','#6ff','#ff4fa0'])},
   lunar(){hangingRow(lantern(),'0 0 60 92',52,[3,13,82,92]);
-   for(let x=130;x<1780;x+=190)skyArt('<g transform="translate('+x+' 172) scale(.55)">'+lantern()+'</g>');
+   for(let x=130;x<1780;x+=190)skyArt('<g transform="translate('+x+' 130) scale(1.1)">'+lantern()+'</g>');
    const cracker=d=>{const[x,y]=centre(d);for(let i=0;i<9;i++)setTimeout(()=>{FX.firework(x+rnd(-20,20),y-40+i*9)},i*130)};
    let s=L('M30 0V140','#8a5a2a',2);for(let i=0;i<8;i++)s+=P('M'+(i%2?31:11)+' '+(14+i*15)+'h18v11H'+(i%2?31:11)+'Z','#d81e3a','stroke="#ffd54a"');
    for(const x of[8,90])put(ground,'0 0 60 140',s,46,'left:'+x+'%;bottom:60px','','Light the firecrackers',cracker)},
@@ -103,7 +110,7 @@
    put(ground,'0 0 86 78',cat,76,'left:24%;bottom:22px','','Black cat',()=>{say('MEOW. NOTHING.');Sound.squawk()});
    // jack-o'-lanterns: a patch on each side, and a few along the skyline
    for(const[side,x,w,b]of[['left',1,96,26],['left',7,62,14],['left',10,44,48],['right',2,88,24],['right',9,58,16],['right',6,44,70]])put(ground,'0 0 70 66',pumpkin(true),w,side+':'+x+'%;bottom:'+b+'px','glowy');
-   for(const x of[130,420,700,900,1090,1330,1520,1700])skyArt('<g transform="translate('+x+' 209) scale(.48)">'+pumpkin(true)+'</g>');
+   for(const x of[130,420,700,900,1090,1330,1520,1700])skyArt('<g transform="translate('+x+' 182) scale(.9)">'+pumpkin(true)+'</g>');
    for(const c of['fog','fog two']){const f=document.createElement('div');f.className=c;ground.appendChild(f)}},
   thanksgiving(){for(const[x,w,b]of[[2,76,26],[8,48,16],[90,66,30]])put(ground,'0 0 70 66',pumpkin(false),w,'left:'+x+'%;bottom:'+b+'px');
    const feast=P('M10 50h180v14H10Z','#8a5a2a')+L('M26 64v34M174 64v34','#5a3418',9)+P('M18 44h164l8 10H10Z','#fff6e3')+'<ellipse cx="100" cy="36" rx="30" ry="18" fill="#b86a2a"/>'+L('M76 36l-14-12M124 36l14-12','#b86a2a',9)+C(61,22,5,'#fff')+C(139,22,5,'#fff')+P('M36 44q0-18 18-18t18 18Z','#d8701f')+P('M142 44v-16h20v16Z','#d81e3a');
@@ -122,6 +129,10 @@
  };
  function flags(solemn){corners('0 0 96 124',flag(solemn),88);for(const x of[12,84])put(ground,'0 0 96 124',flag(solemn),52,'left:'+x+'%;bottom:40px')}
  if(SCENE[M.key])SCENE[M.key]();
+ // every holiday dresses the Strip: big lights where it is festive, big emblems too
+ const EMBLEMS={newyear:['🌟','🍾','🎉'],mardigras:['🎭','⚜️','👑'],valentine:['💗','💘','🌹'],stpatrick:['🍀','🌈','🍀'],easter:['🥚','🐰','🌷','🐣'],aprilfools:['🤡','🙃','❓'],cinco:['🌵','🪅','🌮'],memorial:['🇺🇸'],veterans:['🇺🇸','🎖️'],flamingoday:['🦩','🌴'],july4:['🗽','🌟','🇺🇸'],laborday:['🌴','⛱️','🏄'],thanksgiving:['🦃','🌽','🍁'],hanukkah:['🕎','✡️','🔯']};
+ if(!M.quiet&&!['christmas','lunar','mardigras','aprilfools','halloween'].includes(M.key)&&M.bulbs)stringLights(M.bulbs);
+ if(EMBLEMS[M.key])emblems(EMBLEMS[M.key]);
 
  // ---- weather ------------------------------------------------------------------
  const kind=M.weather;if(!kind||calm)return;

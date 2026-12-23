@@ -26,7 +26,8 @@ const Flock=(()=>{
   if(x.length&&n>=7-2*x.length){const t=x[(n-7+2*x.length)>>1];return t.costumes[n%t.costumes.length]}
   return M&&M.costumes.length&&Math.random()<M.share?M.costumes[n%M.costumes.length]:null}
  function dress(b){let suit='',hat='',ghost=false;
-  const o=outfit(b.n);
+  // one of them goes all out; a full costume sits over everything, so that bird keeps its head up
+  const o=b.hero?{suit:RIDES.hero[b.hero],hat:'',ghost:true}:outfit(b.n);
   if(o){suit=o.suit;hat=o.hat.replace('YEAR',String(HOL.today.getUTCMonth()?HOL.today.getUTCFullYear()+1:HOL.today.getUTCFullYear()));ghost=!!o.ghost}
   else if(!M&&Math.random()<.22){const k=pickOne(Object.keys(COSTUME));suit=COSTUME[k][0];hat=COSTUME[k][1]}
   b.costume=hat||suit;b.ghost=ghost;
@@ -184,11 +185,13 @@ const Flock=(()=>{
 
  // ---- setup ----------------------------------------------------------------
  const count=7;
+ const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne([4,6]):-1;
  for(let n=0;n<count;n++){
   const el=document.createElement('div');el.className='walker';el.innerHTML=HTML;flock.appendChild(el);
   const q=s=>el.querySelector(s);
   const b={el,svg:q('svg'),bob:q('.bob'),top:q('.top'),neck:q('.neck'),head:q('.head'),eye:q('.eye'),zz:q('.zz'),pd:q('.puddle'),lf:q('.lf'),lb:q('.lb'),wn:q('.near'),wf:q('.far'),
    n,hh:0,lgp:0,hdp:0,fdp:0,tl:Math.random()<.5?0:1,ph:Math.random(),mv:0,sway:Math.random()*6,dir:1,v:45+Math.random()*40,sz:rnd(.9,1.12),x:-999,y:-999,mode:'idle',timer:rnd(.2,3),role:null,blocked:0};
+  if(n===heroBird){b.hero=heroKind;b.sz*=1.18;el.dataset.hero=heroKind}
   birds.push(b);const p=small?{x:W()*(n+.6)/(count+.2),y:H()-(n%2?14:42)}:freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;dress(b);
   q('svg').addEventListener('pointerdown',()=>{if(b.role==='line')endLine();startle(b);
    for(const o of birds)if(o!==b&&onGround(o)&&!o.role&&Math.hypot(o.x-b.x,o.y-b.y)<130)setTimeout(()=>startle(o),rnd(80,300))});

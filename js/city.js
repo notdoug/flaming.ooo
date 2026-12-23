@@ -114,14 +114,12 @@ const City=(()=>{
  const SEASON=[HOL.main,...HOL.extras].filter(Boolean),QUIET=!!(HOL.main&&HOL.main.quiet);
  if(SEASON.length){const theirs=SEASON.flatMap(t=>t.ads);if(!QUIET&&!SEASON.some(t=>t.key==='aprilfools'))theirs.push(ADS[0]);ADS.length=0;ADS.push(...theirs)}
  let ad=0;
- const SLEIGH='<svg viewBox="0 0 190 50" width="170"><path d="M6 14q0 20 18 20h30q14 0 16-14l-6 0q-4 8-14 6V14Z" fill="#d81e3a" stroke="#ffd54a" stroke-width="2"/><path d="M4 40h60q10 0 10-9" stroke="#ffd54a" stroke-width="3" fill="none"/><circle cx="32" cy="10" r="8" fill="#ffd2c4"/><path d="M24 8q6-14 20-2Z" fill="#d81e3a"/><circle cx="44" cy="6" r="3" fill="#fff"/><path d="M26 13q6 12 14 0Z" fill="#fff"/><path d="M22 18h20v12H22Z" fill="#d81e3a"/><path d="M66 24L96 22M126 24L140 22" stroke="#ffd54a" stroke-width="1.5"/>'+[96,140].map(x=>'<g transform="translate('+x+' 0)" stroke="#a8682a" stroke-linecap="round" fill="none"><ellipse cx="14" cy="27" rx="15" ry="8" fill="#a8682a"/><path d="M26 24L34 13" stroke-width="7"/><path d="M33 11l-4-9M31 6l-6-2M36 11l4-9M38 6l6-2" stroke="#e8c090" stroke-width="2"/><path d="M5 32l-6 12M12 34l-2 12M22 34l6 11M27 31l11 8" stroke-width="3"/><circle cx="39" cy="15" r="2.5" fill="#ff2a2a" stroke="none"/></g>').join('')+'</svg>';
- const WITCH='<svg viewBox="0 0 120 70" width="110" overflow="visible"><path d="M8 46L104 40" stroke="#a8682a" stroke-width="5" stroke-linecap="round"/><path d="M22 46L-4 32L2 46L-6 58L22 50Z" fill="#e8b02a"/><path d="M52 44Q40 20 66 20L78 42Z" fill="#3a1070" stroke="#c9a0ff" stroke-width="2"/><path d="M54 28Q30 24 16 34Q36 32 50 40Z" fill="#3a1070" stroke="#c9a0ff" stroke-width="1.5"/><circle cx="70" cy="17" r="8" fill="#8ae06a"/><path d="M76 18l9 4-9 2Z" fill="#8ae06a"/><ellipse cx="68" cy="11" rx="16" ry="3.5" fill="#17101f" stroke="#c9a0ff"/><path d="M59 10Q62-2 54-12Q76-6 78 10Z" fill="#17101f" stroke="#c9a0ff"/><path d="M68 40L86 52" stroke="#17101f" stroke-width="6" stroke-linecap="round"/></svg>';
  function plane(){const p=document.createElement('div');p.className='plane';
   p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><svg viewBox="0 0 64 28" width="52"><path d="M4 14Q10 8 40 9Q60 10 62 15Q56 20 36 20L12 19Z" fill="#eee"/><path d="M8 13L2 2H10L20 12Z" fill="#d81e3a"/><path d="M28 16L18 27H28L44 17Z" fill="#1f4fa8"/><circle cx="50" cy="13" r="2" fill="#1f4fa8"/></svg>';
-  if(HOL.has('christmas')&&HOL.main.plane==='santa')p.querySelector('svg').outerHTML=SLEIGH;
-  if(HOL.main&&HOL.main.plane==='witch')p.querySelector('svg').outerHTML=WITCH;
+  const towed=HOL.main&&RIDES.SKY[HOL.main.key];
+  if(towed){const[w,vb,art]=towed;p.classList.add('seasonal');p.querySelector('svg').outerHTML='<svg class="flyer" style="--w:'+w+'px" viewBox="'+vb+'" overflow="visible">'+art+'</svg>'}
   document.body.appendChild(p);p.addEventListener('animationend',e=>{if(e.target===p)p.remove()})}
- if(!calm){setTimeout(plane,5000);setInterval(plane,47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
+ if(!calm){setTimeout(plane,HOL.main?1500:5000);setInterval(plane,HOL.main?30000:47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
   setInterval(()=>!QUIET&&phase!=='day'&&!document.hidden&&Math.random()<.6&&fireworks(3),31000);
   if(HOL.has('newyear'))setInterval(()=>!document.hidden&&fireworks(1),HOL.main.key==='newyear'?1400:5000);
   else if(HOL.main&&HOL.main.sparks)setInterval(()=>!document.hidden&&fireworks(2),7000)}
@@ -135,15 +133,16 @@ const City=(()=>{
   [110,bird+'<path d="M2 24L12 20H38L40 24H60L68 13L71 14L65 24L104 26L108 33H2Z" fill="#ff4fa0" stroke="#ffd9ea" stroke-width="1.5"/><path d="M2 24L0 16L12 24" fill="#ff4fa0"/>'+wheels(24,86)],
   [170,'<path d="M2 32V18L14 10H138L152 20L166 23L168 32Z" fill="#f4f0ff" stroke="#6ff" stroke-width="1.5"/>'+[18,42,66,90,114].map(x=>'<rect x="'+x+'" y="14" width="19" height="8" rx="2" fill="#2a1b55"/>').join('')+wheels(28,142)],
   [100,'<path d="M2 32V22L18 20L30 9H66L80 20L97 23V32Z" fill="#ffd54a" stroke="#fff" stroke-width="1.5"/><path d="M33 13H47V20H25ZM51 13H64L74 20H51Z" fill="#2a1b55"/><rect x="40" y="3" width="18" height="6" fill="#fff"/>'+wheels(23,77)]];
+ const rides=HOL.main&&RIDES.STREET[HOL.main.key];
  let ci2=0;
  function drive(){const st=$('#street');if(st.children.length||document.hidden)return;
-  const[w,art]=CARS[ci2++%CARS.length],back=Math.random()<.5,c=document.createElement('div');
+  const list=rides||CARS,[w,art]=list[ci2++%list.length],back=Math.random()<.5,c=document.createElement('div');
   c.className='car'+(back?' back':'');c.style.setProperty('--w',w);
-  c.innerHTML='<svg viewBox="0 0 '+w+' 42">'+art+'</svg>';c.querySelector('svg').addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});
+  c.innerHTML='<svg viewBox="0 0 '+w+' '+(rides?60:42)+'" overflow="visible">'+art+'</svg>';if(rides)c.classList.add('seasonal');c.querySelector('svg').addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});
   st.appendChild(c);c.addEventListener('animationend',e=>{if(e.target===c)c.remove()})}
  function placeStreet(){$('#street').style.top=(sky.getBoundingClientRect().bottom+scrollY-4)+'px'}
  addEventListener('resize',placeStreet);placeStreet();
- if(!calm){setTimeout(drive,2500);setInterval(drive,13000)}
+ if(!calm){setTimeout(drive,rides?600:2500);setInterval(drive,rides?9000:13000)}
 
  // ---- flip board ------------------------------------------------------------------
  const LINES=['ABSOLUTELY NOTHING','STILL NOTHING','NOTHING, BUT LOUDER','FRESH HOT NOTHING','NOTHING (NO REFUNDS)','PREMIUM NOTHING','NOTHING SINCE 2026','ASK ABOUT NOTHING'];
