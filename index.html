@@ -144,9 +144,10 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
 #ground{position:fixed;left:0;bottom:0;width:100%;height:calc(var(--ground) + 8px);z-index:1;pointer-events:none;fill:#c98a5e}html.snowy #ground{fill:#eef4ff}
 :root{--ground:54px}body{padding-bottom:calc(var(--ground) + 44px)}#footlights{position:fixed;bottom:var(--ground)}#call{bottom:calc(var(--ground) + 48px)}
 #board{position:fixed;left:50%;bottom:10px;translate:-50% 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320e6;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
+#wx{display:flex;align-items:center;gap:4px;color:#ffe;letter-spacing:0}#wx:has(b:empty){display:none}#wxicon{display:flex}#wxicon svg{width:1.4em;height:1.4em}
 #flaps{display:flex;gap:1px}#flaps b{width:clamp(11px,3.6vw,15px);height:1.5em;line-height:1.5em;background:linear-gradient(#2a1b55 49%,#08021a 50%,#1c1040 52%);border-radius:2px;color:#ffe;font-weight:700;letter-spacing:0;text-shadow:none}#flaps b.f{filter:brightness(1.5)}
 @media (max-width:899px){:root{--ground:100px}#board{bottom:62px}}
-@media (max-width:600px){#board{gap:6px;letter-spacing:1px;font-size:11px;padding:3px 6px}#flaps b{width:11px}}
+@media (max-width:600px){#board{gap:5px;letter-spacing:0;font-size:11px;padding:3px 5px}#flaps b{width:10px}}
 @media (min-width:900px) and (min-height:500px){#slot{--w:min(580px,48vh,56vw);margin-top:8px}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
@@ -173,10 +174,10 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
 </div>
 <div id=street></div>
 <svg id=ground viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V12Q100 0 220 9T460 8T700 11T940 5T1200 10V100Z"/></svg>
-<div id=board title="Flip the board"><span>WEATHER:</span><div id=flaps aria-live=off></div></div>
+<div id=board title="Flip the board"><span>WEATHER:</span><span id=wx><i id=wxicon></i><b id=wxtemp></b></span><div id=flaps aria-live=off></div></div>
 <div class=bar><span class=cl id=views hidden></span><button class=cl id=fbopen type=button hidden>feedback</button><a class=cl href="changelog/">changelog</a></div>
 <dialog id=fb aria-labelledby=fbh><form><h2 id=fbh>Tell the lead flamingo</h2><label>What is it?<select name=kind><option value=feature>Feature request</option><option value=bug>Bug report</option></select></label><label>Details<textarea name=text rows=5 maxlength=2000 required></textarea></label><label>Your email (optional, for a reply)<input name=contact maxlength=120 autocomplete=email></label><label class=hp aria-hidden=true>Leave empty<input name=website tabindex=-1 autocomplete=off></label><p id=fbnote role=status></p><div class=row><button id=fbclose type=button>close</button><button id=fbsend>send</button></div></form></dialog>
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js?v=1223w></script><script src=js/holidays.js?v=1223w></script><script src=js/rides.js?v=1223w></script><script src=js/slot.js?v=1223w></script><script src=js/games.js?v=1223w></script><script src=js/weather.js?v=1223w></script><script src=js/city.js?v=1223w></script><script src=js/flock.js?v=1223w></script><script src=js/decor.js?v=1223w></script><script src=js/choppers.js?v=1223w></script><script src=js/visitors.js?v=1223w></script>
+<script src=js/fx.js?v=1223x></script><script src=js/holidays.js?v=1223x></script><script src=js/rides.js?v=1223x></script><script src=js/slot.js?v=1223x></script><script src=js/games.js?v=1223x></script><script src=js/weather.js?v=1223x></script><script src=js/city.js?v=1223x></script><script src=js/flock.js?v=1223x></script><script src=js/decor.js?v=1223x></script><script src=js/choppers.js?v=1223x></script><script src=js/visitors.js?v=1223x></script>

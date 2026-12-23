@@ -176,13 +176,24 @@ function moods(hour){const s=now.sky.toLowerCase(),t=now.temp,m=[t>=105?'inferno
  if(now.hum!=null){if(now.hum<=12)m.push('dry');else if(now.hum>=55)m.push('humid')}
  if(hour>=22||hour<5)m.push('night');else if(hour<9)m.push('morning');
  return m}
-// the plain reading, so the joke has a number to go with it
-function report(){const s=now.sky.toUpperCase(),full=now.temp+'° '+(s||'IN VEGAS');
- return full.length<=20?full:now.temp+'° AT THE AIRPORT'}
-let n=0,turn=0;
-// next board line, or null until there is a fresh reading
-function next(hour){if(!now||Date.now()-at>3*3600e3)return null;
- if(n++%4===0)return report();
- const m=moods(hour);return draw(m[turn++%m.length])}
-return{next,report:()=>now&&report(),BANK}
+// the icon beside the temperature
+const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const CLOUD=(y,c)=>'<path d="M7 '+y+'h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 '+y+'Z" stroke="'+c+'"/>';
+const ICON={sun:'<circle cx="12" cy="12" r="4.5" fill="#ffd54a" stroke="#ffd54a"/><path stroke="#ffd54a" d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M5 19l1.8-1.8M17.2 6.8L19 5"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="#cfd8ff" stroke="#cfd8ff"/>',
+ cloud:CLOUD(18,'#dfe8ff'),
+ rain:CLOUD(15,'#dfe8ff')+'<path stroke="#6fd0ff" d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>',
+ storm:CLOUD(14,'#dfe8ff')+'<path stroke="#ffd54a" d="M13 14l-3 4.5h4L11 23"/>',
+ snow:CLOUD(15,'#dfe8ff')+'<path stroke="#fff" stroke-width="3" d="M8 19.5h.01M12 21.5h.01M16 19.5h.01"/>',
+ wind:'<path stroke="#9ff" d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+ dust:'<path stroke="#e0a870" d="M4 7h12M8 11h12M3 15h13M7 19h11"/>'};
+const sky=()=>{const s=now.sky.toLowerCase();return/thunder/.test(s)?'storm':/snow|sleet|ice/.test(s)?'snow':/rain|drizzle|shower/.test(s)?'rain':/dust|sand|haze|smoke/.test(s)?'dust':/overcast|mostly cloudy|fog|^cloudy/.test(s)?'cloud':null};
+// temperature and icon for the label, or null until there is a fresh reading
+function reading(hour){if(!now||Date.now()-at>3*3600e3)return null;
+ const k=sky()||(now.wind>=18?'wind':hour>=19||hour<6?'moon':'sun');
+ return{temp:now.temp+'°',icon:svg(ICON[k]),sky:now.sky.toUpperCase()}}
+let turn=0;
+// next joke, or null until there is a fresh reading
+function next(hour){if(!reading(hour))return null;const m=moods(hour);return draw(m[turn++%m.length])}
+return{next,reading,BANK}
 })();

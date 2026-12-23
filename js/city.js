@@ -152,8 +152,10 @@ const City=(()=>{
   cells.forEach((c,i)=>{const end=s[i]===' '?'':s[i];if(c.textContent===end)return;
    let n=animate?4+Math.floor(i/2)+Math.floor(Math.random()*4):0;
    (function flip(){if(n-->0){c.textContent=CH[Math.floor(Math.random()*CH.length)];c.classList.toggle('f');setTimeout(flip,55)}else c.textContent=end})()})}
- // solemn holidays get the reading without the jokes
- const next=()=>show((QUIET?Weather.report():Weather.next(HOL.nevada().hour))||'CHECKING THE SKY',!calm);
+ // temperature and icon sit by the label; the flaps carry the joke. Solemn holidays get the plain sky instead.
+ const next=()=>{const h=HOL.nevada().hour,r=Weather.reading(h);
+  if(r){$('#wxicon').innerHTML=r.icon;$('#wxtemp').textContent=r.temp}
+  show((r&&(QUIET?r.sky.slice(0,N):Weather.next(h)))||'CHECKING THE SKY',!calm)};
  show('CHECKING THE SKY',false);
  setTimeout(next,1500);setInterval(next,6500);$('#board').addEventListener('click',next);
 
