@@ -114,7 +114,8 @@ const City=(()=>{
  const SEASON=[HOL.main,...HOL.extras].filter(Boolean),QUIET=!!(HOL.main&&HOL.main.quiet);
  if(SEASON.length){const theirs=SEASON.flatMap(t=>t.ads);if(!QUIET&&!SEASON.some(t=>t.key==='aprilfools'))theirs.push(ADS[0]);ADS.length=0;ADS.push(...theirs)}
  let ad=0;
- function plane(){const p=document.createElement('div');p.className='plane';
+ // one flyer at a time, and none while the tab is hidden: flights don't move there, so they'd all set off stacked
+ function plane(){if(document.hidden||document.querySelector('.plane'))return;const p=document.createElement('div');p.className='plane';
   p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><svg viewBox="0 0 64 28" width="52"><path d="M4 14Q10 8 40 9Q60 10 62 15Q56 20 36 20L12 19Z" fill="#eee"/><path d="M8 13L2 2H10L20 12Z" fill="#d81e3a"/><path d="M28 16L18 27H28L44 17Z" fill="#1f4fa8"/><circle cx="50" cy="13" r="2" fill="#1f4fa8"/></svg>';
   const towed=HOL.main&&RIDES.SKY[HOL.main.key];
   if(towed){const[w,vb,art]=towed;p.classList.add('seasonal');p.querySelector('svg').outerHTML='<svg class="flyer" style="--w:'+w+'px" viewBox="'+vb+'" overflow="visible">'+art+'</svg>'}
