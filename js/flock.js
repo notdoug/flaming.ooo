@@ -41,7 +41,7 @@ const Flock=(()=>{
  const hits=(a,c)=>Math.abs(a.x-c.x)<a.w+c.w&&a.y-a.h<c.y&&c.y-c.h<a.y;
  const onGround=b=>b.mode!=='fly'&&b.mode!=='away';
  const crowded=(b,x,y)=>birds.some(o=>o!==b&&onGround(o)&&(hits(box(b,x,y),box(o,o.x,o.y))||(o.mode==='walk'&&hits(box(b,x,y),box(o,o.tx,o.ty)))));
- function blockers(){return ['.sign','#slot'].map(s=>{const r=$(s).getBoundingClientRect();return{l:r.left,r:r.right,t:r.top+scrollY,b:r.bottom+scrollY}})}
+ function blockers(){return ['.sign','#slot','#board'].map(s=>{const r=$(s).getBoundingClientRect();return{l:r.left,r:r.right,t:r.top+scrollY,b:r.bottom+scrollY}})}
  const covered=(b,x,y,rs)=>{const c=box(b,x,y);return rs.some(r=>x+c.w*.6>r.l&&x-c.w*.6<r.r&&y-c.h*.75<r.b&&y-c.h*.2>r.t)};
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
  function freeSpot(b){const rs=blockers(),top=small?Math.min(H()-40,rs[1].b+50):Math.max(H()*.46,skyBottom()+60);let fallback=null;

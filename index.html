@@ -140,6 +140,13 @@ body[data-time=sunset]{background:linear-gradient(#1b0f4a 0,#5a2478 35%,#c43a7a 
 body[data-time=day] .stars{opacity:0;animation:none}body[data-time=sunset] .stars,body[data-time=dawn] .stars{opacity:.12;animation:none}
 body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=dawn] .sun{opacity:.55}
 @media (prefers-reduced-motion:reduce){.sign .bb,.sign .star,.stars,.puddle i{animation:none}}
+/* flip board: centered along the bottom, in the snow when there is any */
+#board{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320e6;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
+#flaps{display:flex;gap:1px}#flaps b{width:clamp(11px,3.6vw,15px);height:1.5em;line-height:1.5em;background:linear-gradient(#2a1b55 49%,#08021a 50%,#1c1040 52%);border-radius:2px;color:#ffe;font-weight:700;letter-spacing:0;text-shadow:none}#flaps b.f{filter:brightness(1.5)}
+body{padding-bottom:84px}
+#drift{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+@media (max-width:899px){#board{bottom:64px}body{padding-bottom:138px}#call{bottom:104px}}
+@media (max-width:600px){#board{gap:6px;letter-spacing:1px;font-size:11px;padding:3px 6px}#flaps b{width:11px}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
 <svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/></symbol></svg>
@@ -164,9 +171,10 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
  <div id=lever aria-hidden=true><i></i></div>
 </div>
 <div id=street></div>
+<div id=board title="Flip the board"><span>NOW SERVING:</span><div id=flaps aria-live=off></div></div>
 <div class=bar><span class=cl id=views hidden></span><button class=cl id=fbopen type=button hidden>feedback</button><a class=cl href="changelog/">changelog</a></div>
 <dialog id=fb aria-labelledby=fbh><form><h2 id=fbh>Tell the lead flamingo</h2><label>What is it?<select name=kind><option value=feature>Feature request</option><option value=bug>Bug report</option></select></label><label>Details<textarea name=text rows=5 maxlength=2000 required></textarea></label><label>Your email (optional, for a reply)<input name=contact maxlength=120 autocomplete=email></label><label class=hp aria-hidden=true>Leave empty<input name=website tabindex=-1 autocomplete=off></label><p id=fbnote role=status></p><div class=row><button id=fbclose type=button>close</button><button id=fbsend>send</button></div></form></dialog>
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js?v=1223d></script><script src=js/holidays.js?v=1223d></script><script src=js/rides.js?v=1223d></script><script src=js/slot.js?v=1223d></script><script src=js/games.js?v=1223d></script><script src=js/city.js?v=1223d></script><script src=js/flock.js?v=1223d></script><script src=js/decor.js?v=1223d></script><script src=js/choppers.js?v=1223d></script><script src=js/visitors.js?v=1223d></script>
+<script src=js/fx.js?v=1223w></script><script src=js/holidays.js?v=1223w></script><script src=js/rides.js?v=1223w></script><script src=js/slot.js?v=1223w></script><script src=js/games.js?v=1223w></script><script src=js/weather.js?v=1223w></script><script src=js/city.js?v=1223w></script><script src=js/flock.js?v=1223w></script><script src=js/decor.js?v=1223w></script><script src=js/choppers.js?v=1223w></script><script src=js/visitors.js?v=1223w></script>

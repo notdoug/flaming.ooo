@@ -1,4 +1,4 @@
-// The city: Nevada time of day, clickable skyline, Sphere eye, sky traffic, street traffic, sign bulbs.
+// The city: Nevada time of day, clickable skyline, Sphere eye, sky traffic, street traffic, flip board, sign bulbs.
 'use strict';
 const City=(()=>{
  const sky=$('.sky');
@@ -144,6 +144,30 @@ const City=(()=>{
  function placeStreet(){$('#street').style.top=(sky.getBoundingClientRect().bottom+scrollY-4)+'px'}
  addEventListener('resize',placeStreet);placeStreet();
  if(!calm){setTimeout(drive,rides?600:2500);setInterval(drive,rides?9000:13000)}
+
+ // ---- flip board ------------------------------------------------------------------
+ const LINES=['ABSOLUTELY NOTHING','STILL NOTHING','NOTHING, BUT LOUDER','FRESH HOT NOTHING','NOTHING (NO REFUNDS)','PREMIUM NOTHING','NOTHING SINCE 2026','ASK ABOUT NOTHING'];
+ const seasonal=SEASON.flatMap(t=>t.board);
+ if(seasonal.length){const base=QUIET?[]:LINES.slice(0,2);LINES.length=0;LINES.push(...seasonal,...base)}
+ // time left until the new year, on Nevada time
+ function countdown(){const n=HOL.nevada();if(n.month===1)return'HAPPY '+n.year;
+  let s=Math.max(0,(Date.UTC(n.year+1,0,1)-Date.UTC(n.year,n.month-1,n.day,n.hour,n.minute,n.second))/1000);
+  const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'D '+h+'H '+m+'M TO '+(n.year+1):h+'H '+m+'M '+Math.floor(s%60)+'S LEFT'}
+ const text=l=>l==='COUNTDOWN'?countdown():l;
+ const N=Math.max(20,...LINES.map(l=>l.length)),flaps=$('#flaps'),cells=Array.from({length:N},()=>flaps.appendChild(document.createElement('b')));
+ const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+ let li=0;
+ function show(text,animate){const s=text.padStart(text.length+Math.floor((N-text.length)/2)).padEnd(N);flaps.setAttribute('aria-label',text);
+  cells.forEach((c,i)=>{const end=s[i]===' '?'':s[i];if(c.textContent===end)return;
+   let n=animate?4+Math.floor(i/2)+Math.floor(Math.random()*4):0;
+   (function flip(){if(n-->0){c.textContent=CH[Math.floor(Math.random()*CH.length)];c.classList.toggle('f');setTimeout(flip,55)}else c.textContent=end})()})}
+ // mostly weather; every fifth flip is one of the board's own lines. Solemn holidays get no jokes.
+ let cur=LINES[0],flips=0;
+ function pick(){const w=!QUIET&&++flips%5?Weather.next(HOL.nevada().hour):null;return w||LINES[li=(li+1)%LINES.length]}
+ show(text(cur),false);
+ const next=()=>show(text(cur=pick()),!calm);
+ setInterval(()=>{if(cur==='COUNTDOWN')show(countdown(),false)},1000);
+ setInterval(next,6500);$('#board').addEventListener('click',next);
 
  // ---- sign: one dead bulb, one that can't make up its mind --------------------------
  const bulbs=document.querySelectorAll('.sign .bb circle');
