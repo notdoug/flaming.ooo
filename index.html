@@ -12,7 +12,8 @@ h1{font-size:clamp(38px,9.5vw,84px);margin:0;font-weight:400;letter-spacing:4px;
 .walker{position:fixed;left:0;top:0;width:96px;pointer-events:none;will-change:transform}
 .walker svg{display:block;width:100%;filter:drop-shadow(0 0 10px #ff4fa0);transform-origin:50% 100%}
 .walker .bob{transform-origin:50% 100%;position:relative}.zz{position:absolute;top:4%;left:62%;pointer-events:none;opacity:0;transition:opacity .4s}.walker.sleep .zz{opacity:1}.zz b{position:absolute;left:0;top:0;font:700 20px Georgia,serif;color:#dff;text-shadow:0 0 8px #0ff;opacity:0;animation:zf 3s linear infinite}.zz b:nth-child(2){animation-delay:1s}.zz b:nth-child(3){animation-delay:2s}@keyframes zf{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translate(18px,-44px) scale(1.2);opacity:0}}
-.cl{position:fixed;right:14px;bottom:10px;z-index:40;color:#9ff;font-size:12px;letter-spacing:2px;text-decoration:none;text-shadow:0 0 8px #0ff;opacity:.7}.cl:hover{opacity:1}
+.bar{position:fixed;right:14px;bottom:10px;z-index:40;display:flex;align-items:center;gap:12px}.cl{font:12px 'Courier New',monospace;color:#9ff;letter-spacing:2px;text-decoration:none;text-shadow:0 0 8px #0ff;opacity:.7;background:none;border:0;padding:0}a.cl:hover,button.cl:hover{opacity:1;cursor:pointer}.cl[hidden]{display:none}
+#fb{width:min(360px,92vw);background:#12062e;color:#fff;border:2px solid #0ff;border-radius:10px;box-shadow:0 0 24px #0ff8;padding:16px;text-align:left;font:14px 'Courier New',monospace}#fb::backdrop{background:#000a}#fb h2{margin:0 0 10px;font-size:15px;letter-spacing:2px;color:#9ff}#fb label{display:block;margin:0 0 10px}#fb select,#fb textarea,#fb input{display:block;width:100%;margin-top:4px;background:#08021a;color:#fff;border:1px solid #7b2ff7;border-radius:4px;padding:6px;font:16px 'Courier New',monospace}#fb .hp{position:absolute;left:-999em}#fb .row{display:flex;gap:10px;justify-content:flex-end}#fb button{font:inherit;background:none;color:#9ff;border:1px solid #9ff;border-radius:4px;padding:5px 14px;cursor:pointer}#fbsend{background:#ff3d8b!important;border-color:#ff3d8b!important;color:#fff!important}#fbnote{min-height:1.4em;margin:0 0 6px;color:#ffd54a}
 .sign{display:block;width:min(570px,92vw);margin:0 auto;overflow:visible;filter:drop-shadow(0 0 26px #ffb84a55)}
 .sign .bb{filter:drop-shadow(0 0 3px #ffc830) drop-shadow(0 0 7px #ffb000);animation:ch .9s steps(1) infinite}.sign .b2{animation-delay:-.3s}.sign .b3{animation-delay:-.6s}@keyframes ch{0%{opacity:1}33%{opacity:.22}}
 .sign .star{filter:drop-shadow(0 0 10px #ff3a1f);animation:st 1.6s ease-in-out infinite alternate}@keyframes st{to{filter:drop-shadow(0 0 20px #ff3a1f) brightness(1.18)}}
@@ -90,7 +91,7 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-radius:6px;padding:2px 7px}
 .strung .plane{top:46px}
 .decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}#decor{z-index:2}#decor-back{z-index:1}.decor:not([id]){z-index:2}
-#footlights{position:absolute;left:0;bottom:30px;height:44px}@media (max-width:600px){#footlights{bottom:22px}}.prop{position:absolute}.prop>svg{display:block;width:100%;filter:drop-shadow(0 0 6px #0008)}
+#footlights{position:absolute;left:0;bottom:30px;height:44px}@media (max-width:600px){#footlights{bottom:22px}}@media (max-width:600px){.bar{bottom:34px;gap:8px}}.prop{position:absolute}.prop>svg{display:block;width:100%;filter:drop-shadow(0 0 6px #0008)}
 .prop.click{pointer-events:auto;cursor:pointer}.prop.click:focus-visible{outline:2px solid #6ff}
 .prop.glowy>svg{filter:drop-shadow(0 0 12px #ffb020aa)}.prop.moon>svg{filter:drop-shadow(0 0 26px #fff3c4)}
 .prop.egg{transition:transform .3s,opacity .3s}.prop.egg.got{opacity:.3;transform:translateY(-10px)}
@@ -142,8 +143,9 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
  <div id=lever aria-hidden=true><i></i></div>
 </div>
 <div id=street></div>
-<a class=cl href="changelog/">changelog</a>
+<div class=bar><span class=cl id=views hidden></span><button class=cl id=fbopen type=button hidden>feedback</button><a class=cl href="changelog/">changelog</a></div>
+<dialog id=fb aria-labelledby=fbh><form><h2 id=fbh>Tell the lead flamingo</h2><label>What is it?<select name=kind><option value=feature>Feature request</option><option value=bug>Bug report</option></select></label><label>Details<textarea name=text rows=5 maxlength=2000 required></textarea></label><label>Your email (optional, for a reply)<input name=contact maxlength=120 autocomplete=email></label><label class=hp aria-hidden=true>Leave empty<input name=website tabindex=-1 autocomplete=off></label><p id=fbnote role=status></p><div class=row><button id=fbclose type=button>close</button><button id=fbsend>send</button></div></form></dialog>
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js></script><script src=js/holidays.js></script><script src=js/rides.js></script><script src=js/slot.js></script><script src=js/city.js></script><script src=js/flock.js></script><script src=js/decor.js></script><script src=js/choppers.js></script>
+<script src=js/fx.js></script><script src=js/holidays.js></script><script src=js/rides.js></script><script src=js/slot.js></script><script src=js/city.js></script><script src=js/flock.js></script><script src=js/decor.js></script><script src=js/choppers.js></script><script src=js/visitors.js></script>
