@@ -46,7 +46,7 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 #call{position:relative;z-index:4;height:0;color:#ffd54a;text-shadow:0 0 10px #ff4fa0;letter-spacing:4px;font-size:14px;pointer-events:none}
 /* slot machine */
 #slot{--w:max(240px,min(340px,86vw,37vh));font-size:calc(var(--w) / 34);position:relative;z-index:4;width:34em;margin:1.8em auto 0}
-.cab{position:relative;width:29em;margin:0 0 0 1em;padding:.7em 1.2em 1em;border-radius:3em 3em 1.2em 1.2em;background:linear-gradient(160deg,#ff4f8f,#d81e3a 45%,#8a0f3a);border:.35em solid #ffc23a;box-shadow:0 0 1.6em #ff4fa0aa,inset 0 0 1.2em #0006}
+.cab{position:relative;width:29em;margin:0 0 0 2.5em;padding:.7em 1.2em 1em;border-radius:3em 3em 1.2em 1.2em;background:linear-gradient(160deg,#ff4f8f,#d81e3a 45%,#8a0f3a);border:.35em solid #ffc23a;box-shadow:0 0 1.6em #ff4fa0aa,inset 0 0 1.2em #0006}
 .cab h2{margin:0 0 .4em;font:900 1.7em Montserrat,sans-serif;letter-spacing:.18em;color:#fff6e3;text-shadow:0 0 .4em #ffb000}
 .reels{display:flex;gap:.5em;padding:.5em;background:#2a0616;border-radius:1em;box-shadow:inset 0 0 1em #000}
 .reel{flex:1;height:10.4em;overflow:hidden;border-radius:.6em;background:#fff6e3;position:relative}
@@ -56,7 +56,7 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 #msg{margin:.6em 0 .5em;min-height:2.4em;display:flex;align-items:center;justify-content:center;font-size:max(11px,1em);line-height:1.2;color:#fff6e3;letter-spacing:.02em;background:#2a0616;border-radius:.5em;padding:0 .5em}
 #pull{font:900 max(13px,1.3em) Montserrat,sans-serif;letter-spacing:.14em;color:#7a0030;background:linear-gradient(#ffe9a8,#ffc23a);border:0;border-radius:2em;padding:.45em 2.4em;cursor:pointer;box-shadow:0 .22em 0 #a8740a}
 #pull:active{transform:translateY(.15em);box-shadow:0 .07em 0 #a8740a}#pull:disabled{opacity:.6;cursor:default}#pull:focus-visible{outline:3px solid #6ff}
-#lever{--pull:0;position:absolute;right:0;top:2em;width:4em;height:13em;cursor:grab;touch-action:none}
+#lever{--pull:0;position:absolute;right:-1.5em;top:2em;width:4em;height:13em;cursor:grab;touch-action:none}
 #lever:before{content:"";position:absolute;left:0;bottom:2em;width:2.4em;height:2.4em;border-radius:0 1em 1em 0;background:#ffc23a}
 #lever i{position:absolute;left:1.5em;bottom:3em;width:.8em;height:calc(8.5em * (1 - var(--pull) * .8));background:linear-gradient(90deg,#ddd,#888);border-radius:.4em;transition:height .18s}
 #lever i:after{content:"";position:absolute;left:-1em;top:-1.6em;width:2.8em;height:2.8em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff2e83 35%,#8a0040);box-shadow:0 0 .8em #ff4fa0}
@@ -105,17 +105,17 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 #board{flex-wrap:nowrap;gap:6px;letter-spacing:1px;font-size:11px;padding:3px 6px;margin-top:0}#flaps b{width:11px}
 #slot{--w:max(212px,min(300px,80vw,31vh));margin-top:1.8em}#call{font-size:11px;letter-spacing:2px}.cab{padding:.4em 1.2em .6em}.cab h2{margin-bottom:.2em}.reel{height:8.6em}.reel>div{transform:translateY(-6.8em)}#msg{margin:.35em 0;min-height:2em}
 #lever{top:1em;height:11.5em}#lever i{height:calc(7em * (1 - var(--pull) * .8))}}
-/* wide screens: the sign below the skyline, the game under it, both centered, a big sunrise behind them,
-   and the board along the bottom. The game is sized from the screen height so it fits between sign and board.
+/* wide screens: sign, then game, stacked and centered with a gap between them, both sized from the screen height;
+   a half sun rises behind them from the foot of the page and the board runs along the bottom.
    Narrower, the wrapper vanishes and everything stacks. */
 .pit{display:contents}
 @media (min-width:900px) and (min-height:500px){
-.pit{display:flex;flex-direction:column;align-items:center;margin-top:1.5vh}
-.head{width:min(30vh,30vw);margin:0}.sign{width:100%;min-width:0;margin-bottom:-3%}
-#slot{--w:max(300px,min(60vw,84vh - 205px));margin:.8vh 0 0}
+.pit{--s:min(62vh - 162px,60vw);display:flex;flex-direction:column;align-items:center;margin-top:1.5vh}
+.head{width:var(--s);margin:0}.sign{width:100%;min-width:0;margin-bottom:0}
+#slot{--w:calc(var(--s) * .93);margin:22px 0 0}
 #call{align-self:stretch}
 #board{position:fixed;left:50%;bottom:82px;translate:-50% 0;margin:0}
-.sun{--d:min(78vh,70vw);position:fixed;left:50%;top:27vh;bottom:auto;margin:0;translate:-50% 0;width:var(--d);-webkit-mask:linear-gradient(#000 45%,transparent 90%);mask:linear-gradient(#000 45%,transparent 90%);opacity:.5}}
+.sun{--r:min(46vh,30vw);position:fixed;left:50%;top:auto;bottom:40px;margin:0;translate:-50% 0;width:calc(var(--r) * 2);height:var(--r);aspect-ratio:auto;border-radius:var(--r) var(--r) 0 0;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);opacity:.55}}
 /* holiday scenery */
 .flyer{display:block;width:var(--w);height:auto;filter:drop-shadow(0 0 8px #ffd54a99)}.plane.seasonal span{font-size:15px}.car.seasonal{width:calc(var(--w) * .9px)}.emblem{filter:drop-shadow(0 0 8px #fff9)}
 @media (max-width:600px){.flyer{width:calc(var(--w) * .55)}.plane.seasonal span{font-size:11px}.car.seasonal{width:calc(var(--w) * .62px)}}
