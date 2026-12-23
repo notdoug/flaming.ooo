@@ -139,6 +139,7 @@
  if(EMBLEMS[M.key])emblems(EMBLEMS[M.key]);
 
  // ---- weather ------------------------------------------------------------------
+ if(M.weather==='snow')document.documentElement.classList.add('snowy');   // the ground turns white, motion or not
  const kind=M.weather;if(!kind||calm)return;
  const c=document.createElement('canvas');c.id='weather';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const g=c.getContext('2d');
  let W,Hh;const size=()=>{const r=devicePixelRatio||1;W=innerWidth;Hh=innerHeight;c.width=W*r;c.height=Hh*r;g.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
@@ -147,10 +148,6 @@
  const up=kind==='hearts';
  const make=(anywhere)=>({x:rnd(0,W),y:kind==='bats'?rnd(30,Hh*.45):anywhere?rnd(0,Hh):up?Hh+20:-20,r:kind==='snow'?rnd(1,3.4):rnd(4,8),v:kind==='snow'?rnd(25,70):kind==='bats'?rnd(60,130)*(Math.random()<.5?-1:1):kind==='sparkle'?rnd(6,16):rnd(35,85),p:rnd(0,6.3),color:pickOne(colors)});
  const parts=Array.from({length:count},()=>make(true));
- // deep enough for the flip board to sit in, and already there on arrival
- const deep=()=>innerWidth<900?92:56;// the drift has its own canvas behind the birds and scenery, so they stand in the snow
- let dg=null;if(kind==='snow'){const d=document.createElement('canvas');d.id='drift';d.setAttribute('aria-hidden','true');document.body.insertBefore(d,back);dg=d.getContext('2d');
-  const fit=()=>{const r=devicePixelRatio||1;d.width=innerWidth*r;d.height=innerHeight*r;dg.setTransform(r,0,0,r,0,0)};fit();addEventListener('resize',fit)}
  let t0=performance.now();
  function draw(p,t){g.save();g.translate(p.x,p.y);g.fillStyle=g.strokeStyle=p.color;const r=p.r;
   if(kind==='snow'){g.beginPath();g.arc(0,0,r,0,7);g.fill()}
@@ -167,8 +164,5 @@
    if(kind==='bats'){p.x+=p.v*dt;p.y+=Math.sin(t*2+p.p)*30*dt;if(p.x<-30)p.x=W+30;if(p.x>W+30)p.x=-30}
    else{p.y+=(up?-p.v:p.v)*dt;p.x+=Math.sin(t*1.2+p.p)*18*dt;if(p.y>Hh+20||p.y<-25)parts[i]=make(false)}
    draw(p,t)}
-  // snow settles into a drift along the bottom
-  if(kind==='snow'){const pile=deep(),base=Math.min(Hh,document.body.clientHeight-scrollY);
-   dg.clearRect(0,0,W,Hh);dg.fillStyle='#eef4ff';dg.beginPath();dg.moveTo(0,base);for(let x=0;x<=W+24;x+=24)dg.lineTo(x,base-pile-7-Math.sin(x/97)*5-Math.sin(x/31)*3);dg.lineTo(W,base);dg.closePath();dg.fill()}
   requestAnimationFrame(frame)})(t0);
 })();

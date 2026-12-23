@@ -113,7 +113,7 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-radius:6px;padding:2px 7px}
 .strung .plane{top:46px}
 .decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}#decor{z-index:2}#decor-back{z-index:1}.decor:not([id]){z-index:2}
-#footlights{position:absolute;left:0;bottom:30px;height:44px}@media (max-width:600px){#footlights{bottom:22px}}@media (max-width:600px){.bar{bottom:34px;gap:8px}}.prop{position:absolute}.prop>svg{display:block;width:100%;filter:drop-shadow(0 0 6px #0008)}
+#footlights{left:0;height:44px}@media (max-width:600px){.bar{bottom:34px;gap:8px}}.prop{position:absolute}.prop>svg{display:block;width:100%;filter:drop-shadow(0 0 6px #0008)}
 .prop.click{pointer-events:auto;cursor:pointer}.prop.click:focus-visible{outline:2px solid #6ff}
 .prop.glowy>svg{filter:drop-shadow(0 0 12px #ffb020aa)}.prop.moon>svg{filter:drop-shadow(0 0 26px #fff3c4)}
 .prop.egg{transition:transform .3s,opacity .3s}.prop.egg.got{opacity:.3;transform:translateY(-10px)}
@@ -140,13 +140,14 @@ body[data-time=sunset]{background:linear-gradient(#1b0f4a 0,#5a2478 35%,#c43a7a 
 body[data-time=day] .stars{opacity:0;animation:none}body[data-time=sunset] .stars,body[data-time=dawn] .stars{opacity:.12;animation:none}
 body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=dawn] .sun{opacity:.55}
 @media (prefers-reduced-motion:reduce){.sign .bb,.sign .star,.stars,.puddle i{animation:none}}
-/* flip board: centered along the bottom, in the snow when there is any */
-#board{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320e6;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
+/* the ground: a strip along the bottom for the weather board, under the lights. Sand, or snow in a snowy week */
+#ground{position:fixed;left:0;bottom:0;width:100%;height:calc(var(--ground) + 8px);z-index:1;pointer-events:none;fill:#c98a5e}html.snowy #ground{fill:#eef4ff}
+:root{--ground:54px}body{padding-bottom:calc(var(--ground) + 44px)}#footlights{position:fixed;bottom:var(--ground)}#call{bottom:calc(var(--ground) + 48px)}
+#board{position:fixed;left:50%;bottom:10px;translate:-50% 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320e6;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
 #flaps{display:flex;gap:1px}#flaps b{width:clamp(11px,3.6vw,15px);height:1.5em;line-height:1.5em;background:linear-gradient(#2a1b55 49%,#08021a 50%,#1c1040 52%);border-radius:2px;color:#ffe;font-weight:700;letter-spacing:0;text-shadow:none}#flaps b.f{filter:brightness(1.5)}
-body{padding-bottom:84px}
-#drift{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-@media (max-width:899px){#board{bottom:64px}body{padding-bottom:138px}#call{bottom:104px}}
+@media (max-width:899px){:root{--ground:100px}#board{bottom:62px}}
 @media (max-width:600px){#board{gap:6px;letter-spacing:1px;font-size:11px;padding:3px 6px}#flaps b{width:11px}}
+@media (min-width:900px) and (min-height:500px){#slot{--w:min(580px,48vh,56vw);margin-top:8px}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
 <svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/></symbol></svg>
@@ -171,7 +172,8 @@ body{padding-bottom:84px}
  <div id=lever aria-hidden=true><i></i></div>
 </div>
 <div id=street></div>
-<div id=board title="Flip the board"><span>NOW SERVING:</span><div id=flaps aria-live=off></div></div>
+<svg id=ground viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V12Q100 0 220 9T460 8T700 11T940 5T1200 10V100Z"/></svg>
+<div id=board title="Flip the board"><span>WEATHER:</span><div id=flaps aria-live=off></div></div>
 <div class=bar><span class=cl id=views hidden></span><button class=cl id=fbopen type=button hidden>feedback</button><a class=cl href="changelog/">changelog</a></div>
 <dialog id=fb aria-labelledby=fbh><form><h2 id=fbh>Tell the lead flamingo</h2><label>What is it?<select name=kind><option value=feature>Feature request</option><option value=bug>Bug report</option></select></label><label>Details<textarea name=text rows=5 maxlength=2000 required></textarea></label><label>Your email (optional, for a reply)<input name=contact maxlength=120 autocomplete=email></label><label class=hp aria-hidden=true>Leave empty<input name=website tabindex=-1 autocomplete=off></label><p id=fbnote role=status></p><div class=row><button id=fbclose type=button>close</button><button id=fbsend>send</button></div></form></dialog>
 <div id=flock></div>
