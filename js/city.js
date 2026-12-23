@@ -14,7 +14,7 @@ const City=(()=>{
   phase=Math.abs(h-RISE[m])<.7?'dawn':Math.abs(h-SET[m])<.8?'sunset':h>RISE[m]&&h<SET[m]?'day':'night';
   document.body.dataset.time=phase;
   const hh=Math.floor(h),mm=String(Math.floor((h-hh)*60)).padStart(2,'0');
-  $('#clock').textContent=((hh+11)%12+1)+':'+mm+(hh<12?' AM':' PM')+' in Nevada'}
+  $('#clock').textContent=((hh+11)%12+1)+':'+mm+(hh<12?' AM':' PM');$('#clock').appendChild(document.createElement('span')).textContent=' in Nevada'}
  clock();setInterval(clock,30000);
 
  // ---- Sphere eye -------------------------------------------------------------

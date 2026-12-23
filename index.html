@@ -146,8 +146,11 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
 #board{position:fixed;left:50%;bottom:10px;translate:-50% 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320e6;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
 #wx{display:flex;align-items:center;gap:4px;color:#ffe;letter-spacing:0}#wx:has(b:empty){display:none}#wxicon{display:flex}#wxicon svg{width:1.4em;height:1.4em}
 #flaps{display:flex;gap:1px}#flaps b{width:clamp(11px,3.6vw,15px);height:1.5em;line-height:1.5em;background:linear-gradient(#2a1b55 49%,#08021a 50%,#1c1040 52%);border-radius:2px;color:#ffe;font-weight:700;letter-spacing:0;text-shadow:none}#flaps b.f{filter:brightness(1.5)}
-@media (max-width:899px){:root{--ground:100px}#board{bottom:62px}}
-@media (max-width:600px){#board{gap:5px;letter-spacing:0;font-size:11px;padding:3px 5px}#flaps b{width:10px}}
+@media (max-width:899px){:root{--ground:72px}#board{bottom:37px}.bar{bottom:10px}}
+@media (max-width:600px){#board{gap:5px;letter-spacing:0;font-size:11px;padding:3px 5px}#flaps b{width:10px}
+.corner{left:6px;gap:6px;font-size:11px;letter-spacing:0}.bar{right:6px;gap:6px}.cl{font-size:11px;letter-spacing:0}#clock span{display:none}
+html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size:0}#snd::before{content:'♪ off';font-size:11px}#snd[aria-pressed=true]::before{content:'♪ on'}}
+@media (max-width:339px){#clock{display:none}#board{max-width:99vw;gap:3px;font-size:10px;padding:3px}#flaps b{width:8.5px}
 @media (min-width:900px) and (min-height:500px){#slot{--w:min(580px,48vh,56vw);margin-top:8px}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
@@ -180,4 +183,4 @@ body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=d
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js?v=1223x></script><script src=js/holidays.js?v=1223x></script><script src=js/rides.js?v=1223x></script><script src=js/slot.js?v=1223x></script><script src=js/games.js?v=1223x></script><script src=js/weather.js?v=1223x></script><script src=js/city.js?v=1223x></script><script src=js/flock.js?v=1223x></script><script src=js/decor.js?v=1223x></script><script src=js/choppers.js?v=1223x></script><script src=js/visitors.js?v=1223x></script>
+<script src=js/fx.js?v=1223y></script><script src=js/holidays.js?v=1223y></script><script src=js/rides.js?v=1223y></script><script src=js/slot.js?v=1223y></script><script src=js/games.js?v=1223y></script><script src=js/weather.js?v=1223y></script><script src=js/city.js?v=1223y></script><script src=js/flock.js?v=1223y></script><script src=js/decor.js?v=1223y></script><script src=js/choppers.js?v=1223y></script><script src=js/visitors.js?v=1223y></script>
