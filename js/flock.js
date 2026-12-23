@@ -81,7 +81,7 @@ const Flock=(()=>{
   if((kind==='kick'||kind==='jig')&&y-60>0&&r.bottom>y-90&&g>=80)xs=crew.map((b,i)=>i<half?r.left-20-g*(half-i-.5):r.right+20+g*(i-half+.5));
   line={kind,t:0,crew,gap};
   crew.forEach((b,i)=>{b.role='line';b.slot=xs[i];b.szWas=b.sz;b.sz=small?.95:.9;flyTo(b,b.slot,y,1.5,()=>{b.mode='line';b.dir=1},70)});
-  $('#call').textContent=CALL[kind]}
+  $('#call').style.translate='';$('#call').textContent=CALL[kind]}
  // two birds face each other and make a heart with their necks
  function startHearts(){
   const free=birds.filter(b=>onGround(b)&&!b.role&&!b.fixed).sort((a,c)=>a.x-c.x);if(free.length<2)return;
@@ -90,8 +90,8 @@ const Flock=(()=>{
   if(birds.some(o=>!pair.includes(o)&&onGround(o)&&Math.abs(o.x-cx)<sep+30*UNIT&&Math.abs(o.y-y)<90*UNIT))return;
   line={kind:'heart',t:0,crew:pair};
   pair.forEach((b,k)=>{b.role='line';b.szWas=b.sz;b.sz=1;b.slot=cx+(k?sep/2:-sep/2);flyTo(b,b.slot,y,1.5,()=>{b.mode='heart';b.dir=k?-1:1},60)});
-  $('#call').textContent=CALL.heart}
- function endLine(){if(!line)return;for(const b of line.crew){b.sz=b.szWas||b.sz;if(b.role==='line'){b.role=null;if(b.mode==='line'||b.mode==='heart')wander(b)}}line=null;$('#call').textContent=''}
+  $('#call').style.translate=(cx-W()/2)+'px';$('#call').textContent=CALL.heart}
+ function endLine(){if(!line)return;for(const b of line.crew){b.sz=b.szWas||b.sz;if(b.role==='line'){b.role=null;if(b.mode==='line'||b.mode==='heart')wander(b)}}line=null;$('#call').style.translate='';$('#call').textContent=''}
 
  function startGamble(){
   if(Slot.busy||Slot.idleFor()<12000)return;
