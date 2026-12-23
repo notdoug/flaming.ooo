@@ -1,0 +1,156 @@
+// The city: Nevada time of day, clickable skyline, Sphere eye, sky traffic, street traffic, flip board, sign bulbs.
+'use strict';
+const City=(()=>{
+ const sky=$('.sky');
+ const inSky=(x,y)=>{const m=sky.getScreenCTM(),p=new DOMPoint(x,y).matrixTransform(m);return{x:p.x,y:p.y}};
+
+ // ---- time of day in Nevada -------------------------------------------------
+ const RISE=[6.8,6.5,6.8,6.1,5.6,5.4,5.6,6,6.4,6.8,6.3,6.7],SET=[16.9,17.4,18.8,19.3,19.7,20,20,19.6,18.8,18.1,16.6,16.5];
+ let phase='';
+ function clock(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',month:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const q=new URLSearchParams(location.search).get('hour');   // ?hour=12 previews another time
+  const h=q!==null?+q:+p.hour+p.minute/60,m=p.month-1;
+  phase=Math.abs(h-RISE[m])<.7?'dawn':Math.abs(h-SET[m])<.8?'sunset':h>RISE[m]&&h<SET[m]?'day':'night';
+  document.body.dataset.time=phase;
+  const hh=Math.floor(h),mm=String(Math.floor((h-hh)*60)).padStart(2,'0');
+  $('#clock').textContent=((hh+11)%12+1)+':'+mm+(hh<12?' AM':' PM')+' in Nevada'}
+ clock();setInterval(clock,30000);
+
+ // ---- Sphere eye -------------------------------------------------------------
+ const DOME='M1186 234A50 62 0 0 1 1286 234Z';
+ const cp=svgEl('clipPath',{id:'dome'},sky);svgEl('path',{d:DOME},cp);
+ const eye=svgEl('g',{'clip-path':'url(#dome)'},sky);
+ svgEl('path',{d:DOME,fill:'#1a0a40'},eye);
+ const open=svgEl('g',{},eye);
+ svgEl('ellipse',{cx:1236,cy:205,rx:43,ry:25,fill:'#f4f8ff'},open);
+ const iris=svgEl('g',{},open);
+ const ic=svgEl('circle',{cx:1236,cy:205,r:17,fill:'#2aa8ff',stroke:'#0b3f8a','stroke-width':3},iris);
+ svgEl('circle',{cx:1236,cy:205,r:8,fill:'#05010f'},iris);
+ svgEl('circle',{cx:1241,cy:199,r:3.5,fill:'#fff'},iris);
+ const lid=svgEl('path',{d:'M1193 205Q1236 222 1279 205',fill:'none',stroke:'#c9a0ff','stroke-width':3,opacity:0},eye);
+ svgEl('path',{d:DOME,fill:'none',stroke:'#9cf','stroke-opacity':.6,'stroke-width':2},eye);
+ let shut=false,colors=['#2aa8ff','#ff4fa0','#7dffc4','#ffd54a'],ci=0;
+ function wink(ms){if(shut)return;shut=true;open.style.transform='scaleY(.04)';lid.setAttribute('opacity',1);
+  setTimeout(()=>{open.style.transform='';lid.setAttribute('opacity',0);shut=false},ms||220)}
+ open.style.cssText='transform-origin:1236px 205px;transition:transform .12s';
+ let looked=0;
+ function look(x,y){const c=inSky(1236,205),dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/220);
+  iris.style.transform='translate('+(dx/d*20*k).toFixed(1)+'px,'+(dy/d*9*k).toFixed(1)+'px)';looked=Date.now()}
+ iris.style.transition='transform .15s';
+ addEventListener('pointermove',e=>look(e.clientX,e.clientY),{passive:true});
+ addEventListener('pointerdown',e=>look(e.clientX,e.clientY),{passive:true});
+ setInterval(()=>{if(Date.now()-looked>4000){iris.style.transform='translate('+rnd(-16,16)+'px,'+rnd(-5,5)+'px)'}if(Math.random()<.35)wink(160)},2600);
+
+ // ---- clickable landmarks ----------------------------------------------------
+ function hit(x,y,w,h,label,fn){const r=svgEl('rect',{x,y,width:w,height:h,fill:'transparent',class:'hit',tabindex:0,role:'button','aria-label':label},sky);
+  svgEl('title',{},r).textContent=label;
+  r.addEventListener('click',fn);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+ const tween=(ms,fn,done)=>{const t0=performance.now();(function f(t){const k=clamp((t-t0)/ms,0,1);fn(k);if(k<1)requestAnimationFrame(f);else done&&done()})(t0)};
+
+ // observation wheel: move rim, spokes and cabins into one group that turns
+ const wheel=svgEl('g',{},sky);
+ const rim=sky.querySelector('circle[cx="1600"][r="50"]'),spokes=rim.parentNode,legs=spokes.lastElementChild;
+ const cabins=[...sky.querySelectorAll(':scope>rect[width="4"][height="4"]')];
+ spokes.parentNode.insertBefore(wheel,spokes);
+ const turn=svgEl('g',{fill:'none',stroke:'#ffd54a','stroke-width':1.5},wheel);
+ [...spokes.children].filter(c=>c!==legs).forEach(c=>turn.appendChild(c));
+ cabins.forEach((c,i)=>{c.setAttribute('fill',['#ffe9a8','#ff4fa0','#6ff','#ffe9a8'][i%4]);turn.appendChild(c)});
+ let angle=0,boost=0,wt=performance.now();
+ (function spin(t){const dt=Math.min(.05,(t-wt)/1000);wt=t;boost*=Math.pow(.6,dt);angle=(angle+dt*((calm?0:6)+boost))%360;
+  turn.setAttribute('transform','rotate('+angle.toFixed(2)+' 1600 188)');requestAnimationFrame(spin)})(wt);
+ hit(1545,132,110,108,'Spin the wheel',()=>{boost=320});
+
+ // drop ride on the tower
+ const car=svgEl('rect',{x:1702,y:98,width:20,height:8,rx:3,fill:'#ff4fa0',stroke:'#fff','stroke-width':1},sky);
+ let dropping=false;
+ hit(1680,28,64,212,'Ride the tower drop',()=>{if(dropping)return;dropping=true;Sound.whee();
+  tween(3600,k=>{const y=k<.45?98:k<.62?98+Math.pow((k-.45)/.17,2)*122:k<.75?220-Math.sin((k-.62)/.13*Math.PI)*26:lerp(220,98,sm((k-.75)/.25));
+   car.setAttribute('y',y)},()=>dropping=false)});
+
+ // fountains
+ const jets=Array.from({length:17},(_,i)=>svgEl('path',{fill:'none',stroke:'#cfefff','stroke-width':2,'stroke-linecap':'round',opacity:.75},sky));
+ let dance=0;
+ function water(now){const on=now<dance;
+  jets.forEach((j,i)=>{const x=784+i*7.6,h=on?14+44*Math.abs(Math.sin(now/300+i*.55))*(1-.35*Math.abs(Math.sin(now/900))):5+2*Math.sin(now/500+i),
+   sway=on?Math.sin(now/420+i*.3)*14:0;
+   j.setAttribute('d','M'+x+' 240Q'+(x+sway*.3)+' '+(240-h)+' '+(x+sway)+' '+(240-h*.82))});
+  if(on||!calm)requestAnimationFrame(water)}
+ requestAnimationFrame(water);
+ hit(780,182,124,58,'Start the fountain show',()=>{dance=performance.now()+9000;if(calm)requestAnimationFrame(water)});
+
+ // searchlights from the pyramid
+ const beams=svgEl('g',{opacity:0,style:'transition:opacity .5s;pointer-events:none'},sky);
+ const bl=[0,1,2].map(i=>svgEl('path',{d:'M241 168L215 -60H271L245 168Z',fill:['#fff','#6ff','#ff9fd0'][i],opacity:.28},beams));
+ let sweep=0;
+ function swing(now){bl.forEach((b,i)=>b.setAttribute('transform','rotate('+(Math.sin(now/(700+i*230)+i*2)*55).toFixed(1)+' 243 168)'));
+  if(now<sweep)requestAnimationFrame(swing);else beams.setAttribute('opacity',0)}
+ hit(180,150,130,90,'Sweep the searchlights',()=>{const running=performance.now()<sweep;sweep=performance.now()+8000;beams.setAttribute('opacity',1);if(!running)requestAnimationFrame(swing)});
+
+ hit(1186,170,100,68,'Poke the Sphere',()=>{ci=(ci+1)%colors.length;ic.setAttribute('fill',colors[ci]);wink(500)});
+
+ // ---- phones: the skyline is wider than the screen, so it drifts and can be swiped
+ let pan=0,panDir=1,hold=0,drag=null,maxPan=0,vw=1780;
+ function fit(){const r=sky.getBoundingClientRect();
+  if(r.width/r.height<1780/244*.75){vw=244*r.width/r.height;maxPan=1780-vw;if(!pan)pan=maxPan*.45;sky.setAttribute('preserveAspectRatio','xMidYMax slice')}
+  else{vw=1780;maxPan=0;sky.setAttribute('viewBox','0 0 1780 244');sky.setAttribute('preserveAspectRatio','xMidYMax meet')}}
+ addEventListener('resize',fit);fit();
+ let pt=performance.now();
+ (function drift(t){const dt=Math.min(.05,(t-pt)/1000);pt=t;
+  if(maxPan){if(!drag&&Date.now()>hold&&!calm){pan+=panDir*14*dt;if(pan>=maxPan){panDir=-1}if(pan<=0)panDir=1}
+   pan=clamp(pan,0,maxPan);sky.setAttribute('viewBox',pan.toFixed(1)+' 0 '+vw.toFixed(1)+' 244')}
+  requestAnimationFrame(drift)})(pt);
+ sky.addEventListener('pointerdown',e=>{if(maxPan)drag={x:e.clientX,p:pan,moved:false}});
+ addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6)drag.moved=true;pan=drag.p-d*244/sky.getBoundingClientRect().height;hold=Date.now()+8000});
+ addEventListener('pointerup',()=>setTimeout(()=>drag=null,0));addEventListener('pointercancel',()=>drag=null);
+ sky.addEventListener('click',e=>{if(drag&&drag.moved){e.stopPropagation();return}
+  if(!e.target.classList.contains('hit'))FX.firework(e.clientX,e.clientY)},true);
+
+ // ---- sky traffic --------------------------------------------------------------
+ function fireworks(n){const h=sky.getBoundingClientRect().height;for(let i=0;i<n;i++)setTimeout(()=>FX.firework(rnd(.1,.9)*innerWidth,rnd(.12,.55)*h),i*320)}
+ function shootingStar(){const s=document.createElement('div');s.className='shoot';s.style.left=rnd(10,70)+'vw';s.style.top=rnd(1,8)+'vh';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
+ const ADS=['ALL YOU CAN EAT: NOTHING','FREE PARKING FOR FLAMINGOS','NOTHING: NOW 20% OFF','MARRY ME? (CIRCLE NOTHING)','LOOSE SLOTS · TIGHT LEGS','YOU ARE HERE. WHY?','WHAT HAPPENS HERE IS NOTHING'];
+ let ad=Math.floor(Math.random()*ADS.length);
+ function plane(){const p=document.createElement('div');p.className='plane';
+  p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><svg viewBox="0 0 64 28" width="52"><path d="M4 14Q10 8 40 9Q60 10 62 15Q56 20 36 20L12 19Z" fill="#eee"/><path d="M8 13L2 2H10L20 12Z" fill="#d81e3a"/><path d="M28 16L18 27H28L44 17Z" fill="#1f4fa8"/><circle cx="50" cy="13" r="2" fill="#1f4fa8"/></svg>';
+  document.body.appendChild(p);p.addEventListener('animationend',()=>p.remove())}
+ if(!calm){setTimeout(plane,5000);setInterval(plane,47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
+  setInterval(()=>phase!=='day'&&!document.hidden&&Math.random()<.6&&fireworks(3),31000)}
+
+ // ---- street traffic -------------------------------------------------------------
+ const wheels=(a,b)=>[a,b].map(x=>'<circle cx="'+x+'" cy="34" r="7" fill="#0b0420" stroke="#6ff" stroke-width="2"/><circle cx="'+x+'" cy="34" r="2" fill="#fff"/>').join('');
+ const bird='<path d="M46 20C38 14 42 3 50 5c5 1 5 7 0 8" stroke="#ff7aa2" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M49 9l6 5-7 1z" fill="#222"/><ellipse cx="44" cy="22" rx="10" ry="7" fill="#ff7aa2"/>';
+ const CARS=[
+  [110,bird+'<path d="M2 24L12 20H38L40 24H60L68 13L71 14L65 24L104 26L108 33H2Z" fill="#ff4fa0" stroke="#ffd9ea" stroke-width="1.5"/><path d="M2 24L0 16L12 24" fill="#ff4fa0"/>'+wheels(24,86)],
+  [170,'<path d="M2 32V18L14 10H138L152 20L166 23L168 32Z" fill="#f4f0ff" stroke="#6ff" stroke-width="1.5"/>'+[18,42,66,90,114].map(x=>'<rect x="'+x+'" y="14" width="19" height="8" rx="2" fill="#2a1b55"/>').join('')+wheels(28,142)],
+  [100,'<path d="M2 32V22L18 20L30 9H66L80 20L97 23V32Z" fill="#ffd54a" stroke="#fff" stroke-width="1.5"/><path d="M33 13H47V20H25ZM51 13H64L74 20H51Z" fill="#2a1b55"/><rect x="40" y="3" width="18" height="6" fill="#fff"/>'+wheels(23,77)]];
+ let ci2=0;
+ function drive(){const st=$('#street');if(st.children.length||document.hidden)return;
+  const[w,art]=CARS[ci2++%CARS.length],back=Math.random()<.5,c=document.createElement('div');
+  c.className='car'+(back?' back':'');c.style.setProperty('--w',w);
+  c.innerHTML='<svg viewBox="0 0 '+w+' 42">'+art+'</svg>';c.querySelector('svg').addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});
+  st.appendChild(c);c.addEventListener('animationend',e=>{if(e.target===c)c.remove()})}
+ function placeStreet(){$('#street').style.top=(sky.getBoundingClientRect().bottom+scrollY-4)+'px'}
+ addEventListener('resize',placeStreet);placeStreet();
+ if(!calm){setTimeout(drive,2500);setInterval(drive,13000)}
+
+ // ---- flip board ------------------------------------------------------------------
+ const LINES=['ABSOLUTELY NOTHING','STILL NOTHING','NOTHING, BUT LOUDER','FRESH HOT NOTHING','NOTHING (NO REFUNDS)','PREMIUM NOTHING','NOTHING SINCE 2026','ASK ABOUT NOTHING'];
+ const N=Math.max(...LINES.map(l=>l.length)),flaps=$('#flaps'),cells=Array.from({length:N},()=>flaps.appendChild(document.createElement('b')));
+ const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+ let li=0;
+ function show(text,animate){const s=text.padStart(text.length+Math.floor((N-text.length)/2)).padEnd(N);flaps.setAttribute('aria-label',text);
+  cells.forEach((c,i)=>{const end=s[i]===' '?'':s[i];if(c.textContent===end)return;
+   let n=animate?4+Math.floor(i/2)+Math.floor(Math.random()*4):0;
+   (function flip(){if(n-->0){c.textContent=CH[Math.floor(Math.random()*CH.length)];c.classList.toggle('f');setTimeout(flip,55)}else c.textContent=end})()})}
+ show(LINES[0],false);
+ const next=()=>show(LINES[li=(li+1)%LINES.length],!calm);
+ setInterval(next,6500);$('#board').addEventListener('click',next);
+
+ // ---- sign: one dead bulb, one that can't make up its mind --------------------------
+ const bulbs=document.querySelectorAll('.sign .bb circle');
+ bulbs[7].classList.add('dead');bulbs[31].classList.add('flick');
+
+ return{fireworks,plane}
+})();
+window.City=City;
