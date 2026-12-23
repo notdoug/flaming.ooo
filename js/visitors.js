@@ -1,6 +1,6 @@
-// View counter and feedback box. API is the Cloudflare Worker (source: homelab repo, flaming-api/). Empty = both stay hidden.
+// View counter and feedback box. API is the Cloudflare Worker (source: homelab repo, flaming-api/).
 (()=>{
- const API='';
+ const API='https://flamingo-api.flamingooo.workers.dev';
  if(!API)return;
  const $=s=>document.querySelector(s);
  const post=(path,body)=>fetch(API+path,{method:'POST',body:JSON.stringify(body)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);return j});
