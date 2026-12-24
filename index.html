@@ -194,7 +194,7 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
 <script>
 // The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
-(()=>{const V='1225b',files=['fx','movies','holidays','rides','slot','games','weather','city','flock','decor','choppers','visitors'];
+(()=>{const V='1225c',files=['fx','movies','holidays','rides','slot','games','weather','city','flock','decor','choppers','visitors'];
  const go=()=>files.forEach(f=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+V;s.async=false;document.body.appendChild(s)});
  files.forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href='js/'+f+'.js?v='+V;document.head.appendChild(l)});
  const q=new URLSearchParams(location.search);
