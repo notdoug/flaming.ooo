@@ -144,9 +144,9 @@
  const kind=M.weather;if(!kind||calm)return;
  const c=document.createElement('canvas');c.id='weather';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const g=c.getContext('2d');
  let W,Hh;const size=()=>{const r=devicePixelRatio||1;W=innerWidth;Hh=innerHeight;c.width=W*r;c.height=Hh*r;g.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
- const colors={confetti:M.colors||['#ffd54a','#ff4fa0','#6ff','#7dffc4'],hearts:['#ff2e83','#ff9fc4','#d81e3a'],beads:['#8a2be2','#1aa35a','#ffc400'],petals:M.key==='lunar'?['#ffb3c8','#ff5f8a']:['#ffc0d4','#ff7aa2','#fff'],leaves:['#d8701f','#b83a1f','#e8b02a'],clovers:['#2fd06a','#1a8a4a'],snow:['#fff'],sparkle:['#fff','#9fd4ff','#ffe9a8'],bats:['#0b0410']}[kind];
- const count=Math.round({snow:170,confetti:80,hearts:26,beads:44,petals:44,leaves:30,clovers:26,sparkle:50,bats:9}[kind]*(small?.5:1));
- const up=kind==='hearts';
+ const colors={confetti:M.colors||['#ffd54a','#ff4fa0','#6ff','#7dffc4'],hearts:['#ff2e83','#ff9fc4','#d81e3a'],beads:['#8a2be2','#1aa35a','#ffc400'],petals:M.key==='lunar'?['#ffb3c8','#ff5f8a']:['#ffc0d4','#ff7aa2','#fff'],leaves:['#d8701f','#b83a1f','#e8b02a'],clovers:['#2fd06a','#1a8a4a'],snow:['#fff'],sparkle:['#fff','#9fd4ff','#ffe9a8'],bats:['#0b0410'],bubbles:['#fff1d6','#ffffff','#bff3e6']}[kind];
+ const count=Math.round({snow:170,confetti:80,hearts:26,beads:44,petals:44,leaves:30,clovers:26,sparkle:50,bats:9,bubbles:46}[kind]*(small?.5:1));
+ const up=kind==='hearts'||kind==='bubbles';
  const make=(anywhere)=>({x:rnd(0,W),y:kind==='bats'?rnd(30,Hh*.45):anywhere?rnd(0,Hh):up?Hh+20:-20,r:kind==='snow'?rnd(1,3.4):rnd(4,8),v:kind==='snow'?rnd(25,70):kind==='bats'?rnd(60,130)*(Math.random()<.5?-1:1):kind==='sparkle'?rnd(6,16):rnd(35,85),p:rnd(0,6.3),color:pickOne(colors)});
  const parts=Array.from({length:count},()=>make(true));
  let t0=performance.now();
@@ -154,6 +154,7 @@
   if(kind==='snow'){g.beginPath();g.arc(0,0,r,0,7);g.fill()}
   else if(kind==='confetti'){g.rotate(p.p+t*2);g.scale(1,Math.abs(Math.cos(t*3+p.p)));g.fillRect(-r*.7,-r*.45,r*1.4,r*.9)}
   else if(kind==='hearts'){g.beginPath();g.moveTo(0,r);g.bezierCurveTo(-r*1.8,-r*.3,-r*.6,-r*1.5,0,-r*.4);g.bezierCurveTo(r*.6,-r*1.5,r*1.8,-r*.3,0,r);g.fill()}
+  else if(kind==='bubbles'){g.globalAlpha=.7;g.lineWidth=1.4;g.beginPath();g.arc(0,0,r*.8,0,7);g.stroke();g.beginPath();g.arc(-r*.25,-r*.28,r*.2,0,7);g.fill()}
   else if(kind==='beads'){g.beginPath();g.arc(0,0,r*.6,0,7);g.fill();g.fillStyle='#fff9';g.beginPath();g.arc(-r*.2,-r*.2,r*.18,0,7);g.fill()}
   else if(kind==='clovers'){for(const a of[0,2.1,4.2]){g.beginPath();g.arc(Math.cos(a+p.p)*r*.55,Math.sin(a+p.p)*r*.55,r*.5,0,7);g.fill()}}
   else if(kind==='sparkle'){g.globalAlpha=.35+.65*Math.abs(Math.sin(t*2+p.p));g.lineWidth=1.3;g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.moveTo(0,-r);g.lineTo(0,r);g.stroke()}

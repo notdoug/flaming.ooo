@@ -237,7 +237,7 @@ const Flock=(()=>{
   const c=b.el.classList;c.toggle('sleep',eh>.9);c.toggle('fly',!!flying||flap);c.toggle('drink',b.mode==='drink'&&b.fdp>.6);
   b.zz.style.left=b.dir>0?'62%':'6%';b.pd.style.left=b.dir>0?'48%':'-8%';
   b.svg.style.transform=b.flip?'scale('+b.dir+',-1)':'scaleX('+b.dir+')';
-  const txt=b.head.querySelector('.txt');if(txt)txt.setAttribute('transform',b.dir<0?'translate('+(txt.dataset.x||120)*2+' 0) scale(-1 1)':'');
+  for(const txt of b.svg.querySelectorAll('.txt'))txt.setAttribute('transform',b.dir<0?'translate('+(txt.dataset.x||120)*2+' 0) scale(-1 1)':'');
   if(b.sleigh){b.sleigh.style.transform='translateX('+(b.dir>0?0:0)+'px) scaleX('+b.dir+')';b.sleigh.style.display=flying?'none':''}
   b.el.style.visibility=b.mode==='away'?'hidden':'';
   b.el.style.transform='translate('+(b.x-BASE/2)+'px,'+(b.y-hop-BASE*1.5)+'px) scale('+depth+')';
