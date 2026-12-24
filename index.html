@@ -192,4 +192,12 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js?v=1224e></script><script src=js/movies.js?v=1224e></script><script src=js/holidays.js?v=1224e></script><script src=js/rides.js?v=1224e></script><script src=js/slot.js?v=1224e></script><script src=js/games.js?v=1224e></script><script src=js/weather.js?v=1224e></script><script src=js/city.js?v=1224e></script><script src=js/flock.js?v=1224e></script><script src=js/decor.js?v=1224e></script><script src=js/choppers.js?v=1224e></script><script src=js/visitors.js?v=1224e></script>
+<script>
+// The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
+(()=>{const V='1225a',files=['fx','movies','holidays','rides','slot','games','weather','city','flock','decor','choppers','visitors'];
+ const go=()=>files.forEach(f=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+V;s.async=false;document.body.appendChild(s)});
+ files.forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href='js/'+f+'.js?v='+V;document.head.appendChild(l)});
+ const q=new URLSearchParams(location.search);
+ if(q.has('holiday')||q.has('date')||!window.AbortSignal||!AbortSignal.timeout)return go();
+ fetch('https://flamingo-api.flamingooo.workers.dev/theme',{signal:AbortSignal.timeout(1500)}).then(r=>r.ok?r.json():null).then(t=>{window.THEME=t}).catch(()=>{}).finally(go)})();
+</script>

@@ -104,16 +104,20 @@ const HOL=(()=>{
   Object.keys(T).forEach((key,i)=>{for(const y of[day.getUTCFullYear()-1,day.getUTCFullYear()]){const w=WHEN[key](y);if(w&&day>=w[0]&&day<=w[2]){out.push({key,from:w[0],day:w[1],to:w[2],i});break}}});
   // the holiday that finishes soonest leads; the others add a banner and a few costumed birds
   return out.sort((a,b)=>a.to-b.to||a.i-b.i)}
- const forced=q.get('holiday');
+ // the control panel's choice (index.html fetched it): a pin beats the calendar until it runs out, its dates fill the gaps
+ const TH=window.THEME||{}, pin=TH.pin&&(!TH.pin.until||Date.now()<TH.pin.until)?TH.pin.key:null;
+ const forced=q.get('holiday')||pin;
  let list;
  if(forced==='none')list=[];
  else if(MOVIES.T[forced])list=[{key:forced,from:today,day:today,to:today}];
  else if(T[forced]){let w;for(const y of[year-1,year,year+1,year+2]){w=WHEN[forced](y);if(w&&today<=w[2])break}list=[{key:forced,from:w[0],day:w[1],to:w[2]}]}
  else list=activeOn(today);
+ if(!list.length&&forced!=='none'){const d=today.toISOString().slice(5,10),x=(TH.dates||[]).find(x=>MOVIES.T[x.key]&&(x.from<=x.to?d>=x.from&&d<=x.to:d>=x.from||d<=x.to));
+  if(x)list=[{key:x.key,from:today,day:today,to:today}]}
  const main=list[0]?Object.assign({key:list[0].key,date:list[0].day},T[list[0].key]):null;
  const extras=list.slice(1).map(x=>Object.assign({key:x.key,date:x.day},T[x.key]));
  if(main){document.documentElement.dataset.holiday=main.key}
  const all=main?[main,...extras]:[];
- return{main,extras,today,nevada,T,WHEN,activeOn,PIECES:H,has:k=>all.some(t=>t.key===k),get:k=>all.find(t=>t.key===k)}
+ return{main,extras,forced:!!forced,today,nevada,T,WHEN,activeOn,PIECES:H,has:k=>all.some(t=>t.key===k),get:k=>all.find(t=>t.key===k)}
 })();
 window.HOL=HOL;

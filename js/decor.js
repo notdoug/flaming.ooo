@@ -122,7 +122,7 @@
   hanukkah(){ // one more candle each night; a new night starts in the evening
    const n=HOL.nevada(),forced=new URLSearchParams(location.search);
    let night=Math.floor((HOL.today-M.date)/864e5)+(n.hour>=17?1:0);
-   if(forced.get('night'))night=+forced.get('night');else if(forced.has('holiday'))night=night<1?8:night;
+   if(forced.get('night'))night=+forced.get('night');else if(HOL.forced)night=night<1?8:night;
    night=clamp(night,0,8);
    const xs=[174,156,138,120,80,62,44,26];
    let s=L('M26 66Q26 98 100 100Q174 98 174 66M44 66Q46 88 100 90Q154 88 156 66M62 66Q66 78 100 78Q134 78 138 66M80 66q0 4 20 4t20-4M100 52V122M68 124h64','#ffd54a',6);
