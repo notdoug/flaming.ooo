@@ -37,26 +37,40 @@ for (const r of M.runways) { const [a, b] = r.p, L = Math.hypot(b[0] - a[0], b[1
 const cityMat = new X.MeshLambertMaterial({ vertexColors: true, side: X.DoubleSide }), cityNight = { value: 0 }
 cityMat.onBeforeCompile = s => { // floors and window bays on every wall; some windows light up after dark
   s.uniforms.night = cityNight
-  s.vertexShader = 'attribute vec2 wall;varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=wall;')
-  s.fragmentShader = 'uniform float night;varying vec2 vW;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
+  s.vertexShader = 'attribute vec3 wall,glow;varying vec3 vW,vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=wall;vG=glow;')
+  s.fragmentShader = 'uniform float night;varying vec3 vW,vG;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
     if (vW.y > 0.) { vec2 g = vec2(vW.x / .0055, vW.y / .0072), f = fract(g), id = floor(g), w = fwidth(g);
       float near = 1. - smoothstep(.3, .8, max(w.x, w.y)), glass = step(.18, f.x) * step(.3, f.y);
       outgoingLight *= 1. - .28 * mix(.55, glass, near);
       float on = step(.62, fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453));
-      outgoingLight += night * diffuseColor.rgb * .32;
-      outgoingLight += night * vec3(1., .72, .4) * .75 * mix(.08, on * glass, near); }
+      float lit = max(vG.r, max(vG.g, vG.b)), up = clamp(vW.y / max(vW.z, .001), 0., 1.);
+      outgoingLight += night * diffuseColor.rgb * .32 * (1. - .6 * lit);
+      outgoingLight += night * vG * mix(.62, .3, up);                                             // floodlights, strongest at the foot
+      outgoingLight += night * vG * .9 * step(.05, vW.z) * step(vW.z - .0045, vW.y);               // the crown of a tower
+      outgoingLight += night * mix(vec3(1., .72, .4), mix(vec3(1.), vG, .55), lit) * .75 * mix(.08, on * glass, near); }
+    else outgoingLight += night * vG * .22;
     #include <opaque_fragment>`)
 }
+// each resort's own colour after dark: lat, lon, then the colours its buildings take
+const LIT = [[36.0920, -115.1752, '#ffb21e'], [36.0988, -115.1755, '#ff2b3d', '#2f6bff', '#ffd23a'], [36.1022, -115.1745, '#ff5a36', '#3f8cff', '#ffc24a'], [36.1024, -115.1702, '#12d86a'], [36.1045, -115.1757, '#ffa23a'],
+  [36.1071, -115.1768, '#7fb4ff'], [36.1097, -115.1741, '#9b4dff'], [36.1100, -115.1712, '#ff2fc0'], [36.1128, -115.1765, '#ffd08a'], [36.1122, -115.1706, '#ffb340'], [36.1142, -115.1710, '#ff7a2a'],
+  [36.1163, -115.1750, '#b8ccff', '#dfe8ff'], [36.1150, -115.1718, '#ff3b6b'], [36.1162, -115.1707, '#ff1f86'], [36.1175, -115.1710, '#b05cff'], [36.1192, -115.1712, '#ff8a1e'], [36.1215, -115.1697, '#ffbe6a'], [36.1243, -115.1688, '#ffbe6a'],
+  [36.1247, -115.1721, '#ff4a2a'], [36.1267, -115.1657, '#e8862a'], [36.1290, -115.1650, '#e8862a'], [36.1345, -115.1665, '#ff2424'], [36.1376, -115.1593, '#2f7bff'], [36.1372, -115.1640, '#ff4a6a'], [36.1424, -115.1566, '#ffac2a'],
+  [36.1356, -115.1520, '#4ac8ff'], [36.1170, -115.1875, '#ff2a70', '#8a3cff'], [36.1143, -115.1945, '#1ee0c0'], [36.1700, -115.1454, '#ffc62a'], [36.1719, -115.1457, '#ff5a1a'],
+  [36.1090, -115.1776, '#5aa0ff'], [36.1066, -115.1745, '#ffd08a'], [36.1284, -115.1727, '#ffc21e'], [36.1133, -115.1772, '#ffd08a'], [36.1117, -115.1773, '#ffd08a']]
+const dist = (a, b, c, d) => { const h = Math.sin((c - a) * rad / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin((d - b) * rad / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)) }
 { // the Strip and downtown: real footprints, heights, stacked parts and roofs
-  const p = [], c = [], w = [], col = new X.Color(), grey = new X.Color('#a9a49c'), tint = ['#c9b38c', '#b9bfc9', '#d8cdb8', '#a98d6a', '#9aa9ba', '#c9ab9c']
-  const tri = (a, b, d, k, wa = [0, 0], wb = [0, 0], wd = [0, 0]) => { p.push(...a, ...b, ...d); for (let i = 0; i < 3; i++) c.push(col.r * k, col.g * k, col.b * k); w.push(...wa, ...wb, ...wd) }
+  const p = [], c = [], w = [], gl = [], lamp = new X.Color(), col = new X.Color(), grey = new X.Color('#a9a49c'), tint = ['#c9b38c', '#b9bfc9', '#d8cdb8', '#a98d6a', '#9aa9ba', '#c9ab9c']
+  const tri = (a, b, d, k, wa = [0, 0, 0], wb = [0, 0, 0], wd = [0, 0, 0]) => { p.push(...a, ...b, ...d); for (let i = 0; i < 3; i++) { c.push(col.r * k, col.g * k, col.b * k); gl.push(lamp.r, lamp.g, lamp.b) } w.push(...wa, ...wb, ...wd) }
   M.buildings.forEach(([top, low, roof, rh, hex, f], i) => {
     const cx = f.reduce((s, v) => s + v[0], 0) / f.length, cy = f.reduce((s, v) => s + v[1], 0) / f.length, y0 = gy(cx, -cy), H = m => y0 + m / 1000 * UP
     col.set(hex || tint[i % tint.length]); if (hex) col.lerp(grey, .3); const eave = top - rh, V = (v, m, s = 1) => [cx + (v[0] - cx) * s, H(m), -(cy + (v[1] - cy) * s)]
+    const [la, lon] = back(cx, -cy); let near = .21, hue = null; for (const [hla, hlo, ...h] of LIT) { const d = dist(la, lon, hla, hlo); if (d < near) { near = d; hue = h } }
+    lamp.set(hue ? hue[i % hue.length] : '#000'); if (top < 18) lamp.multiplyScalar(.45)
     let run = 0
     f.forEach((a, j) => { const b = f[(j + 1) % f.length], u = run, U = run += Math.hypot(b[0] - a[0], b[1] - a[1]); if (eave - low < .1) return
       const lo = .001, hi = lo + (eave - low) / 1000 * UP
-      tri(V(a, low), V(b, low), V(b, eave), 1, [u, lo], [U, lo], [U, hi]); tri(V(a, low), V(b, eave), V(a, eave), 1, [u, lo], [U, hi], [u, hi]) })
+      tri(V(a, low), V(b, low), V(b, eave), 1, [u, lo, hi], [U, lo, hi], [U, hi, hi]); tri(V(a, low), V(b, eave), V(a, eave), 1, [u, lo, hi], [U, hi, hi], [u, hi, hi]) })
     if (roof) { // pyramid: straight to the middle; dome: in curved steps
       const n = roof === 2 ? 5 : 1
       for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, s = t => roof === 2 ? Math.cos(t * Math.PI / 2) : 1 - t, h = t => eave + rh * (roof === 2 ? Math.sin(t * Math.PI / 2) : t)
@@ -66,19 +80,39 @@ cityMat.onBeforeCompile = s => { // floors and window bays on every wall; some w
       for (let k = lid.start; k < lid.start + lid.count; k += 3) if (q.getZ(k) > .5) tri(...[0, 1, 2].map(n => [q.getX(k + n), H(top), -q.getY(k + n)]), .82)
       e.dispose() }
   })
-  const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(p, 3)); g.setAttribute('color', new X.Float32BufferAttribute(c, 3)); g.setAttribute('wall', new X.Float32BufferAttribute(w, 2)); g.computeVertexNormals(); scene.add(Object.assign(new X.Mesh(g, cityMat), { name: 'city' }))
+  const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(p, 3)); g.setAttribute('color', new X.Float32BufferAttribute(c, 3)); g.setAttribute('wall', new X.Float32BufferAttribute(w, 3)); g.setAttribute('glow', new X.Float32BufferAttribute(gl, 3)); g.computeVertexNormals(); scene.add(Object.assign(new X.Mesh(g, cityMat), { name: 'city' }))
 }
 const city = scene.getObjectByName('city')
 // landmarks with a shape of their own
 const put = (geo, mat, la, lo, h, rot = 0) => { const [x, z] = at(la, lo), m = new X.Mesh(geo, mat); m.position.set(x, gy(x, z) + h, z); m.rotation.y = rot; scene.add(m); return m }, lam = (c, o = {}) => new X.MeshLambertMaterial({ color: c, ...o })
-const ballTex = document.createElement('canvas'); ballTex.width = 128; ballTex.height = 64; const btx = new X.CanvasTexture(ballTex), ball = put(new X.SphereGeometry(.157 / 2 * 1.3, 28, 18), new X.MeshBasicMaterial({ map: btx }), 36.1208, -115.1621, .112); ball.scale.y = 1.4
+const ballTex = document.createElement('canvas'); ballTex.width = 256; ballTex.height = 128; const btx = new X.CanvasTexture(ballTex); btx.colorSpace = 'srgb'; const ball = put(new X.SphereGeometry(.096, 48, 32, 0, Math.PI * 2, 0, Math.PI * .74), new X.MeshBasicMaterial({ map: btx }), 36.1208, -115.1621, .079); ball.scale.y = 1.2
 const strat = put(new X.CylinderGeometry(.012, .028, .5, 10), lam('#d8d4cc'), 36.14742, -115.1555, .25); { const pod = new X.Mesh(new X.CylinderGeometry(.045, .02, .06, 16), lam('#c9ccd2')); pod.position.y = .27; const tip = new X.Mesh(new X.ConeGeometry(.012, .2, 8), lam('#d33')); tip.position.y = .4; strat.add(pod, tip) }
 const wheel = put(new X.TorusGeometry(.079 * 1.4, .004, 8, 40), new X.MeshBasicMaterial({ color: '#c06cff' }), 36.1176, -115.1682, .17, Math.PI / 2)
 put(new X.CylinderGeometry(.14, .15, .068 * UP, 28), lam('#2c3038'), 36.0908, -115.1833, .068)
-put(new X.TorusGeometry(.143, .006, 6, 40).rotateX(Math.PI / 2), lam('#b9bec6'), 36.0908, -115.1833, .136)
+const rimMat = new X.MeshBasicMaterial({ color: '#8d929c' }); put(new X.TorusGeometry(.143, .006, 6, 40).rotateX(Math.PI / 2), rimMat, 36.0908, -115.1833, .136)
+put(new X.TorusGeometry(.148, .0035, 6, 40).rotateX(Math.PI / 2), rimMat, 36.0908, -115.1833, .07)
 const eiffel = put(new X.CylinderGeometry(.034, .052, .056, 4, 1, true), lam('#8a6f4e', { emissive: '#ffb347', emissiveIntensity: 0, side: X.DoubleSide }), 36.1125, -115.1722, .028, Math.PI / 4)
 ;[[.022, .034, .056, .114], [.012, .022, .114, .17], [.006, .012, .17, .25], [.001, .006, .25, .33]].forEach(([t, b, y0, y1]) => eiffel.add(new X.Mesh(new X.CylinderGeometry(t, b, y1 - y0, 4, 1, true).translate(0, (y0 + y1) / 2 - .028, 0), eiffel.material)))
 for (const [y, r] of [[.114, .03], [.232, .012]]) eiffel.add(new X.Mesh(new X.BoxGeometry(r * 1.6, .007, r * 1.6).rotateY(-Math.PI / 4).translate(0, y - .028, 0), eiffel.material))
+const glowEdge = new X.LineBasicMaterial({ color: '#bfe0ff', transparent: true, opacity: 0, depthWrite: false })
+{ const b = M.buildings.filter(b => b[2] === 1).find(b => { const f = b[5], [la, lo] = back(f[0][0], -f[0][1]); return dist(la, lo, 36.0955, -115.1761) < .2 && b[3] > 50 })
+  if (b) { const [top, low, , rh, , f] = b, cx = f.reduce((s, v) => s + v[0], 0) / f.length, cy = f.reduce((s, v) => s + v[1], 0) / f.length, y0 = gy(cx, -cy), H = m => y0 + m / 1000 * UP, P = []
+    f.forEach((a, i) => { const n = f[(i + 1) % f.length]; P.push(a[0], H(top - rh), -a[1], cx, H(top), -cy, a[0], H(top - rh), -a[1], n[0], H(top - rh), -n[1]) })
+    const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(P, 3)); scene.add(new X.LineSegments(g, glowEdge)) } }
+const balloonMat = new X.MeshBasicMaterial({ color: '#3f6fd0' }); { const b = put(new X.SphereGeometry(.026, 16, 12), balloonMat, 36.1124, -115.1713, .085); b.scale.y = 1.25; const band = new X.Mesh(new X.TorusGeometry(.0262, .003, 6, 24).rotateX(Math.PI / 2), new X.MeshBasicMaterial({ color: '#ffd23a' })); b.add(band) }
+// the Bellagio lake and its fountains: two curved rows of jets that take turns
+const [lakeX, lakeZ] = at(36.11245, -115.17425), lakeY = gy(lakeX, lakeZ) + .012, lake = put(new X.CircleGeometry(1, 32).rotateX(-Math.PI / 2), lam('#1d4a68', { emissive: '#2b6f9a', emissiveIntensity: 0 }), 36.11245, -115.17425, .012); lake.scale.set(.062, 1, .14)
+const JETS = 34, DROPS = 14, waterP = new Float32Array(JETS * DROPS * 3), waterG = new X.BufferGeometry(); waterG.setAttribute('position', new X.BufferAttribute(waterP, 3))
+const waterMat = new X.PointsMaterial({ color: '#eaf6ff', size: 3, sizeAttenuation: false, transparent: true, opacity: .85, depthWrite: false }), water = new X.Points(waterG, waterMat); water.frustumCulled = false; scene.add(water)
+function fountains(s) {
+  let k = 0; const big = .55 + .45 * Math.sin(s * .21)
+  for (let j = 0; j < JETS; j++) {
+    const u = (j % 17) / 16 - .5, row = j < 17 ? -1 : 1, x = lakeX + row * .018 + Math.cos(u * 2.6) * .022, z = lakeZ + u * .22
+    const h = (.02 + .2 * big * Math.max(0, Math.sin(s * 1.7 - j * .42 * row)) ** 2)
+    for (let d = 0; d < DROPS; d++, k += 3) { const f = (d / DROPS + s * .9) % 1; waterP[k] = x + Math.sin(s * .8 + j * .3) * .012 * f; waterP[k + 1] = lakeY + h * 4 * f * (1 - f * .62) / 1.6; waterP[k + 2] = z }
+  }
+  waterG.attributes.position.needsUpdate = true
+}
 const beamMat = new X.MeshBasicMaterial({ color: '#dfeaff', transparent: true, opacity: 0, blending: X.AdditiveBlending, depthWrite: false, side: X.DoubleSide }), beam = put(new X.CylinderGeometry(.09, .012, 14, 12, 1, true), beamMat, 36.0955, -115.1761, 7.2)
 const PLACES = [['The Strip', 36.1147, -115.1728, .7], ['Harry Reid Airport', 36.084, -115.1537, .4], ['Downtown', 36.1705, -115.144, .5], ['Red Rock', 36.135, -115.43, 1], ['Mount Charleston', 36.2717, -115.6956, .5], ['Lake Mead', 36.06, -114.8, .4], ['Henderson Airport', 35.9728, -115.1344, .3], ['North Las Vegas Airport', 36.2107, -115.1944, .3], ['Nellis AFB', 36.2362, -115.0343, .3], ['The Strat', 36.1474, -115.1566, .9]]
 
@@ -106,7 +140,7 @@ let S = solar(0), moonK = -9
 function paintSky(t) {
   S = solar(t); const el = S.az[1], v = dir(...S.az), l = lunar(t); night = clamp((.05 - el) / .2, 0, 1); skyU.sunDir.value.copy(v); skyU.top.value = mix3('#3f7fc4', '#38507f', '#04060f', el); skyU.low.value = mix3('#b9cfe0', '#e79a6b', '#141826', el); skyU.glow.value.set(el > -.15 ? '#ffb070' : '#000').multiplyScalar(clamp((el + .15) * 6, 0, 1))
   scene.fog.color.copy(skyU.low.value); sun.position.copy(el > -.02 ? v : dir(...l.az)).multiplyScalar(100); sun.color.set(el > .15 ? '#fff4e0' : el > -.02 ? '#ffb27a' : '#8fa8ff'); sun.intensity = el > -.02 ? clamp((el + .02) * 9, .1, 2.6) : l.az[1] > 0 ? .25 : 0; hemi.intensity = lerp(1.9, .28, night)
-  hemi.color.copy(skyU.low.value).lerp(new X.Color('#fff'), .3); starMat.opacity = clamp((-el - .1) * 8, 0, .9); lightMat.opacity = night; cityNight.value = night; eiffel.material.emissiveIntensity = night; beamMat.opacity = night * .16; road.material.color.set('#5d564e').lerp(new X.Color('#c98d4a'), night * .7)
+  hemi.color.copy(skyU.low.value).lerp(new X.Color('#fff'), .3); starMat.opacity = clamp((-el - .1) * 8, 0, .9); lightMat.opacity = night; cityNight.value = night; eiffel.material.emissiveIntensity = night; beamMat.opacity = night * .26; rimMat.color.set('#8d929c').lerp(new X.Color('#e6ecff'), night); glowEdge.opacity = night * .9; lake.material.emissiveIntensity = night * .5; waterMat.color.set('#eaf6ff').lerp(new X.Color('#ffe2a8'), night); strat.material.emissive.set('#ff3b30'); strat.material.emissiveIntensity = night * .55; balloonMat.color.set('#3f6fd0').multiplyScalar(1 + night * .6); road.material.color.set('#5d564e').lerp(new X.Color('#c98d4a'), night * .7)
   moon.position.copy(dir(l.az[0], l.az[1], 370)); moon.visible = l.az[1] > -.03; const ph = ((l.L - S.L) / 6.283185 % 1 + 1) % 1
   if (Math.abs(ph - moonK) > .003) { moonK = ph; const c = moonC.getContext('2d'), I = c.createImageData(128, 128), sa = Math.sin(ph * 6.283185), ca = -Math.cos(ph * 6.283185); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const u = (x - 63.5) / 58, w = (63.5 - y) / 58, q = u * u + w * w; if (q > 1) continue; const lit = clamp((u * sa + Math.sqrt(1 - q) * ca) * 6 + .5, .08, 1), o = (y * 128 + x) * 4; I.data.set([245 * lit, 240 * lit, 225 * lit, clamp((1 - q) * 900, 0, 255)], o) } c.putImageData(I, 0, 0); moonT.needsUpdate = true }
 }
@@ -166,7 +200,30 @@ if (EMBED) { document.body.classList.add('embed'); ctl.enabled = false; ren.domE
 // ---------- the clock ----------
 let skew = 0, live = true, T = Date.now() / 1000 - DELAY, speed = 1, busy = false, lastLive = 0, sel = null, mode = 'free'
 const now = () => Date.now() / 1000 + skew
-async function poll() { try { const r = await get(PUB ? PUB : 'api/now?since=' + (lastLive || now() - 600)); if (!Number.isFinite(r.now) || !Array.isArray(r.frames)) throw Error('bad answer'); skew = r.now - Date.now() / 1000; take(r); if (PUB) { dispatchEvent(new CustomEvent('skydata', { detail: r })); loadEnv({ wx: r.wx || {}, tle: r.tle }); if (!r.frames.length || r.now - r.frames.at(-1)[0] > 120) say('The aircraft radio is quiet right now. The city is still here.', 9000) } if (r.frames.length) lastLive = r.frames.at(-1)[0]; if (poll.bad) { poll.bad = 0; say('') } } catch { if (++poll.bad > 2) say('Lost contact with the recorder. Trying again.', 0) } setTimeout(poll, PUB ? (document.hidden ? 60000 : 10000) : document.hidden ? 20000 : 5000) }; poll.bad = 0
+// The public copy rests when nobody is looking: every open tab spends from a free daily allowance that the view counter and themes share,
+// and a phone should not draw 3D for a page that is off screen. 10 s while someone is there, 30 s after 2 quiet minutes, nothing after 10.
+const REST = { slow: 120000, stop: 600000 }
+let touched = performance.now(), onScreen = true, resting = false, asked = 0
+const quiet = () => performance.now() - touched, asleep = () => !!PUB && (!onScreen || document.hidden || quiet() > REST.stop)
+function wake() {
+  if (!resting || asleep()) return
+  resting = false; if (wake.said) { wake.said = false; say('') } clearTimeout(poll.t); poll.t = setTimeout(poll, Math.max(0, asked + 10000 - performance.now()))
+}
+const stir = () => { touched = performance.now(); wake() }
+if (PUB) {
+  const WAYS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']
+  for (const w of WAYS) addEventListener(w, stir, { passive: true, capture: true })
+  if (parent !== window) try { for (const w of WAYS) parent.addEventListener(w, stir, { passive: true, capture: true }) } catch { }   // in the home page: scrolling it counts
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) stir() })
+  new IntersectionObserver(e => { onScreen = e.at(-1).isIntersecting; wake() }).observe(ren.domElement)
+}
+async function poll() {
+  if (asleep()) { resting = true; return }
+  asked = performance.now()
+  try { const r = await get(PUB ? PUB : 'api/now?since=' + (lastLive || now() - 600)); if (!Number.isFinite(r.now) || !Array.isArray(r.frames)) throw Error('bad answer'); skew = r.now - Date.now() / 1000; take(r); if (PUB) { dispatchEvent(new CustomEvent('skydata', { detail: r })); loadEnv({ wx: r.wx || {}, tle: r.tle }); if (!r.frames.length || r.now - r.frames.at(-1)[0] > 120) say('The aircraft radio is quiet right now. The city is still here.', 9000) } if (r.frames.length) lastLive = r.frames.at(-1)[0]; if (poll.bad) { poll.bad = 0; say('') } } catch { if (++poll.bad > 2) say('Lost contact with the recorder. Trying again.', 0) }
+  poll.done = true; clearTimeout(poll.t); poll.t = setTimeout(poll, !PUB ? (document.hidden ? 20000 : 5000) : poll.bad ? Math.min(300000, 10000 * 2 ** poll.bad) : quiet() > REST.slow ? 30000 : 10000)
+}
+poll.bad = 0
 async function ensure() { // replay: load ahead of the clock
   if (live || busy) return; const lead = Math.max(120, speed * 15), ok = loaded.find(([a, b]) => T - 1 >= a && T + lead <= b); if (ok) return
   const cur = loaded.find(([a, b]) => T >= a && T < b), a = cur ? cur[1] : T - 300, b = Math.min(now(), a + clamp(speed * 60, 900, 3600)); if (b - a < 5) return
@@ -204,7 +261,6 @@ function camera(ms, dt) {
 }
 
 // ---------- panels ----------
-const dist = (a, b, c, d) => { const h = Math.sin((c - a) * rad / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin((d - b) * rad / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)) }
 const route = w => { const r = routes[w?.call]; if (!r) return null; const a = r.from, b = r.to; if (a[0] === 'LAS' || b[0] === 'LAS') return r; return w.al > 15000 && dist(a[2], a[3], w.la, w.lo) + dist(w.la, w.lo, b[2], b[3]) < 1.12 * dist(a[2], a[3], b[2], b[3]) + 60 ? r : null }   // same rule as fits() in sky.py
 const name = (h, w) => { const c = craft[h] || {}, r = routes[w?.call]; return r?.airline ? `${r.airline} ${(w.call.match(/\d+\w*/) || [''])[0]}` : ['heli', 'police'].includes(c.kind) && c.owner && !/\b(bank|trust|leasing)\b/i.test(c.owner) ? c.owner : w?.call || c.reg || h.toUpperCase() }
 const ft = n => Math.round(n / 100) * 100, line = w => w.al < 0 ? 'on the ground' : `${ft(w.al).toLocaleString()} ft · ${Math.round(w.gs * 1.151)} mph`
@@ -278,17 +334,26 @@ function labels() {
 }
 
 // ---------- run ----------
-const bx = ballTex.getContext('2d'); function sphere(t) { const g = bx.createLinearGradient(0, 0, 128, 64), h = t * 12 % 360; g.addColorStop(0, `hsl(${h},85%,55%)`); g.addColorStop(.5, `hsl(${(h + 70) % 360},85%,50%)`); g.addColorStop(1, `hsl(${(h + 140) % 360},85%,55%)`); bx.fillStyle = g; bx.fillRect(0, 0, 128, 64); btx.needsUpdate = true }
+const bx = ballTex.getContext('2d'), disc = (x, y, r, c, ry = r) => { bx.fillStyle = c; bx.beginPath(); bx.ellipse(x, y, r, ry, 0, 0, 7); bx.fill() }
+const SHOWS = [ // what is on the Sphere: a minute of each would be dull, so twelve seconds. Drawn twice round, to read from any side.
+  t => { bx.fillStyle = '#e9e4da'; bx.fillRect(0, 0, 256, 128); for (const x of [64, 192]) { const look = Math.sin(t * .7) * 9; disc(x + look, 58, 27, '#2f6fd8', 30); disc(x + look, 58, 19, '#1c4aa0', 21); disc(x + look, 58, 10, '#05060c', 11); disc(x + look - 7, 50, 4, '#fff') } },
+  t => { bx.fillStyle = '#e2701c'; bx.fillRect(0, 0, 256, 128); bx.strokeStyle = '#2a1206'; bx.lineWidth = 3; bx.beginPath(); bx.moveTo(0, 62); bx.lineTo(256, 62); for (let i = 0; i < 4; i++) { const x = (i * 64 + t * 14) % 256; bx.moveTo(x, 0); bx.bezierCurveTo(x + 26, 40, x + 26, 84, x, 128) } bx.stroke() },
+  t => { bx.fillStyle = '#1456b8'; bx.fillRect(0, 0, 256, 128); for (const [x, y, rx, ry] of [[20, 40, 30, 18], [60, 80, 14, 24], [120, 36, 38, 16], [150, 70, 16, 26], [205, 90, 22, 10], [228, 34, 20, 14]]) { const X0 = (x + t * 9) % 256; for (const o of [0, -256]) disc(X0 + o, y, rx, '#3f9a55', ry) } disc(128, 0, 200, '#eef4ff', 9); disc(128, 128, 200, '#eef4ff', 9) },
+  t => { bx.fillStyle = '#ff2f86'; bx.fillRect(0, 0, 256, 128); bx.fillStyle = '#fff'; bx.font = 'bold 26px sans-serif'; bx.textBaseline = 'middle'; const x = -(t * 30 % 190); for (let i = 0; i < 4; i++) bx.fillText('FLAMING.OOO', x + i * 190, 58) },
+  t => { const g = bx.createLinearGradient(0, 0, 256, 128), h = t * 24 % 360; for (let i = 0; i < 5; i++) g.addColorStop(i / 4, `hsl(${(h + i * 72) % 360},85%,55%)`); bx.fillStyle = g; bx.fillRect(0, 0, 256, 128) }]
+function sphere(t) { if (!Number.isFinite(t)) return; SHOWS[Math.floor(t / 12) % SHOWS.length](t % 3600); btx.needsUpdate = true }
 let prev = performance.now(), slow = 0, tick = 0
 function frame(ms) {
-  requestAnimationFrame(frame); if ((TV || EMBED) && ms - prev < 30) return; const dt = Math.min(.2, (ms - prev) / 1000); prev = ms
+  requestAnimationFrame(frame); if ((TV || EMBED) && ms - prev < 30) return
+  if (asleep() && slow) { if (!wake.said && onScreen && quiet() > REST.stop) { wake.said = true; resting = true; say('Paused to save your battery. Tap or scroll to carry on.', 0) } return } const dt = Math.min(.2, (ms - prev) / 1000); prev = ms
   if (live) { const want = now() - DELAY; T = Math.abs(want - T) > 4 ? want : T + dt + (want - T) * .02 } else { T = Math.min(T + dt * speed, now() - DELAY); if (T >= now() - DELAY - .1 && speed) goLive() }
   for (const p of planes.values()) { const w = p.w = where(p, T); if (!w) { if (p.o) drop(p); p.sc = null; continue } if (!p.o) { const k = craft[p.h]?.kind || 'other'; p.k = k; p.o = model(k); scene.add(p.o) }
     p.o.position.set(w.x, w.y, w.z); p.o.visible = !(mode === 'cockpit' && p.h === sel); p.o.rotation.set(clamp(w.vr / 6000, -.35, .35), -w.trk * rad, clamp(-w.turn * .12, -.5, .5), 'YXZ'); p.o.scale.setScalar(Math.max(REAL[p.k] * 1.5, cam.position.distanceTo(p.o.position) * (w.al < 0 ? .008 : mode === 'spot' ? .02 : .026) * (p.h === sel ? 1.25 : 1))); if (p.o.userData.rotor) p.o.userData.rotor.rotation.y += dt * 25; p.o.userData.blink.visible = (ms + p.h.charCodeAt(3) * 90) % 1300 < 160 }
-  fun.update(ms); camera(ms, dt); if (tick++ % 2 === 0) labels(); wheel.rotation.z += dt * .05
+  fun.update(ms); fountains(ms / 1000); camera(ms, dt); if (tick++ % 2 === 0) labels(); wheel.rotation.z += dt * .05
   if (ms - slow > 500) { slow = ms; paintSky(T); placeSats(T); radarAt(T); sphere(T); clouds.visible = live; for (const p of planes.values()) { if (p.w) trail(p, T, p.w); if (live || p.s.length > 700) { const i = p.s.findIndex(q => q.t > T - 700); if (i > 0) p.s.splice(0, i); else if (i < 0 && live) { drop(p); planes.delete(p.h); if (sel === p.h) select(null) } } } panel(); ensure() }
   ren.render(scene, cam)
+  if (EMBED && !frame.told && poll.done) { frame.told = true; parent.postMessage('sky-ready', location.origin) }
 }
 days(); setInterval(days, 3600000); cam.position.set(-18, 16, 30); ctl.target.set(0, 1, 0); if (!PUB) { await loadEnv(); setInterval(loadEnv, 300000) } poll(); setMode(EMBED ? 'free' : TV || PUB ? 'tour' : ['tour', 'spot'].includes(Q.get('cam')) ? Q.get('cam') : 'free')
 if (/^[0-9a-f~]{6,7}$/.test(Q.get('follow') || '')) { let tries = 0; const find = setInterval(() => { const h = Q.get('follow'); if (planes.get(h)?.w) { clearInterval(find); select(h) } else if (++tries > 25) { clearInterval(find); say('That flight has landed or left. Here is who is up now.') } }, 1000) }
-if (!PUB && Q.get('t')) jump(+Q.get('t')); requestAnimationFrame(frame); window.sky = { say, fun, planes, craft, route, name, look(x, y, z, a, b, c) { setMode("free"); fly = null; cam.position.set(x, y, z); ctl.target.set(a, b, c) }, get T() { return T }, setMode, select, jump, get night() { return night }, get sats() { return satUp.length }, info: () => ren.info.render }
+if (!PUB && Q.get('t')) jump(+Q.get('t')); requestAnimationFrame(frame); window.sky = { rest: REST, say, fun, planes, craft, route, name, look(x, y, z, a, b, c) { setMode("free"); fly = null; cam.position.set(x, y, z); ctl.target.set(a, b, c) }, get T() { return T }, setMode, select, jump, get night() { return night }, get sats() { return satUp.length }, info: () => ren.info.render }
