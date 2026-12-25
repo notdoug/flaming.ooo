@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><title>FLAMING.OOO · Now serving: absolutely nothing</title><meta name="description" content="A neon skyline, live air traffic in 3D and a flock of flamingos. Now serving: absolutely nothing."><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1b0a3a"><meta property="og:type" content="website"><meta property="og:title" content="FLAMING.OOO"><meta property="og:description" content="Now serving: absolutely nothing."><meta property="og:image" content="https://flaming.ooo/og.png"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1"><style>
 *{box-sizing:border-box}html,body{margin:0}body{position:relative;background:linear-gradient(#08021a 0,#1b0a3a 45%,#3a1070 75%,#7b2ff7 100%);color:#fff;font-family:'Courier New',monospace;text-align:center}
-body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0003 3px);pointer-events:none;z-index:30}
+body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#00000014 3px);pointer-events:none;z-index:30}
 .stars{position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ff9fd0 1px,transparent 1.5px);background-size:110px 110px,170px 170px;background-position:0 0,50px 70px;opacity:.35;animation:tw 4s infinite alternate}@keyframes tw{to{opacity:.12}}
 .sun{position:fixed;left:50%;bottom:22vh;width:min(420px,60vw);aspect-ratio:1;margin-left:calc(min(420px,60vw)/-2);border-radius:50%;background:repeating-linear-gradient(#ff9a3c 0 14px,#ff3d8b 14px 26px);opacity:.28;-webkit-mask:linear-gradient(#000 40%,transparent 80%);mask:linear-gradient(#000 40%,transparent 80%)}
 .sky{position:relative;z-index:2;display:block;width:100%;height:clamp(130px,32vh,300px)}
@@ -9,9 +9,7 @@ h1{font-size:clamp(38px,9.5vw,84px);margin:0;font-weight:400;letter-spacing:4px;
 @keyframes fl{0%,18%,22%,60%,100%{opacity:1}20%,62%{opacity:.55}}
 .tag{margin-top:4px;color:#9ff;text-shadow:0 0 8px #0ff;font-size:clamp(13px,2.8vw,20px);letter-spacing:3px}
 .floor{position:fixed;left:-50%;right:-50%;bottom:0;height:34vh;transform-origin:50% 0;background:linear-gradient(#ff4fa055 0,transparent 8%),repeating-linear-gradient(90deg,#ff4fa066 0 2px,transparent 2px 70px),repeating-linear-gradient(#ff4fa044 0 2px,transparent 2px 38px);transform:perspective(420px) rotateX(58deg);-webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%);z-index:1}
-.walker{position:fixed;left:0;top:0;width:96px;pointer-events:none;will-change:transform}
-.walker svg{display:block;width:100%;filter:drop-shadow(0 0 10px #ff4fa0);transform-origin:50% 100%}
-.walker .bob{transform-origin:50% 100%;position:relative}.zz{position:absolute;top:4%;left:62%;pointer-events:none;opacity:0;transition:opacity .4s}.walker.sleep .zz{opacity:1}.zz b{position:absolute;left:0;top:0;font:700 20px Georgia,serif;color:#dff;text-shadow:0 0 8px #0ff;opacity:0;animation:zf 3s linear infinite}.zz b:nth-child(2){animation-delay:1s}.zz b:nth-child(3){animation-delay:2s}@keyframes zf{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translate(18px,-44px) scale(1.2);opacity:0}}
+
 .bar{position:fixed;right:14px;bottom:10px;z-index:40;display:flex;align-items:center;gap:12px}.cl{font:12px 'Courier New',monospace;color:#9ff;letter-spacing:2px;text-decoration:none;text-shadow:0 0 8px #0ff;opacity:.7;background:none;border:0;padding:0}a.cl:hover,button.cl:hover{opacity:1;cursor:pointer}.cl[hidden]{display:none}
 #fb{width:min(360px,92vw);background:#12062e;color:#fff;border:2px solid #0ff;border-radius:10px;box-shadow:0 0 24px #0ff8;padding:16px;text-align:left;font:14px 'Courier New',monospace}#fb::backdrop{background:#000a}#fb h2{margin:0 0 10px;font-size:15px;letter-spacing:2px;color:#9ff}#fb label{display:block;margin:0 0 10px}#fb select,#fb textarea,#fb input{display:block;width:100%;margin-top:4px;background:#08021a;color:#fff;border:1px solid #7b2ff7;border-radius:4px;padding:6px;font:16px 'Courier New',monospace}#fb .hp{position:absolute;left:-999em}#fb .row{display:flex;gap:10px;justify-content:flex-end}#fb button{font:inherit;background:none;color:#9ff;border:1px solid #9ff;border-radius:4px;padding:5px 14px;cursor:pointer}#fbsend{background:#ff3d8b!important;border-color:#ff3d8b!important;color:#fff!important}#fbnote{min-height:1.4em;margin:0 0 6px;color:#ffd54a}
 .sign{display:block;width:min(570px,92vw);margin:0 auto;overflow:visible;filter:drop-shadow(0 0 26px #ffb84a55)}
@@ -30,16 +28,8 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 .head{margin-top:2px;pointer-events:none;z-index:4}.head h1{margin:0}
 .sign{width:min(570px,92vw,50vh);min-width:260px}
 .hit{cursor:pointer}.hit:focus-visible{stroke:#6ff;stroke-width:2;outline:none}
-#flock{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-.walker{position:absolute;left:0;top:0;width:96px;transform-origin:50% 94%;will-change:transform}
-.walker svg{pointer-events:none}.walker svg path,.walker svg use{pointer-events:visiblePainted;cursor:pointer}
-.walker .wing{display:none}.walker.fly .wing{display:inline}
-.walker .bob{z-index:1}
-.puddle{position:absolute;top:136px;width:58%;height:18px;border-radius:50%;background:radial-gradient(#9ff 0,#3aa0ffaa 45%,#7b2ff722 75%);box-shadow:0 0 12px #6ff;opacity:0;transition:opacity .5s}
-.puddle i{position:absolute;inset:2px 10px;border:1.5px solid #fff;border-radius:50%;animation:rip 1.8s ease-out infinite}.puddle i+i{animation-delay:.9s}
-@keyframes rip{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.2);opacity:0}}
-.walker.drink .puddle{opacity:.85}
-@media (max-width:600px){body{padding-bottom:110px}.sky{height:clamp(96px,17vh,170px)}.walker{width:56px}.walker .sleigh{top:56px}.walker.nest .nestart{top:60px}.puddle{top:79px;height:11px}.sun{bottom:30vh}}
+#flock{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}#flock .birds{position:absolute;left:0;top:0}
+@media (max-width:600px){body{padding-bottom:110px}.sky{height:clamp(96px,17vh,170px)}.sun{bottom:30vh}}
 #call{position:absolute;left:0;right:0;bottom:84px;z-index:4;color:#ffd54a;font-weight:700;text-shadow:0 0 3px #000,0 0 6px #000,0 0 12px #000;letter-spacing:4px;font-size:16px;pointer-events:none}
 /* the live 3D view takes the page; the sign sits beside it where there is room */
 #board{display:none!important}
@@ -102,10 +92,6 @@ html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-ra
 .shimmer{position:absolute;left:0;right:0;bottom:0;height:34vh;background:repeating-linear-gradient(#ffb27a00 0 9px,#ffb27a22 12px);animation:shm 1.8s linear infinite}@keyframes shm{to{background-position:0 24px}}
 #weather{position:fixed;inset:0;width:100%;height:100%;z-index:19;pointer-events:none}
 .dragon{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5000;pointer-events:none}
-.walker .sleigh{position:absolute;left:0;top:96px;width:100%;transform-origin:50% 50%}.walker .sleigh svg{position:absolute;right:62%;top:0;width:96%;overflow:visible;transform-origin:50% 50%;pointer-events:none}
-.walker.nest .lf,.walker.nest .lb{display:none}.walker.nest .top{translate:0 66px}.walker.nest .nestart{position:absolute;left:8%;top:104px;width:96%}.walker .nestart svg{filter:none;width:100%;pointer-events:none}
-.walker.ornament .lf,.walker.ornament .lb{stroke:#999}.walker.ornament svg{filter:saturate(.7)}
-.walker.flipped svg{transform-origin:50% 62%}
 
 /* time of day in Nevada */
 .stars,.sun{transition:opacity 1s}
@@ -114,7 +100,7 @@ body[data-time=day]{background:linear-gradient(#1f6fc4 0,#4a86d0 35%,#8a6fd0 68%
 body[data-time=sunset]{background:linear-gradient(#1b0f4a 0,#5a2478 35%,#c43a7a 62%,#ff8a3c 100%)}
 body[data-time=day] .stars{opacity:0;animation:none}body[data-time=sunset] .stars,body[data-time=dawn] .stars{opacity:.12;animation:none}
 body[data-time=day] .sun{opacity:.9}body[data-time=sunset] .sun,body[data-time=dawn] .sun{opacity:.55}
-@media (prefers-reduced-motion:reduce){.sign .bb,.sign .star,.stars,.puddle i{animation:none}}
+@media (prefers-reduced-motion:reduce){.sign .bb,.sign .star,.stars{animation:none}}
 /* birds and cars come and go past the edges; never let that widen the page */
 html,body{overflow-x:hidden}
 /* why they are dancing */
@@ -123,7 +109,7 @@ html,body{overflow-x:hidden}
 @media (max-width:600px){#call{font-size:min(6.6vw,30px);letter-spacing:0;bottom:66px}}
 @media (prefers-reduced-motion:reduce){#call.on{animation:none}}
 /* the ground: a strip along the bottom for the weather board, under the lights. Sand, or snow in a snowy week */
-#ground{position:fixed;left:0;bottom:0;width:100%;height:calc(var(--ground) + 8px);z-index:1;pointer-events:none;fill:#c98a5e}html.snowy #ground{fill:#eef4ff}
+#ground{position:fixed;left:0;bottom:0;width:100%;height:calc(var(--ground) + 8px);z-index:1;pointer-events:none;fill:#c98a5e}html.snowy #ground{fill:#eef4ff}#ground{filter:drop-shadow(0 -2px 3px #fff3)}
 :root{--ground:54px}body{padding-bottom:calc(var(--ground) + 44px)}#footlights{position:fixed;bottom:var(--ground)}
 #board{position:fixed;left:50%;bottom:10px;translate:-50% 0;z-index:30;display:flex;justify-content:center;align-items:center;gap:10px;width:max-content;max-width:96vw;cursor:pointer;color:#9ff;text-shadow:0 0 8px #0ff;letter-spacing:2px;font-size:clamp(12px,1.6vw,16px);background:#0a0320e6;border:1px solid #6ff5;border-radius:8px;padding:5px 9px}
 #wx{display:flex;align-items:center;gap:4px;color:#ffe;letter-spacing:0}#wx:has(b:empty){display:none}#wxicon{display:flex}#wxicon svg{width:1.4em;height:1.4em}
@@ -136,9 +122,10 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 @media (max-width:899px),(max-height:499px){.sun{--r:min(38vh,42vw);bottom:var(--ground);width:calc(var(--r) * 2);margin-left:calc(var(--r) * -1);height:var(--r);aspect-ratio:auto;border-radius:var(--r) var(--r) 0 0;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);opacity:.55}}
 @media (max-width:339px){#clock{display:none}#board{max-width:99vw;gap:3px;font-size:10px;padding:3px}#flaps b{width:8.5px}}
 @media (min-width:900px) and (min-height:500px){}
+@media (min-width:900px){#call{font-size:22px;letter-spacing:0;width:276px;padding-left:12px}}
+@media (max-width:600px){#flock{z-index:5}#skybox iframe{height:clamp(280px,calc(100vh - 440px),700px);height:clamp(280px,calc(100svh - 440px),700px)}body{padding-bottom:calc(var(--ground) + 122px)}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
-<svg width=0 height=0 style="position:absolute"><symbol id=f viewBox="0 0 200 320"><ellipse cx="116" cy="170" rx="58" ry="46" fill="#ff7aa2"/><path d="M92 150 C120 130 160 150 172 186 C140 176 112 180 92 150Z" fill="#ff98b6"/></symbol></svg>
 
 <svg class="sky" viewBox="0 0 1780 244" preserveAspectRatio="xMidYMax meet" style="filter:drop-shadow(0 0 4px #ff4fa0) drop-shadow(0 0 12px #ff1f7a66)"><defs>
 <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a7a" stop-opacity=".9"/><stop offset="1" stop-color="#1a0b36"/></linearGradient>
@@ -159,4 +146,4 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js?v=1224e></script><script src=js/holidays.js?v=1224f></script><script src=js/rides.js?v=1224e></script><script src=js/weather.js?v=1224e></script><script src=js/city.js?v=1224e></script><script src=js/flock.js?v=1224g></script><script src=js/decor.js?v=1224e></script><script src=js/choppers.js?v=1224e></script><script src=js/visitors.js?v=1224e></script>
+<script src=js/fx.js?v=1224e></script><script src=js/holidays.js?v=1225a></script><script src=js/rides.js?v=1225a></script><script src=js/weather.js?v=1224e></script><script src=js/city.js?v=1225a></script><script src=js/bird.js?v=1225a></script><script src=js/wardrobe.js?v=1225a></script><script src=js/flock.js?v=1225a></script><script src=js/decor.js?v=1225a></script><script src=js/choppers.js?v=1224e></script><script src=js/visitors.js?v=1224e></script>

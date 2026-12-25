@@ -198,7 +198,7 @@ function camera(ms, dt) {
   if (mode === 'cockpit') { // from the flight deck: just ahead of the nose, looking where it is going
     const p = sel && planes.get(sel)?.w; if (p) { const fx = Math.sin(p.trk * rad), fz = -Math.cos(p.trk * rad); cam.position.set(p.x + fx * .02, Math.max(p.y + .03, gy(p.x, p.z) + .1), p.z + fz * .02); ctl.target.set(p.x + fx, cam.position.y - clamp((p.y - gy(p.x, p.z)) * .5, .18, .65), p.z + fz); cam.lookAt(ctl.target); dome.position.copy(cam.position); return }
   }
-  if (EMBED && !sel) { // in the home page: a slow, close circle round the Strip, so the hotels and flyers can be seen
+  if (EMBED && !sel && mode !== 'spot') { // in the home page: a slow, close circle round the Strip, so the hotels and flyers can be seen
     const [x, z] = at(36.114, -115.172), a = ms / 26000, r = cam.aspect < 1.2 ? 3.8 : 3; cam.position.set(x + Math.sin(a) * r, gy(x, z) + 1.7, z + Math.cos(a) * r); ctl.target.set(x, gy(x, z) + .45, z) }
   ctl.update(); if (mode !== 'spot') { const g = gy(cam.position.x, cam.position.z) + .06; if (cam.position.y < g) cam.position.y = g } dome.position.copy(cam.position)
 }

@@ -17,7 +17,7 @@ const Wardrobe=(()=>{
  const rough=(f,s)=>'<feTurbulence type="fractalNoise" baseFrequency="'+f+'" numOctaves="2" seed="8" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="'+s+'" xChannelSelector="R" yChannelSelector="G" result="src"/>';
  const DEFS='<defs>'+light('felt',2.6,['.05 .035',3,.5],6)+light('satin',2.6,['.03 .03',2,.5],7,[.4,14])+light('fur',1.6,['.5',2,.9],3.2,0,rough('.42',7),.5)+light('metal',1.7,['.03',1,.12],7,[.95,18])+light('knit',1.4,['.3 .45',1,.9],3,0,0,.42)+light('straw',2,['.06 .5',2,.6],3.4,0,0,.4)
   +light('cloth',5,['.045 .016',3,.75],8,0,0,.36)+light('silk',5,['.055 .013',2,.85],10,[.32,11],0,.4)+light('gloss',7,['.02',1,.04],12,[.5,16],0,.42)+light('snow',8,['.35',3,.16],12,0,rough('.12',3),.55)+light('plume',2.2,['.3 .06',2,.5],4,0,rough('.2',3),.45)
-  +'<clipPath id="coat"><path d="M181 156C180 139 163 128 140 122C118 117 97 117 80 127C66 135 59 150 57 166C54 182 57 199 66 210C88 218 106 217 126 221C148 220 166 214 176 205C186 194 187 174 181 156Z"/></clipPath>'
+  +light('prop',2.4,['.35',2,.14],5,[.28,13],0,.44)+light('bark',1.6,['.12 .3',2,.8],4,0,rough('.25',4),.45)+'<clipPath id="coat"><path d="M181 156C180 139 163 128 140 122C118 117 97 117 80 127C66 135 59 150 57 166C54 182 57 199 66 210C88 218 106 217 126 221C148 220 166 214 176 205C186 194 187 174 181 156Z"/></clipPath>'
   +'<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
   +'<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#e2ab35"/><stop offset="1" stop-color="#9a6410"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b3bccb"/><stop offset="1" stop-color="#68728a"/></linearGradient></defs>';
  const GOLD='url(#gold)',SILVER='url(#silver)';
@@ -123,7 +123,9 @@ const Wardrobe=(()=>{
  const REG={head:[30,-70,210,190],headBehind:[30,-70,210,190],body:[-30,40,290,215],behind:[-90,20,330,235],over:[-20,40,290,215]};
  const RES=Math.min(2.4,(devicePixelRatio||1)*1.15+.2);let font=null;
  const fontCss=()=>font||(font=fetch('fonts/montserrat-latin-900-normal.woff2').then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok('<style>@font-face{font-family:Montserrat;font-weight:900;src:url('+f.result+')}</style>');f.readAsDataURL(b)})).catch(()=>''));
- async function picture(art,x,y,w,h){const css=/<text/.test(art)?await fontCss():'',W=Math.ceil(w*RES),H=Math.ceil(h*RES);
+ // lettering has to read the right way round when the bird faces left
+ const mirror=a=>a.replace(/<text x="([-\d.]+)"/g,(m,x)=>m+' transform="translate('+2*x+' 0) scale(-1 1)"');
+ async function picture(art,x,y,w,h,res=RES){const css=/<text/.test(art)?await fontCss():'',W=Math.ceil(w*res),H=Math.ceil(h*res);
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="'+[x,y,w,h].join(' ')+'">'+css+DEFS+art+'</svg>');
   await img.decode();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);return{c,x,y,w,h}}
  const rnd2=k=>(Math.random()-.5)*2*k;
@@ -141,7 +143,7 @@ const Wardrobe=(()=>{
  const made={};
  // resolves to what Bird.draw needs; the same outfit is only ever made once
  function wear(name,year){const key=name+(name==='year'?year:'');return made[key]||(made[key]=(async()=>{const o=O[name],r={sock:o.sock,paint:o.paint,face:o.face,key};
-  for(const k in REG)if(o[k]){r[k]=await picture(o[k].replace('YEAR',year),...REG[k]);if(k==='body'&&!o.flat)r[k]=await drape(r[k])}
+  for(const k in REG)if(o[k]){const made=async a=>{const p=await picture(a.replace('YEAR',year),...REG[k]);return k==='body'&&!o.flat?drape(p):p};r[k]=await made(o[k]);if(/<text/.test(o[k]))r[k+'Flip']=await made(mirror(o[k]))}
   r.neck=(o.neck||[]).map(sleeve);
   r.dangle=await Promise.all((o.dangle||[]).map(async d=>Object.assign({},d,{art:await picture(d.art.art,d.art.x,d.art.y,d.art.w,d.art.h)})));
   return r})())}

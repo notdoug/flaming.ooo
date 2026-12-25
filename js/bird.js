@@ -2,12 +2,14 @@
 // Units: hips at y 214, feet at y GROUND, the bird faces right; about 200 wide and 310 tall. Photos and how the parts are cut: tools/flamingo/.
 'use strict';
 const Bird=(()=>{
- const K=.44,A=1.25,GROUND=346,HIP=214,L1=74,L2=62,D=Math.PI/180;
- const R={body:[0,0,480,300],head:[0,303,168,165],foot:[171,303,100,110],neck:[0,471,508,90],wing:[0,564,323,145],thigh:[326,564,252,45],shin:[0,712,214,40]};
+ const Q=(devicePixelRatio||1)<1.5?.5:1,K=.44,A=1.25*Q,GROUND=346,HIP=214,L1=74,L2=62,D=Math.PI/180;
+ const R={body:[0,0,480,300],head:[0,303,168,165],foot:[171,303,100,110],neck:[0,471,508,90],wing:[0,566,318,141],thigh:[326,564,252,45],shin:[0,712,214,40]};
+ for(const k in R)R[k]=R[k].map(v=>v*Q);   // ordinary screens get half-size plumage, which also stays free of speckle
  const NECKLEN=178;
  // ---- plumage: the photo, tinted --------------------------------------------------
- const photo=new Image();let ready=false;const skins={};
- photo.onload=()=>{ready=true};photo.src='img/flamingo.webp?v=1225a';
+ let ready=false;const skins={};
+ const file=new Image();let photo=null;
+ file.onload=()=>{const c=document.createElement('canvas');c.width=file.width*Q;c.height=file.height*Q;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(file,0,0,c.width,c.height);photo=c;ready=true};file.src='img/flamingo.webp?v=1225a';
  // paint: steps of [colour, strength, blend]; shades: multiplied over everything (light of the hour, the far side)
  function skin(key,paint,shades){if(skins[key])return skins[key];const c=document.createElement('canvas');c.width=photo.width;c.height=photo.height;const g=c.getContext('2d');
   g.drawImage(photo,0,0);
@@ -19,7 +21,7 @@ const Bird=(()=>{
  let shade=null;
  function shading(){if(shade||!ready)return shade;const r=R.body,w=r[2],h=r[3],mk=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c},a=mk(w,h),g=a.getContext('2d');
   g.fillStyle='#e9c4cc';g.fillRect(0,0,w,h);g.drawImage(photo,r[0],r[1],w,h,0,0,w,h);g.globalCompositeOperation='saturation';g.fillStyle='#888';g.fillRect(0,0,w,h);
-  const t=mk(w/9,h/9);t.getContext('2d').drawImage(a,0,0,t.width,t.height);const o=mk(w,h),q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(t,0,0,w,h);q.globalAlpha=.3;q.drawImage(a,0,0);q.globalAlpha=1;q.globalCompositeOperation='color-dodge';q.fillStyle='#303030';q.fillRect(0,0,w,h);
+  const t=mk(w/9/Q,h/9/Q);t.getContext('2d').drawImage(a,0,0,t.width,t.height);const o=mk(w,h),q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(t,0,0,w,h);q.globalAlpha=.3;q.drawImage(a,0,0);q.globalAlpha=1;q.globalCompositeOperation='color-dodge';q.fillStyle='#303030';q.fillRect(0,0,w,h);
   return shade={c:o,x:111+(96-315)*K,y:214+(180-400)*K,w:w/A*K,h:h/A*K}}
 
  // ---- the neck: two bezier segments, chest to skull ----------------------------------
@@ -65,11 +67,11 @@ const Bird=(()=>{
   limb(g,s,'thigh',hx,hy,kx,ky,0,189,1.05)}
  // an open wing: the spine sweeps up and down with the tip trailing; the feathers stay in line with the body
  const WN=16;
- function wing(g,s,x,y,beat,near,open){const m=g.getTransform(),r=R.wing,len=208*open,ds=len/WN;let px=x,py=y;
-  for(let i=0;i<WN;i++){const u=i/WN,f=(Math.sin(beat-u*1.25)*1.02+.12)*(1-.12*u),up=Math.sin(f),out=Math.cos(f),
-    vx=-(.16+.3*u)*out*ds,vy=(-up+(near?.2:-.16)*out)*ds,n=Math.hypot(vx,vy)||1,ch=(.72+.12*out);
+ function wing(g,s,x,y,beat,near,open,lag){const m=g.getTransform(),r=R.wing,len=208*open,ds=len/WN;let px=x,py=y;
+  for(let i=0;i<WN;i++){const u=i/WN,f=(Math.sin(beat-u*lag)*1.02+.12)*(1-.12*u),up=Math.sin(f),out=Math.cos(f),
+    vx=-(.3+.45*u)*out*ds,vy=(-up+(near?.2:-.16)*out)*ds,n=Math.hypot(vx,vy)||1,ch=(.72+.12*out);
    g.setTransform(m.a*vx/ds+m.c*vy/ds,m.b*vx/ds+m.d*vy/ds,-m.a*ch-m.c*.06,-m.b*ch-m.d*.06,m.a*px+m.c*py+m.e,m.b*px+m.d*py+m.f);
-   const ov=Math.min(.9,.35+.25*ds/n),w=r[2]/WN,i0=Math.max(0,i-ov),i1=Math.min(WN,i+1+ov);g.drawImage(s,r[0]+i0*w,r[1],(i1-i0)*w,r[3],(i0-i)*ds,-r[3]/A*K*.59,(i1-i0)*ds,r[3]/A*K*1.18);
+   const ov=Math.min(.9,.35+.25*ds/n),w=r[2]/WN,i0=Math.max(0,i-ov),i1=Math.min(WN-.1,i+1+ov);g.drawImage(s,r[0]+i0*w,r[1],(i1-i0)*w,r[3],(i0-i)*ds,-r[3]/A*K*.59,(i1-i0)*ds,r[3]/A*K*1.18);
    px+=vx;py+=vy}
   g.setTransform(m)}
 
@@ -79,12 +81,12 @@ const Bird=(()=>{
  /* b: neck (pose array), roll (1, or -1 when the head is turned to face the tail), blink 0..1, pitch, rise,
     legs [[foot x,foot y,toe],[..]] near then far, fly 0..1, beat, open (wings), skin, far, outfit, sit, swing (loose things, degrees) */
  function draw(g,b){if(!ready)return false;
-  const s=b.skin,far=b.far,o=b.outfit||{},base=g.getTransform();
+  g.imageSmoothingQuality='high';const s=b.skin,far=b.far,o=b.outfit||{},base=g.getTransform();
   // hips move with the body, the feet stay where they are
   const pc=Math.cos(b.pitch*D),ps=Math.sin(b.pitch*D),px=112,py=196,hip=(x,y)=>[px+(x-px)*pc-(y-py)*ps,py+(x-px)*ps+(y-py)*pc+b.rise];
   if(!b.sit){const[f,n]=[hip(106,204),hip(121,206)];leg(g,far,f[0],f[1],...b.legs[1],o.sock);leg(g,s,n[0],n[1],...b.legs[0],o.sock)}
   g.translate(px,py+b.rise);g.rotate(b.pitch*D);g.scale(1,(b.breath||1)*(1-.16*(b.sleek||0)));g.translate(-px,-py);
-  if(b.open>.02)wing(g,far,146,142,b.beat+.12,false,b.open);
+  if(b.open>.02)wing(g,far,146,142,b.beat+.12,false,b.open,b.lag);
   put(g,o.behind);
   const up=g.getTransform(),step=spine(b.neck),r=R.neck,ns=o.face||s;
   bend(g,up,ns,r[0],r[1],r[2],r[3],0,1,r[3]/A*K/2,step);
@@ -92,7 +94,7 @@ const Bird=(()=>{
   for(const n of early)bend(g,up,n.c,0,0,n.c.width,n.c.height,n.a,n.b,t=>width(t)+n.r,step);
   // body, in the photo's own place
   g.translate(111-315*K,214-400*K);part(g,s,'body',96,180);g.setTransform(up);
-  put(g,o.body);
+  put(g,b.flip&&o.bodyFlip||o.body);
   for(const n of late)bend(g,up,n.c,0,0,n.c.width,n.c.height,n.a,n.b,t=>width(t)+n.r,step);
   for(const d of o.dangle||[])if(d.on==='neck'){const q=at(d.t);g.save();g.translate(q.x+(d.dx||0),q.y+(d.dy||0));g.rotate((b.swing*(d.k||1)-b.pitch)*D);put(g,d.art);g.restore()}
   // head
@@ -102,11 +104,11 @@ const Bird=(()=>{
   g.fillStyle='#160a10';g.beginPath();g.arc(8.6,-1.8,1.15,0,7);g.fill();g.fillStyle='#fff';g.fillRect(8.7,-2.8,.8,.8);
   if(b.blink>.02){g.fillStyle=o.lid||'#e8809c';g.beginPath();g.ellipse(8.5,-3.9+2.3*b.blink,3,2.4*b.blink,0,0,7);g.fill()}
   g.scale(HAT,HAT);g.translate(-117,-48);
-  put(g,o.head);
+  put(g,b.flip&&o.headFlip||o.head);
   for(const d of o.dangle||[])if(d.on==='head'){g.save();g.translate(d.x,d.y);g.rotate(b.swing*(d.k||1)*D);put(g,d.art);g.restore()}
   g.restore();
   put(g,o.over);
-  if(b.open>.02)wing(g,s,150,150,b.beat,true,b.open);
+  if(b.open>.02)wing(g,s,150,150,b.beat,true,b.open,b.lag);
   g.setTransform(base);return true}
  return{draw,skin,shading,POSE,GROUND,HIP,reach:L1+L2,at,ready:()=>ready}
 })();

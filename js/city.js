@@ -168,6 +168,7 @@ const City=(()=>{
  if(M&&M.iris){ic.setAttribute('fill',M.iris);colors=[M.iris,'#ff8a1f','#7dff4a','#c9a0ff']}
  if(M&&M.bulbs)bulbs.forEach((b,i)=>{if(!b.classList.contains('dead'))b.style.fill=M.bulbs[i%M.bulbs.length]});
  if(M&&M.sky)document.body.style.background=M.sky;
+ if(M&&M.ground)$('#ground').style.fill=M.ground;
  // April Fools: the sign cannot spell its own name
  if(HOL.has('aprilfools')){const name=[...document.querySelectorAll('.sign text')].find(t=>t.textContent==='FLAMING.OOO');
   name.setAttribute('textLength',Math.round(name.getComputedTextLength()));name.setAttribute('lengthAdjust','spacingAndGlyphs');
