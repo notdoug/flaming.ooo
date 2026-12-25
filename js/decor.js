@@ -13,7 +13,7 @@
   parent.appendChild(d);return d}
  // light a flat drawing like a real object. What moves (twinkling bulbs, flames, flags) stays live on top; the rest becomes a picture.
  const lit=new Map();
- const render=(vb,art)=>{const k=vb+art;if(!lit.has(k)){const[x,y,w,h]=vb.split(' ').map(Number),m=Math.max(w,h)*.12;lit.set(k,Wardrobe.picture(/filter="url/.test(art)?art:Wardrobe.mat('prop')(art),x-m,y-m,w+2*m,h+2*m,Math.min(4,360/Math.max(w,h))).then(p=>Object.assign(p,{url:p.c.toDataURL()})))}return lit.get(k)};
+ const render=(vb,art)=>{const k=vb+art;if(!lit.has(k)){const[x,y,w,h]=vb.split(' ').map(Number),m=Math.max(w,h)*.12;lit.set(k,Wardrobe.picture(/filter="url/.test(art)?art:Wardrobe.mat('prop')(art),x-m,y-m,w+2*m,h+2*m,Math.min(small?2.5:4,(small?200:360)/Math.max(w,h))).then(async p=>Object.assign(p,{url:await Art.url(p.c)})))}return lit.get(k)};
  const LIVE='.twinkle,.flame,.wave,.swing';
  function solid(svg,vb){if(svg.querySelector('.wave'))return;const live=[...svg.querySelectorAll(LIVE)].filter(e=>!e.parentNode.closest(LIVE)),still=svg.cloneNode(true);still.querySelectorAll(LIVE).forEach(e=>e.remove());
   if(!still.innerHTML)return;render(vb,still.innerHTML).then(p=>{svg.textContent='';svgEl('image',{href:p.url,x:p.x,y:p.y,width:p.w,height:p.h},svg);live.forEach(e=>svg.appendChild(e))}).catch(()=>{})}
@@ -184,10 +184,10 @@
   else if(kind==='bubbles'){kx=1+Math.sin(w*3)*.05;ky=2-kx;alpha=.9}
   else if(kind==='snow')a=w*.5;
   const c=Math.cos(a),s=Math.sin(a),d=D();g.setTransform(c*kx*d,s*kx*d,-s*ky*d,c*ky*d,p.x*d,p.y*d);g.globalAlpha=alpha;g.drawImage(p.s,-p.r,-p.r,p.r*2,p.r*2)}
- (function frame(now){if(small&&now-t0<30)return requestAnimationFrame(frame);const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000,wind=Math.sin(t*.23)*14+Math.sin(t*.61)*6;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+ Frame(function frame(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000,wind=Math.sin(t*.23)*14+Math.sin(t*.61)*6;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
   for(let i=0;i<parts.length;i++){let p=parts[i];
    if(kind==='bats'){p.x+=p.v*dt;p.y+=Math.sin(t*2+p.p)*30*dt;if(p.x<-30)p.x=W+30;if(p.x>W+30)p.x=-30}
    else{p.y+=(up?-p.v:p.v)*dt;p.x+=(Math.sin(t*1.2*p.q+p.p)*20+wind)*(.4+p.z)*dt;if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y>Hh+20||p.y<-25){const z=p.z;p=make(false);while(Math.abs(p.z-z)>.25)p=make(false);parts[i]=p}}
    draw(p,t)}
-  requestAnimationFrame(frame)})(t0);
+  });
 })();

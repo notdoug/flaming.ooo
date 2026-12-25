@@ -122,11 +122,13 @@ const Wardrobe=(()=>{
 
  // ---- from words to pictures -------------------------------------------------------------
  const REG={head:[30,-70,210,190],headBehind:[30,-70,210,190],body:[-30,40,290,215],behind:[-90,20,330,235],over:[-20,40,290,215]};
- const RES=window.BIRD_RES||Math.min(2.4,(devicePixelRatio||1)*1.15+.2);let font=null;
+ const RES=window.BIRD_RES||(innerWidth<=600?1.25:0)||Math.min(2.4,(devicePixelRatio||1)*1.15+.2);let font=null;
  const fontCss=()=>font||(font=fetch(window.BIRD_FONT||'fonts/montserrat-latin-900-normal.woff2').then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok('<style>@font-face{font-family:Montserrat;font-weight:900;src:url('+f.result+')}</style>');f.readAsDataURL(b)})).catch(()=>''));
  // lettering has to read the right way round when the bird faces left
  const mirror=a=>/data-turn/.test(a)?a.replace(/data-turn="([\d.]+)"/g,(m,x)=>'transform="translate('+2*x+' 0) scale(-1 1)"'):a.replace(/<text x="([-\d.]+)"/g,(m,x)=>m+' transform="translate('+2*x+' 0) scale(-1 1)"');
- async function picture(art,x,y,w,h,res=RES){const css=/<text/.test(art)?await fontCss():'',W=Math.ceil(w*res),H=Math.ceil(h*res);
+ // phones make one picture at a time and come up for air in between, so the page never locks up
+ let line=Promise.resolve();const picture=(...a)=>{if(typeof PHONE==='undefined'||!PHONE)return develop(...a);const p=line.then(()=>new Promise(ok=>setTimeout(ok,8))).then(()=>develop(...a));line=p.catch(()=>{});return p};
+ async function develop(art,x,y,w,h,res=RES){const css=/<text/.test(art)?await fontCss():'',W=Math.ceil(w*res),H=Math.ceil(h*res);
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="'+[x,y,w,h].join(' ')+'">'+css+DEFS+art+'</svg>');
   await img.decode();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);return{c,x,y,w,h}}
  const rnd2=k=>(Math.random()-.5)*2*k;

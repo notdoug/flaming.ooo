@@ -2,9 +2,10 @@
 // Units: hips at y 214, feet at y GROUND, the bird faces right; about 200 wide and 310 tall. Photos and how the parts are cut: tools/flamingo/.
 'use strict';
 const Bird=(()=>{
- const Q=(devicePixelRatio||1)<1.5&&!window.BIRD_FULL?.5:1,K=.44,A=1.25*Q,GROUND=346,HIP=214,L1=74,L2=62,D=Math.PI/180;
+ const PHONE=innerWidth<=600&&!window.BIRD_FULL;   // small birds: smaller pictures, fewer strips
+ const Q=((devicePixelRatio||1)<1.5||PHONE)&&!window.BIRD_FULL?.5:1,K=.44,A=1.25*Q,GROUND=346,HIP=214,L1=74,L2=62,D=Math.PI/180;
  const R={body:[0,0,480,300],head:[0,303,168,165],foot:[171,303,100,110],neck:[0,471,508,90],wing:[0,566,318,141],thigh:[326,564,252,45],shin:[0,712,214,40]};
- for(const k in R)R[k]=R[k].map(v=>v*Q);   // ordinary screens get half-size plumage, which also stays free of speckle
+ for(const k in R)R[k]=R[k].map(v=>v*Q);   // ordinary screens and phones get half-size plumage, which also stays free of speckle
  const NECKLEN=178;
  // ---- plumage: the photo, tinted --------------------------------------------------
  let ready=false;const skins={};
@@ -34,7 +35,7 @@ const Bird=(()=>{
   fly:  [165,188, 198,190, 226,183, 250,180, 284,176, 312,172, 335,173],
   preen:[165,193, 214,197, 224,152, 196,126, 180,110, 158,112, 150,136],
   back: [165,193, 206,199, 208,176, 204,150, 199,112, 238,60, 188,62]};
- const N=30,PX=new Float32Array(N+1),PY=new Float32Array(N+1),PA=new Float32Array(N+1),tx=new Float32Array(65),ty=new Float32Array(65),tl=new Float32Array(65);
+ const N=PHONE?18:30,PX=new Float32Array(N+1),PY=new Float32Array(N+1),PA=new Float32Array(N+1),tx=new Float32Array(65),ty=new Float32Array(65),tl=new Float32Array(65);
  function spine(p){ // evenly spaced points and directions along the neck
   for(let i=0;i<=64;i++){const s=i<=32?0:6,t=(i-(i<=32?0:32))/32,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;
    tx[i]=a*p[s]+b*p[s+2]+c*p[s+4]+d*p[s+6];ty[i]=a*p[s+1]+b*p[s+3]+c*p[s+5]+d*p[s+7];tl[i]=i?tl[i-1]+Math.hypot(tx[i]-tx[i-1],ty[i]-ty[i-1]):0}
@@ -66,7 +67,7 @@ const Bird=(()=>{
   if(sock){g.strokeStyle=sock;g.lineWidth=7.5;g.lineCap='butt';g.beginPath();g.moveTo(kx+(ex-kx)*.38,ky+(ey-ky)*.38);g.lineTo(ex,ey);g.stroke()}
   limb(g,s,'thigh',hx,hy,kx,ky,0,189,1.05)}
  // an open wing: the spine sweeps up and down with the tip trailing; the feathers stay in line with the body
- const WN=16;
+ const WN=PHONE?10:16;
  function wing(g,s,x,y,beat,near,open,lag){const m=g.getTransform(),r=R.wing,len=208*open,ds=len/WN,al=g.globalAlpha,src=Math.min(1,.4+.65*open);let px=x,py=y;
   g.globalAlpha=al*Math.min(1,open*2.4); // a folding wing hides its black tip and melts into the back
   for(let i=0;i<WN;i++){const u=i/WN,f=(Math.sin(beat-u*lag)*1.02+.12)*(1-.12*u),up=Math.sin(f),out=Math.cos(f),

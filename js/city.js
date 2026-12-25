@@ -53,7 +53,7 @@ const City=(()=>{
  function hit(x,y,w,h,label,fn){const r=svgEl('rect',{x,y,width:w,height:h,fill:'transparent',class:'hit',tabindex:0,role:'button','aria-label':label},sky);
   svgEl('title',{},r).textContent=label;
   r.addEventListener('click',fn);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
- const tween=(ms,fn,done)=>{const t0=performance.now();(function f(t){const k=clamp((t-t0)/ms,0,1);fn(k);if(k<1)requestAnimationFrame(f);else done&&done()})(t0)};
+ const tween=(ms,fn,done)=>{const t0=performance.now();Frame(t=>{const k=clamp((t-t0)/ms,0,1);fn(k);if(k===1){done&&done();return false}})};
 
  // observation wheel: move rim, spokes and cabins into one group that turns
  const wheel=svgEl('g',{},sky);
@@ -64,8 +64,8 @@ const City=(()=>{
  [...spokes.children].filter(c=>c!==legs).forEach(c=>turn.appendChild(c));
  cabins.forEach((c,i)=>{c.setAttribute('fill',['#ffe9a8','#ff4fa0','#6ff','#ffe9a8'][i%4]);turn.appendChild(c)});
  let angle=0,boost=0,wt=performance.now();
- (function spin(t){const dt=Math.min(.05,(t-wt)/1000);wt=t;boost*=Math.pow(.6,dt);angle=(angle+dt*((calm?0:6)+boost))%360;
-  turn.setAttribute('transform','rotate('+angle.toFixed(2)+' 1600 188)');requestAnimationFrame(spin)})(wt);
+ Frame(function spin(t){if(calm&&boost<1)return;const dt=Math.min(.05,(t-wt)/1000);wt=t;boost*=Math.pow(.6,dt);angle=(angle+dt*((calm?0:6)+boost))%360;
+  turn.setAttribute('transform','rotate('+angle.toFixed(2)+' 1600 188)')});
  hit(1545,132,110,108,'Spin the wheel',()=>{boost=320});
 
  // drop ride on the tower
@@ -89,10 +89,10 @@ const City=(()=>{
    j.setAttribute('d','M'+f(x-.7)+' 240Q'+f(x+sway*.25-w*.5)+' '+f(240-h*.6)+' '+f(X-w)+' '+f(y+h*.16)+'Q'+f(X-w*.6)+' '+f(y-1)+' '+f(X)+' '+f(y)+'Q'+f(X+w*.9)+' '+f(y)+' '+f(X+w*1.5)+' '+f(y+h*.3)+'Q'+f(X+w*.4)+' '+f(y+h*.2)+' '+f(x+sway*.3+w*.4)+' '+f(240-h*.45)+'L'+f(x+.7)+' 240Z');
    for(let k=0;k<3&&h>12;k++){const u=(now/900+i*.37+k/3)%1;d+='M'+f(X+w+u*(5+k*3)*(i%2?1:-1))+' '+f(y+u*u*h*.9)+'v.1'}});
   drops.setAttribute('d',d);fog.setAttribute('ry',f1(7+power*15));fog.setAttribute('opacity',f1(.35+power*.6));
-  if(on||power>0||!calm)requestAnimationFrame(water)}
+  return on||power>0||!calm}
  const f1=v=>v.toFixed(1);
- requestAnimationFrame(water);
- hit(780,182,124,58,'Start the fountain show',()=>{dance=performance.now()+9000;if(calm)requestAnimationFrame(water)});
+ Frame(water);
+ hit(780,182,124,58,'Start the fountain show',()=>{dance=performance.now()+9000;Frame(water)});
 
  // searchlights from the pyramid
  const beams=svgEl('g',{opacity:0,style:'transition:opacity .5s;pointer-events:none'},sky);
@@ -100,8 +100,8 @@ const City=(()=>{
   const r=svgEl('g',{},beams);[[34,.3],[22,.4],[9,.6]].forEach(([w,o])=>svgEl('path',{d:'M241.500 168L'+(243-w)+' -70H'+(243+w)+'L244.500 168Z',fill:'url(#ray'+i+')',opacity:o},r));return r});
  let sweep=0;
  function swing(now){bl.forEach((b,i)=>b.setAttribute('transform','rotate('+(Math.sin(now/(700+i*230)+i*2)*55).toFixed(1)+' 243 168)'));
-  if(now<sweep)requestAnimationFrame(swing);else beams.setAttribute('opacity',0)}
- hit(180,150,130,90,'Sweep the searchlights',()=>{const running=performance.now()<sweep;sweep=performance.now()+8000;beams.setAttribute('opacity',1);if(!running)requestAnimationFrame(swing)});
+  if(now>=sweep){beams.setAttribute('opacity',0);return false}}
+ hit(180,150,130,90,'Sweep the searchlights',()=>{const running=performance.now()<sweep;sweep=performance.now()+8000;beams.setAttribute('opacity',1);if(!running)Frame(swing)});
 
  hit(1186,170,100,68,'Poke the Sphere',()=>{ci=(ci+1)%colors.length;ic.setAttribute('fill',colors[ci]);wink(500)});
 
@@ -112,10 +112,9 @@ const City=(()=>{
   else{vw=1780;maxPan=0;sky.setAttribute('viewBox','0 0 1780 244');sky.setAttribute('preserveAspectRatio','xMidYMax meet')}}
  addEventListener('resize',fit);fit();
  let pt=performance.now();
- (function drift(t){const dt=Math.min(.05,(t-pt)/1000);pt=t;
+ Frame(function drift(t){const dt=Math.min(.05,(t-pt)/1000);pt=t;
   if(maxPan){if(!drag&&Date.now()>hold&&!calm){pan+=panDir*14*dt;if(pan>=maxPan){panDir=-1}if(pan<=0)panDir=1}
-   pan=clamp(pan,0,maxPan);sky.setAttribute('viewBox',pan.toFixed(1)+' 0 '+vw.toFixed(1)+' 244')}
-  requestAnimationFrame(drift)})(pt);
+   pan=clamp(pan,0,maxPan);sky.setAttribute('viewBox',pan.toFixed(1)+' 0 '+vw.toFixed(1)+' 244')}});
  sky.addEventListener('pointerdown',e=>{if(maxPan)drag={x:e.clientX,p:pan,moved:false}});
  addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6)drag.moved=true;pan=drag.p-d*244/sky.getBoundingClientRect().height;hold=Date.now()+8000});
  addEventListener('pointerup',()=>setTimeout(()=>drag=null,0));addEventListener('pointercancel',()=>drag=null);
@@ -135,7 +134,7 @@ const City=(()=>{
   const[w,vb,art,odd]=(HOL.main&&RIDES.SKY[HOL.main.key])||RIDES.PLANE,f=p.querySelector('.flyer');if(HOL.main)p.classList.add('seasonal');if(odd)p.classList.add(odd);f.style.setProperty('--w',w+'px');
   p.style.animationPlayState='paused';p.style.visibility='hidden';Art.mount(f,vb,art).then(()=>{p.style.animationPlayState=p.style.visibility=''}).catch(()=>p.remove());
   document.body.appendChild(p);p.addEventListener('animationend',e=>{if(e.target===p)p.remove()})}
- if(!calm){setTimeout(plane,HOL.main?1500:5000);setInterval(plane,HOL.main?30000:47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
+ if(!calm){setTimeout(plane,PHONE?6000:HOL.main?1500:5000);setInterval(plane,HOL.main?30000:47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
   setInterval(()=>!QUIET&&phase!=='day'&&!document.hidden&&Math.random()<.6&&fireworks(3),31000);
   if(HOL.has('newyear'))setInterval(()=>!document.hidden&&fireworks(1),HOL.main.key==='newyear'?1400:5000);
   else if(HOL.main&&HOL.main.sparks)setInterval(()=>!document.hidden&&fireworks(2),7000)}
@@ -153,7 +152,7 @@ const City=(()=>{
   st.appendChild(c);c.addEventListener('animationend',e=>{if(e.target===c)c.remove()})}
  function placeStreet(){$('#street').style.top=(sky.getBoundingClientRect().bottom+scrollY-4)+'px'}
  addEventListener('resize',placeStreet);placeStreet();
- if(!calm){setTimeout(drive,rides?600:2500);setInterval(drive,rides?9000:13000)}
+ if(!calm){setTimeout(drive,PHONE?3500:rides?600:2500);setInterval(drive,rides?9000:13000)}
 
  // ---- weather board ---------------------------------------------------------------
  const N=20,flaps=$('#flaps'),cells=Array.from({length:N},()=>flaps.appendChild(document.createElement('b')));

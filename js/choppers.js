@@ -109,5 +109,5 @@ async function launch() {
     if (!document.hidden && air.childElementCount < 2) launch();
     next(rnd(12000, 35000));
   }, wait);
-})(rnd(1500, 4000));
+})(innerWidth <= 600 ? 9000 : rnd(1500, 4000));
 })();

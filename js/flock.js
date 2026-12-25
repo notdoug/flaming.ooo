@@ -6,7 +6,8 @@ const Flock=(()=>{
  canvas.className='birds';flock.appendChild(canvas);
  const small=innerWidth<=600;
  const BASE=small?66:96,UNIT=BASE/96,PX=.48,column=!small&&innerWidth>=900,count=small?7:column?8:14;   // PX: page pixels to one bird unit at full size
- const W=()=>document.documentElement.clientWidth,H=()=>document.body.clientHeight;
+ const W=()=>document.documentElement.clientWidth,H=()=>pageH;
+ let pageH=document.body.clientHeight;   // asked once a second: asking makes the browser lay the page out
  // the lowest a flamingo's feet may go: on phones, the top of the weather board
  const FLOOR=()=>small?H()-44:H();
  let line=null,nextEvent=performance.now()+(calm?1e12:HOL.main&&HOL.main.line?5000:9000),nextSwap=performance.now()+(calm?1e12:7000),mouse={x:-999,y:-999,t:0};
@@ -35,7 +36,7 @@ const Flock=(()=>{
  // halves of the space under the game.
  let Z=null;
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
- function measure(){
+ function measure(){pageH=document.body.clientHeight;
   const col=['.sign','#skybox'].map(s=>$(s).getBoundingClientRect()),l=Math.min(col[0].left,col[1].left),r=Math.max(col[0].right,col[1].right);
   const beside=Math.min(l,W()-r)>=170,ground=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ground'))||54;
   const top=beside?Math.max(H()*.46,skyBottom()+60):Math.min(FLOOR()-40,col[1].bottom+scrollY+50);
@@ -74,8 +75,8 @@ const Flock=(()=>{
   const s=scaleAt(b,b.y)*UNIT;FX.feathers(b.x,b.y-85*s-scrollY,11);Sound.squawk();
   b.role=null;b.slT=0;
   const side=b.x<W()/2?1:-1;
-  flyTo(b,side>0?W()+90:-90,rnd(H()*.15,H()*.45),rnd(1.3,1.9),()=>{b.mode='away';b.timer=rnd(3,6)},60)}
- function comeBack(b){dress(b);const p=freeSpot(b);b.x=p.x<W()/2?-90:W()+90;b.y=rnd(H()*.2,H()*.5);flyTo(b,p.x,p.y,2,()=>b.fixed?b.mode=b.nest?'nest':'ornament':rest(b,'idle',rnd(1,2)),30)}
+  flyTo(b,side>0?W()+90:-90,small?b.y-rnd(60,190):rnd(H()*.15,H()*.45),rnd(1.3,1.9),()=>{b.mode='away';b.timer=rnd(3,6)},60)}
+ function comeBack(b){dress(b);const p=freeSpot(b);b.x=p.x<W()/2?-90:W()+90;b.y=small?p.y-rnd(60,190):rnd(H()*.2,H()*.5);flyTo(b,p.x,p.y,2,()=>b.fixed?b.mode=b.nest?'nest':'ornament':rest(b,'idle',rnd(1,2)),30)}
 
  // ---- music ------------------------------------------------------------------
  // where bird i of n stands in its side's line; narrow sides use two rows
@@ -240,24 +241,24 @@ const Flock=(()=>{
   b.unit=unit;b.hop=hop;b.flying=flying}
 
  // one canvas for the whole flock, redrawn only where birds are and were
- let ratio=1,CW=0,CH=0,dirty=[];
- function fit(){const w=W(),h=H();if(w===CW&&h===CH)return;CW=w;CH=h;ratio=Math.min(devicePixelRatio||1,small?1.5:2,Math.sqrt(9e6/(w*h)));canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);canvas.style.width=w+'px';canvas.style.height=h+'px';dirty=[]}
+ let ratio=1,CW=0,CH=0,CT=0,dirty=[];   // CT: where the canvas starts. Phones keep it to the part of the page the flock lives in
+ function fit(){const w=W(),top=small?Math.max(0,Math.round(Z.sides[0].top-330)):0,h=H()-top;if(w===CW&&h===CH&&top===CT)return;CW=w;CH=h;CT=top;ratio=Math.min(devicePixelRatio||1,small?1.5:2,Math.sqrt(9e6/(w*h)));canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.top=top+'px';dirty=[]}
  function paint(now){
-  g.setTransform(ratio,0,0,ratio,0,0);for(const d of dirty)g.clearRect(...d);dirty=[];
+  g.setTransform(ratio,0,0,ratio,0,-CT*ratio);for(const d of dirty)g.clearRect(...d);dirty=[];
   if(!Bird.ready())return;
   const list=birds.filter(b=>b.mode!=='away'&&b.unit).sort((a,c)=>a.y-c.y);
   for(const b of list){plumage(b);if(!b.skin)continue;b.look.skin=b.skin;b.look.far=b.far;const u=b.unit,ground=b.flying?Math.max(b.y,b.f.y1):b.y,high=clamp((ground-b.y+b.hop)/140,0,1);
    const e=b.extra?330:235,box=[b.x-e*u,b.y-b.hop-400*u,2*e*u,(400+70)*u+b.hop+(ground-b.y)];if(box[0]>CW||box[0]+box[2]<0)continue;dirty.push(box);
-   g.setTransform(ratio,0,0,ratio,0,0);g.fillStyle='rgba(8,0,26,'+(.42*(1-high)).toFixed(2)+')';g.beginPath();g.ellipse(b.x-6*u*b.dir,ground,(62-20*high)*u,(11-4*high)*u,0,0,7);g.fill();
+   g.setTransform(ratio,0,0,ratio,0,-CT*ratio);g.fillStyle='rgba(8,0,26,'+(.42*(1-high)).toFixed(2)+')';g.beginPath();g.ellipse(b.x-6*u*b.dir,ground,(62-20*high)*u,(11-4*high)*u,0,0,7);g.fill();
    if(b.mode==='drink'&&b.down>.4){const px=b.x+92*u*b.dir;g.globalAlpha=(b.down-.4)*1.5;const w=g.createRadialGradient(px,ground,2*u,px,ground,60*u);w.addColorStop(0,HOL.main&&HOL.main.water||'#bfefff');w.addColorStop(.5,'#3aa0ffaa');w.addColorStop(1,'#7b2ff700');g.fillStyle=w;g.beginPath();g.ellipse(px,ground,58*u,14*u,0,0,7);g.fill();
     g.strokeStyle='#fff';g.lineWidth=1.2*u;for(const o of[0,.5]){const k=(now/1700+o)%1;g.globalAlpha=(1-k)*b.down*.8;g.beginPath();g.ellipse(px,ground,(8+44*k)*u,(2+11*k)*u,0,0,7);g.stroke()}g.globalAlpha=1}
    const f=Math.abs(b.face)<.34?.34*b.dir:b.face,up=b.flip;
-   g.setTransform(ratio*u*f,0,0,ratio*u*(up?-1:1),ratio*(b.x-113*u*f),ratio*(b.y-b.hop+(up?8-32*0:-Bird.GROUND)*u+(b.nest?96*u:0)));
+   g.setTransform(ratio*u*f,0,0,ratio*u*(up?-1:1),ratio*(b.x-113*u*f),ratio*(b.y-b.hop+(up?8-32*0:-Bird.GROUND)*u+(b.nest?96*u:0)-CT));
    if(b.extra)g.drawImage(b.extra.c,b.extra.x,b.extra.y,b.extra.w,b.extra.h);
    if(b.plastic){g.strokeStyle='#a9adb5';g.lineWidth=4;g.beginPath();g.moveTo(106,205);g.lineTo(106,350);g.moveTo(124,205);g.lineTo(124,350);g.stroke()}
    Bird.draw(g,b.look);
    if(b.front)g.drawImage(b.front.c,b.front.x,b.front.y,b.front.w,b.front.h);
-   if(b.nap>.9){g.setTransform(ratio,0,0,ratio,0,0);g.fillStyle='#dff';g.shadowColor='#0ff';g.shadowBlur=6;for(const o of[0,.33,.67]){const k=(now/3200+o+b.n*.13)%1;g.globalAlpha=Math.sin(Math.PI*k)*.9;g.font='700 '+(12+18*k)*u*2+'px Georgia,serif';g.fillText('z',b.x+(8+30*k)*u*b.dir,b.y-(236+70*k)*u+(b.nest?96*u:0))}g.globalAlpha=1;g.shadowBlur=0}}
+   if(b.nap>.9){g.setTransform(ratio,0,0,ratio,0,-CT*ratio);g.fillStyle='#dff';g.shadowColor='#0ff';g.shadowBlur=6;for(const o of[0,.33,.67]){const k=(now/3200+o+b.n*.13)%1;g.globalAlpha=Math.sin(Math.PI*k)*.9;g.font='700 '+(12+18*k)*u*2+'px Georgia,serif';g.fillText('z',b.x+(8+30*k)*u*b.dir,b.y-(236+70*k)*u+(b.nest?96*u:0))}g.globalAlpha=1;g.shadowBlur=0}}
   g.setTransform(1,0,0,1,0,0)}
 
  // ---- setup ----------------------------------------------------------------
@@ -303,7 +304,7 @@ for(let n=0;n<count;n++){
  addEventListener('resize',()=>{endLine();measure();for(const b of birds)if(!b.fixed&&onGround(b))cross(b)});
  fit();
  let t0=performance.now(),followed=0,measured=0;
- function step(t){if(small&&t-t0<30)return requestAnimationFrame(step);const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
+ function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
   if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?dt:0;if(line.t>12)endLine()}
   else{
    if(!small&&t>nextSwap){nextSwap=t+rnd(8000,16000);const free=birds.filter(b=>movable(b)&&!b.role);if(free.length)swap(pickOne(free))}
@@ -314,9 +315,8 @@ for(let n=0;n<count;n++){
    const b=free[0];if(b){const z=zone(b),x=clamp(mouse.x+(b.x<mouse.x?-55:55),z.x0,z.x1),y=clamp(mouse.y+60,z.top,z.bottom);if(!crowded(b,x,y)){b.tx=x;b.ty=y;b.mode='walk';b.blocked=0}}}
   for(const b of birds)update(b,dt,t);
   paint(t);
-  drawDragon();
-  requestAnimationFrame(step)}
- requestAnimationFrame(step);
+  drawDragon()}
+ Frame(step);
 
  return{birds,box,startLine,swap,act,acts:ACTS,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
 })();

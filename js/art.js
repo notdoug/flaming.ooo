@@ -31,13 +31,13 @@ const Art=(()=>{
  async function flyers(host,vb,specs){const[x,y,w,h]=vb.split(' ').map(Number),px=30,py=h*.6,c=document.createElement('canvas');
   const birds=await Promise.all(specs.map(async s=>{const[bx,by,k,name,ph]=s.split(',');return Object.assign(await dressed(name),{x:+bx,y:+by,k:+k,ph:+ph||0,neck:Bird.POSE.fly.slice()})}));
   c.style.cssText='position:absolute;pointer-events:none;left:'+-px/w*100+'%;top:'+-py/h*100+'%;width:'+(1+2*px/w)*100+'%;height:'+(1+2*py/h)*100+'%';host.appendChild(c);const g=c.getContext('2d');let last=0;
-  const draw=now=>{if(!host.isConnected&&last)return;if(now-last>(PHONE?60:28)&&host.clientWidth){last=now;const k=host.clientWidth/w*Math.min(D,PHONE?1.5:2),W=Math.round((w+2*px)*k),H=Math.round((h+2*py)*k);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const draw=now=>{if(!host.isConnected&&last)return false;if(now-last>(PHONE?60:28)&&host.clientWidth){last=now;const k=host.clientWidth/w*Math.min(D,PHONE?1.5:2),W=Math.round((w+2*px)*k),H=Math.round((h+2*py)*k);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
     for(const b of birds){const beat=now/1000*8.5+b.ph,bob=Math.sin(beat+2.6),n=b.neck,P=Bird.POSE.fly;for(let i=2;i<14;i++)n[i]=P[i]+(i%2?bob*4*(i/13):0);
      g.setTransform(k*b.k,0,0,k*b.k,k*(b.x-x+px-113*b.k),k*(b.y-y+py-214*b.k+bob*2));
      Bird.draw(g,{neck:n,roll:1,tilt:Math.sin(now/900+b.ph)*4,blink:(now/1000+b.ph)%4<.12?1:0,pitch:-3,rise:bob*6,breath:1,sleek:1,lag:1.25,open:1,beat,swing:24+bob*7,sit:false,flip:false,skin:b.skin,far:b.far,outfit:b.outfit,legs:[[-16,226+bob*2,168],[-21,230+bob*2,168]]})}}
-   requestAnimationFrame(draw)};
-  if(typeof calm!=='undefined'&&calm){host.isConnected||setTimeout(()=>draw(1e4),50);return}requestAnimationFrame(draw)}
+  };
+  if(typeof calm!=='undefined'&&calm){host.isConnected||setTimeout(()=>draw(1e4),50);return}Frame(draw)}
  // fill an element with a drawing. Resolves when it is ready to be seen.
  async function mount(host,vb,art,{mat='enamel',flip=false}={}){const birds=[];
   const parts=art.replace(/¤([^¤]*)¤/g,(m,s)=>{birds.push(s);return''}).split('§'),svg=el('svg',{viewBox:vb,overflow:'visible',style:'display:block;width:100%;overflow:visible'});
@@ -69,6 +69,6 @@ const Art=(()=>{
  const sprite=(kind,c)=>{c=hex(c);return once('sprite'+kind+c,()=>{if(kind==='snow')return soft(c,.3);if(kind==='glow')return soft(c,.12);if(kind==='sparkle')return star(c);if(kind==='bubbles')return bubble(c);
   const e=document.createElement('canvas');e.width=e.height=64;const d=DRAW[kind](c),[m,a]=Array.isArray(d)?d:['',d];Wardrobe.picture(m?Wardrobe.mat(m)(a):a,-32,-32,64,64,1).then(p=>e.getContext('2d').drawImage(p.c,0,0,64,64)).catch(()=>{});return e})};
  const defs=el('svg',{width:0,height:0,style:'position:absolute'});defs.innerHTML='<defs><linearGradient id="hlamp"><stop offset="0" stop-color="#fff3b8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></linearGradient><radialGradient id="puff"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#f2f6ff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';document.body.appendChild(defs);
- return{mount,sprite,layer,seated,dressed}
+ return{mount,url,sprite,layer,seated,dressed}
 })();
 window.Art=Art;

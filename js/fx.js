@@ -6,6 +6,13 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t, sm=x=>x
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svgEl=(tag,attrs,parent)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
 
+// One clock for everything drawn by script: on phones all of it moves in the same frame, 30 times a second, and the frames
+// between are free. A function that returns false is dropped.
+const PHONE=innerWidth<=600;
+const Frame=(()=>{const fns=new Set(),gap=PHONE?31:0;let last=0;
+ function run(t){requestAnimationFrame(run);if(t-last<gap)return;last=t;for(const f of fns)try{if(f(t)===false)fns.delete(f)}catch(e){fns.delete(f);setTimeout(()=>{throw e})}}
+ requestAnimationFrame(run);return f=>fns.add(f)})();
+
 const FXCOLORS=()=>(window.HOL&&HOL.main&&HOL.main.colors)||['#ff4fa0','#6ff','#ffd54a','#7dffc4','#c9a0ff'];
 const FX=(()=>{
  const c=$('#fx'),g=c.getContext('2d');let parts=[],running=false,t0=0;
@@ -24,9 +31,9 @@ const FX=(()=>{
     else if(p.kind==='heart'){g.rotate(Math.sin(p.life*5)*.2);spr('hearts',p.r*1.5)}
     else{g.rotate(p.a);const f=Math.cos(p.a*2);g.fillStyle='#fff';g.scale(1,Math.max(.12,Math.abs(f)));if(Math.abs(f)<.7){g.fillStyle=p.color;g.beginPath();g.ellipse(0,p.r*.22,p.r*.92,p.r*.92,0,0,7);g.fill()}spr('chip',p.r*1.1)}}
    g.restore()}
-  if(parts.length)requestAnimationFrame(run);else{running=false;g.clearRect(0,0,innerWidth,innerHeight)}}
+  if(!parts.length){running=false;g.clearRect(0,0,innerWidth,innerHeight);return false}}
  function add(p){if(parts.length>700)return;parts.push(Object.assign({vx:0,vy:0,g:0,drag:0,a:0,spin:0,r:3,life:2},p));
-  if(!running){running=true;t0=performance.now();requestAnimationFrame(run)}}
+  if(!running){running=true;t0=performance.now();Frame(run)}}
  return{
   // four shells: peony (round), willow (gold, long trails), ring (tilted, with a core) and crackle
   firework(x,y){const hex=c=>c.length===4?'#'+[1,2,3].map(i=>c[i]+c[i]).join(''):c,color=hex(pickOne(FXCOLORS())),second=hex(pickOne(FXCOLORS())),type=pickOne(['peony','peony','willow','ring','crackle']),n=type==='willow'?46:type==='ring'?54:64,tip=rnd(0,3.14),flat=rnd(.3,.7);
