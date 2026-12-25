@@ -66,8 +66,9 @@ cityMat.onBeforeCompile = s => { // floors and window bays on every wall; some w
       for (let k = lid.start; k < lid.start + lid.count; k += 3) if (q.getZ(k) > .5) tri(...[0, 1, 2].map(n => [q.getX(k + n), H(top), -q.getY(k + n)]), .82)
       e.dispose() }
   })
-  const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(p, 3)); g.setAttribute('color', new X.Float32BufferAttribute(c, 3)); g.setAttribute('wall', new X.Float32BufferAttribute(w, 2)); g.computeVertexNormals(); scene.add(new X.Mesh(g, cityMat))
+  const g = new X.BufferGeometry(); g.setAttribute('position', new X.Float32BufferAttribute(p, 3)); g.setAttribute('color', new X.Float32BufferAttribute(c, 3)); g.setAttribute('wall', new X.Float32BufferAttribute(w, 2)); g.computeVertexNormals(); scene.add(Object.assign(new X.Mesh(g, cityMat), { name: 'city' }))
 }
+const city = scene.getObjectByName('city')
 // landmarks with a shape of their own
 const put = (geo, mat, la, lo, h, rot = 0) => { const [x, z] = at(la, lo), m = new X.Mesh(geo, mat); m.position.set(x, gy(x, z) + h, z); m.rotation.y = rot; scene.add(m); return m }, lam = (c, o = {}) => new X.MeshLambertMaterial({ color: c, ...o })
 const ballTex = document.createElement('canvas'); ballTex.width = 128; ballTex.height = 64; const btx = new X.CanvasTexture(ballTex), ball = put(new X.SphereGeometry(.157 / 2 * 1.3, 28, 18), new X.MeshBasicMaterial({ map: btx }), 36.1208, -115.1621, .112); ball.scale.y = 1.4
@@ -165,7 +166,7 @@ if (EMBED) { document.body.classList.add('embed'); ctl.enabled = false; ren.domE
 // ---------- the clock ----------
 let skew = 0, live = true, T = Date.now() / 1000 - DELAY, speed = 1, busy = false, lastLive = 0, sel = null, mode = 'free'
 const now = () => Date.now() / 1000 + skew
-async function poll() { try { const r = await get(PUB ? PUB : 'api/now?since=' + (lastLive || now() - 600)); skew = r.now - Date.now() / 1000; take(r); if (PUB) { loadEnv({ wx: r.wx || {}, tle: r.tle }); if (!r.frames.length || r.now - r.frames.at(-1)[0] > 120) say('The aircraft radio is quiet right now. The city is still here.', 9000) } if (r.frames.length) lastLive = r.frames.at(-1)[0]; if (poll.bad) { poll.bad = 0; say('') } } catch { if (++poll.bad > 2) say('Lost contact with the recorder. Trying again.', 0) } setTimeout(poll, PUB ? (document.hidden ? 60000 : 10000) : document.hidden ? 20000 : 5000) }; poll.bad = 0
+async function poll() { try { const r = await get(PUB ? PUB : 'api/now?since=' + (lastLive || now() - 600)); skew = r.now - Date.now() / 1000; take(r); if (PUB) { dispatchEvent(new CustomEvent('skydata', { detail: r })); loadEnv({ wx: r.wx || {}, tle: r.tle }); if (!r.frames.length || r.now - r.frames.at(-1)[0] > 120) say('The aircraft radio is quiet right now. The city is still here.', 9000) } if (r.frames.length) lastLive = r.frames.at(-1)[0]; if (poll.bad) { poll.bad = 0; say('') } } catch { if (++poll.bad > 2) say('Lost contact with the recorder. Trying again.', 0) } setTimeout(poll, PUB ? (document.hidden ? 60000 : 10000) : document.hidden ? 20000 : 5000) }; poll.bad = 0
 async function ensure() { // replay: load ahead of the clock
   if (live || busy) return; const lead = Math.max(120, speed * 15), ok = loaded.find(([a, b]) => T - 1 >= a && T + lead <= b); if (ok) return
   const cur = loaded.find(([a, b]) => T >= a && T < b), a = cur ? cur[1] : T - 300, b = Math.min(now(), a + clamp(speed * 60, 900, 3600)); if (b - a < 5) return
@@ -194,6 +195,9 @@ function camera(ms, dt) {
   if (mode === 'tour') { if (!shot || ms - shot.s > 24000) { let f = SHOTS[shotN++ % SHOTS.length], h = null; if (f === 'f') { h = best()?.h; if (!h) f = SHOTS[0]; else select(h, true) } else select(null, true); shot = { s: ms, f, h } } const t = (ms - shot.s) / 1000, p = shot.h && planes.get(shot.h)?.w; if (shot.h && !p) { shot = null; return }
     const [a, b] = p ? [new V3(p.x + Math.sin(t * .09 + 1) * 1.1, p.y + .45, p.z + Math.cos(t * .09 + 1) * 1.1), new V3(p.x, p.y, p.z)] : shot.f(t), k = 1 - Math.exp(-dt * 1.6); a.y = Math.max(a.y, gy(a.x, a.z) + .15); cam.position.lerp(a, k); ctl.target.lerp(b, k * 1.3 > 1 ? 1 : k * 1.3) }
   if (mode === 'follow' && sel) { const p = planes.get(sel)?.w; if (p) { const v = new V3(p.x, p.y, p.z); off.subVectors(cam.position, ctl.target); if (off.length() > 6) off.setLength(lerp(off.length(), 2.5, 1 - Math.exp(-dt * 2))); ctl.target.lerp(v, 1 - Math.exp(-dt * 5)); cam.position.copy(ctl.target).add(off) } }
+  if (mode === 'cockpit') { // from the flight deck: just ahead of the nose, looking where it is going
+    const p = sel && planes.get(sel)?.w; if (p) { const fx = Math.sin(p.trk * rad), fz = -Math.cos(p.trk * rad); cam.position.set(p.x + fx * .02, Math.max(p.y + .03, gy(p.x, p.z) + .1), p.z + fz * .02); ctl.target.set(p.x + fx, cam.position.y - clamp((p.y - gy(p.x, p.z)) * .5, .18, .65), p.z + fz); cam.lookAt(ctl.target); dome.position.copy(cam.position); return }
+  }
   if (EMBED && !sel) { // in the home page: a slow, close circle round the Strip, so the hotels and flyers can be seen
     const [x, z] = at(36.114, -115.172), a = ms / 26000, r = cam.aspect < 1.2 ? 3.8 : 3; cam.position.set(x + Math.sin(a) * r, gy(x, z) + 1.7, z + Math.cos(a) * r); ctl.target.set(x, gy(x, z) + .45, z) }
   ctl.update(); if (mode !== 'spot') { const g = gy(cam.position.x, cam.position.z) + .06; if (cam.position.y < g) cam.position.y = g } dome.position.copy(cam.position)
@@ -204,11 +208,15 @@ const dist = (a, b, c, d) => { const h = Math.sin((c - a) * rad / 2) ** 2 + Math
 const route = w => { const r = routes[w?.call]; if (!r) return null; const a = r.from, b = r.to; if (a[0] === 'LAS' || b[0] === 'LAS') return r; return w.al > 15000 && dist(a[2], a[3], w.la, w.lo) + dist(w.la, w.lo, b[2], b[3]) < 1.12 * dist(a[2], a[3], b[2], b[3]) + 60 ? r : null }   // same rule as fits() in sky.py
 const name = (h, w) => { const c = craft[h] || {}, r = routes[w?.call]; return r?.airline ? `${r.airline} ${(w.call.match(/\d+\w*/) || [''])[0]}` : ['heli', 'police'].includes(c.kind) && c.owner && !/\b(bank|trust|leasing)\b/i.test(c.owner) ? c.owner : w?.call || c.reg || h.toUpperCase() }
 const ft = n => Math.round(n / 100) * 100, line = w => w.al < 0 ? 'on the ground' : `${ft(w.al).toLocaleString()} ft · ${Math.round(w.gs * 1.151)} mph`
-function select(h, quiet) { sel = h && planes.has(h) ? h : null; card(); if (sel && !quiet) dispatchEvent(new CustomEvent('skysel', { detail: sel })); if (sel && !quiet && mode !== 'spot' && mode !== 'follow') { setMode('follow') } }
+function select(h, quiet) { sel = h && planes.has(h) ? h : null; if (!sel && mode === 'cockpit') setMode(EMBED ? 'free' : 'tour'); card(); if (sel && !quiet) dispatchEvent(new CustomEvent('skysel', { detail: sel })); if (sel && !quiet && mode !== 'spot' && mode !== 'follow' && mode !== 'cockpit') { setMode('follow') } }
 function card() {
   const p = planes.get(sel), w = p?.w, el = $('card'); el.hidden = !w; document.body.classList.toggle('sel', !!w); if (!w) return; const c = craft[sel] || {}, r = route(w), rows = [[KIND[c.kind]?.[1] || 'Aircraft', c.name || c.type || 'model unknown'], ['Height', w.al < 0 ? 'on the ground' : `${ft(w.al).toLocaleString()} ft, ${ft(w.agl).toLocaleString()} above ground`], ['Speed', `${Math.round(w.gs * 1.151)} mph` + (Math.abs(w.vr) > 300 && w.al >= 0 ? w.vr > 0 ? ', climbing' : ', descending' : '')]]
   if (r) rows.unshift(['Route', `${r.from[1]} (${r.from[0]}) to ${r.to[1]} (${r.to[0]}), as usually flown`]); if (c.owner && !routes[w.call]) rows.push(['Operator', c.owner]); if (c.reg) rows.push(['Tail', c.reg])
-  const htm = `<h2>${esc(name(sel, w))}</h2><button id="x" aria-label="Close">✕</button><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`; if (htm !== card.h) { card.h = el.innerHTML = htm; $('x').onclick = () => { select(null); if (mode === 'follow') setMode('free') } }
+  const htm = `<h2>${esc(name(sel, w))}</h2><button id="x" aria-label="Close">✕</button><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="acts"><button id="cock">${mode === 'cockpit' ? 'Leave cockpit' : 'Cockpit view'}</button><button id="share">Share</button></div>`; if (htm !== card.h) { card.h = el.innerHTML = htm; $('cock').onclick = () => { setMode(mode === 'cockpit' ? 'follow' : 'cockpit'); card() }; $('share').onclick = () => share(sel, name(sel, w)); $('x').onclick = () => { select(null); if (mode === 'follow') setMode('free') } }
+}
+async function share(h, who) {
+  const url = location.origin + location.pathname.replace(/index\.html$/, '') + '?follow=' + h
+  try { if (navigator.share) await navigator.share({ title: who + ' over Vegas', url }); else { await navigator.clipboard.writeText(url); say('Link copied') } } catch { }
 }
 function panel() {
   $('clock').textContent = fmt(T, { hour: 'numeric', minute: '2-digit', second: '2-digit' }); const x = env.wx, up = [...planes.values()].filter(p => p.w && p.w.al >= 0), H = up.filter(p => /heli|police/.test(craft[p.h]?.kind)).length
@@ -218,17 +226,43 @@ function panel() {
   if (sel) card(); if (!live) slider(); else $('time').value = mins(T)
 }
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) select(b.dataset.h) }
+const LOUD = { heli: 3, police: 3, mil: 4, jet: 2.5, biz: 1.5, prop: 1, other: 1 }, DIRS = 'north,north-east,east,south-east,south,south-west,west,north-west'.split(',')
+// the public copy works it out here, so the visitor's position is never sent anywhere
+async function nearHere(t) {
+  if (!localStorage.sky_spot && navigator.geolocation) await new Promise(done => navigator.geolocation.getCurrentPosition(p => { spot = [p.coords.latitude, p.coords.longitude]; try { localStorage.sky_spot = JSON.stringify(spot) } catch { } done() }, done, { timeout: 8000 }))
+  const d = await get(PUB + '?recent'), best = {}
+  for (const [ft, ps] of d.frames) for (const [h, la, lo, al, gs, , , call] of ps) {
+    if (al < 0) continue; const up = Math.max(.03, (al * .3048 - 650) / 1000), flat = dist(spot[0], spot[1], la, lo), k = Math.hypot(flat, up); if (k >= 25 || (best[h] && k >= best[h].km)) continue
+    const br = Math.atan2(Math.sin((lo - spot[1]) * rad) * Math.cos(la * rad), Math.cos(spot[0] * rad) * Math.sin(la * rad) - Math.sin(spot[0] * rad) * Math.cos(la * rad) * Math.cos((lo - spot[1]) * rad)) / rad
+    best[h] = { hex: h, la, lo, al, call, t: ft, km: k, up_ft: Math.round(up * 3281), look: DIRS[Math.floor(((br + 360 + 22.5) % 360) / 45)], angle: Math.round(Math.atan2(up, flat) / rad) }
+  }
+  Object.assign(routes, d.routes)
+  return Object.values(best).map(x => ({ ...x, ...d.craft[x.hex], route: route({ ...x, call: x.call }), score: (LOUD[d.craft[x.hex]?.kind] || 1) / Math.max(.05, x.km) ** 2 * Math.exp(-Math.abs(d.now - x.t) / 240) })).sort((p, q) => q.score - p.score).slice(0, 5)
+}
 $('ask').onclick = async () => {
-  const el = $('what'), t = T; el.hidden = false; el.innerHTML = 'Looking...'; let r; try { r = await get(`api/near?lat=${spot[0]}&lon=${spot[1]}&t=${t}`) } catch { r = null }
+  const el = $('what'), t = T; el.hidden = false; el.innerHTML = 'Looking...'; let r; try { r = PUB ? await nearHere(t) : await get(`api/near?lat=${spot[0]}&lon=${spot[1]}&t=${t}`) } catch { r = null }
   el.innerHTML = `<h2>Overhead around ${esc(fmt(t, { hour: 'numeric', minute: '2-digit' }))}</h2>` + (!r ? '<p>Could not reach the recorder.</p>' : !r.length ? '<p>No aircraft within 15 miles of your spot. Not every aircraft broadcasts its position.</p>' : `<ol>${r.map(x => `<li><b>${esc(name(x.hex, x))}</b>, ${esc((KIND[x.kind] || KIND.other)[1].toLowerCase())}${x.name ? ` (${esc(x.name)})` : ''}<br>${(x.km * .6214).toFixed(1)} miles away at ${esc(fmt(x.t, { hour: 'numeric', minute: '2-digit', second: '2-digit' }))}, ${ft(x.up_ft).toLocaleString()} ft up, to the ${esc(x.look)}${x.route ? `<br>${esc(x.route.from[1])} to ${esc(x.route.to[1])}` : ''}</li>`).join('')}</ol><p style="color:var(--t-mute)">Likeliest first: close, low and loud.</p>`) + '<button id="shut">Close</button>'
   if (r) for (const x of r) craft[x.hex] ??= x; $('shut').onclick = () => { el.hidden = true }; $('shut').focus()
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('what').hidden = true; picking = false; say('') } })
+// the names people know, for tapping: [name, lat, lon]
+const HOTELS = [['Mandalay Bay', 36.0920, -115.1752], ['Luxor', 36.0955, -115.1759], ['Excalibur', 36.0988, -115.1755], ['New York-New York', 36.1022, -115.1745], ['MGM Grand', 36.1024, -115.1702], ['Park MGM', 36.1045, -115.1757], ['Aria', 36.1071, -115.1768], ['The Cosmopolitan', 36.1097, -115.1741], ['Planet Hollywood', 36.1100, -115.1712], ['Bellagio', 36.1128, -115.1765], ['Paris Las Vegas', 36.1122, -115.1706], ['Horseshoe', 36.1142, -115.1710], ['Caesars Palace', 36.1163, -115.1750], ['The Cromwell', 36.1150, -115.1718], ['Flamingo', 36.1162, -115.1707], ['The LINQ', 36.1175, -115.1710], ["Harrah's", 36.1192, -115.1712], ['The Mirage', 36.1213, -115.1740], ['The Venetian', 36.1215, -115.1697], ['The Palazzo', 36.1243, -115.1688], ['Treasure Island', 36.1247, -115.1721], ['Wynn', 36.1267, -115.1657], ['Encore', 36.1290, -115.1650], ['Resorts World', 36.1345, -115.1665], ['Fontainebleau', 36.1376, -115.1593], ['Circus Circus', 36.1372, -115.1640], ['Sahara', 36.1424, -115.1566], ['The Strat', 36.14742, -115.1555], ['Westgate', 36.1356, -115.1520], ['Rio', 36.1170, -115.1875], ['Palms', 36.1143, -115.1945], ['Golden Nugget', 36.1700, -115.1454], ['Circa', 36.1719, -115.1457]]
+const tallest = (la, lo) => { const x = (lo - M.lon0) * M.klon, y = (la - M.lat0) * M.klat; let m = 30; for (const [top, , , , , f] of M.buildings) if (Math.hypot(f[0][0] - x, f[0][1] - y) < .17 && top > m) m = top; return m }
+function hotel(point) {
+  const [la, lo] = back(point.x, point.z); let best = null, bd = .2; for (const h of HOTELS) { const d = dist(la, lo, h[1], h[2]); if (d < bd) { bd = d; best = h } }
+  const el = $('card'); if (!best) return false; select(null); const top = best[0] === 'The Strat' ? 350 : tallest(best[1], best[2]); el.hidden = false; document.body.classList.add('sel')
+  el.innerHTML = `<h2>${esc(best[0])}</h2><button id="x" aria-label="Close">✕</button><dl><dt>Height</dt><dd>about ${Math.round(top * 3.281 / 10) * 10} ft</dd></dl><div class="acts"><button id="roof">View from the top</button></div>`; card.h = ''
+  $('x').onclick = () => { el.hidden = true; document.body.classList.remove('sel'); if (mode === 'spot') setMode(EMBED ? 'free' : 'tour') }
+  $('roof').onclick = () => { setMode('spot'); const [x, z] = at(best[1], best[2]), y = gy(x, z) + top / 1000 * UP + .05; cam.position.set(x, y, z); const [sx, sz] = at(36.115, -115.172); let dx = sx - x, dz = sz - z; if (Math.hypot(dx, dz) < .3) { dx = 0; dz = 1 } const n = Math.hypot(dx, dz); ctl.target.set(x + dx / n * .01, y - .002, z + dz / n * .01) }
+  return true
+}
 const ray = new X.Raycaster(); let down = null; ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (mode === 'tour' && !TV && !EMBED) setMode2free() }); const setMode2free = () => { const p = cam.position.clone(), t = ctl.target.clone(); setMode('free'); fly = null; cam.position.copy(p); ctl.target.copy(t) }
 ren.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return
   if (picking) { ray.setFromCamera(new X.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = ray.intersectObject(ground)[0]; if (h) { spot = back(h.point.x, h.point.z); try { localStorage.sky_spot = JSON.stringify(spot) } catch { } picking = false; say(''); setMode('spot') } return }
-  let b = null, bd = 26; for (const p of planes.values()) if (p.sc) { const d = Math.hypot(p.sc[0] - e.clientX, p.sc[1] - e.clientY); if (d < bd) { bd = d; b = p.h } } if (b) select(b)
+  let b = null, bd = 26; for (const p of planes.values()) if (p.sc) { const d = Math.hypot(p.sc[0] - e.clientX, p.sc[1] - e.clientY); if (d < bd) { bd = d; b = p.h } } if (b) return select(b)
+  if (mode === 'spot') for (const s of satUp) if (/^ISS/.test(s.n)) { const q = proj(s.v.x + cam.position.x, s.v.y + cam.position.y, s.v.z + cam.position.z); if (q && Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < 40) return dispatchEvent(new CustomEvent('skysel', { detail: 'iss' })) }
+  ray.setFromCamera(new X.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const hit = ray.intersectObject(city)[0]; if (hit && hotel(hit.point)) return
 })
 
 // ---------- labels ----------
@@ -250,10 +284,11 @@ function frame(ms) {
   requestAnimationFrame(frame); if ((TV || EMBED) && ms - prev < 30) return; const dt = Math.min(.2, (ms - prev) / 1000); prev = ms
   if (live) { const want = now() - DELAY; T = Math.abs(want - T) > 4 ? want : T + dt + (want - T) * .02 } else { T = Math.min(T + dt * speed, now() - DELAY); if (T >= now() - DELAY - .1 && speed) goLive() }
   for (const p of planes.values()) { const w = p.w = where(p, T); if (!w) { if (p.o) drop(p); p.sc = null; continue } if (!p.o) { const k = craft[p.h]?.kind || 'other'; p.k = k; p.o = model(k); scene.add(p.o) }
-    p.o.position.set(w.x, w.y, w.z); p.o.rotation.set(clamp(w.vr / 6000, -.35, .35), -w.trk * rad, clamp(-w.turn * .12, -.5, .5), 'YXZ'); p.o.scale.setScalar(Math.max(REAL[p.k] * 1.5, cam.position.distanceTo(p.o.position) * (w.al < 0 ? .008 : mode === 'spot' ? .02 : .026) * (p.h === sel ? 1.25 : 1))); if (p.o.userData.rotor) p.o.userData.rotor.rotation.y += dt * 25; p.o.userData.blink.visible = (ms + p.h.charCodeAt(3) * 90) % 1300 < 160 }
+    p.o.position.set(w.x, w.y, w.z); p.o.visible = !(mode === 'cockpit' && p.h === sel); p.o.rotation.set(clamp(w.vr / 6000, -.35, .35), -w.trk * rad, clamp(-w.turn * .12, -.5, .5), 'YXZ'); p.o.scale.setScalar(Math.max(REAL[p.k] * 1.5, cam.position.distanceTo(p.o.position) * (w.al < 0 ? .008 : mode === 'spot' ? .02 : .026) * (p.h === sel ? 1.25 : 1))); if (p.o.userData.rotor) p.o.userData.rotor.rotation.y += dt * 25; p.o.userData.blink.visible = (ms + p.h.charCodeAt(3) * 90) % 1300 < 160 }
   fun.update(ms); camera(ms, dt); if (tick++ % 2 === 0) labels(); wheel.rotation.z += dt * .05
   if (ms - slow > 500) { slow = ms; paintSky(T); placeSats(T); radarAt(T); sphere(T); clouds.visible = live; for (const p of planes.values()) { if (p.w) trail(p, T, p.w); if (live || p.s.length > 700) { const i = p.s.findIndex(q => q.t > T - 700); if (i > 0) p.s.splice(0, i); else if (i < 0 && live) { drop(p); planes.delete(p.h); if (sel === p.h) select(null) } } } panel(); ensure() }
   ren.render(scene, cam)
 }
 days(); setInterval(days, 3600000); cam.position.set(-18, 16, 30); ctl.target.set(0, 1, 0); if (!PUB) { await loadEnv(); setInterval(loadEnv, 300000) } poll(); setMode(EMBED ? 'free' : TV || PUB ? 'tour' : ['tour', 'spot'].includes(Q.get('cam')) ? Q.get('cam') : 'free')
-if (!PUB && Q.get('t')) jump(+Q.get('t')); requestAnimationFrame(frame); window.sky = { fun, planes, craft, route, name, look(x, y, z, a, b, c) { setMode("free"); fly = null; cam.position.set(x, y, z); ctl.target.set(a, b, c) }, get T() { return T }, setMode, select, jump, get night() { return night }, get sats() { return satUp.length }, info: () => ren.info.render }
+if (/^[0-9a-f~]{6,7}$/.test(Q.get('follow') || '')) { let tries = 0; const find = setInterval(() => { const h = Q.get('follow'); if (planes.get(h)?.w) { clearInterval(find); select(h) } else if (++tries > 25) { clearInterval(find); say('That flight has landed or left. Here is who is up now.') } }, 1000) }
+if (!PUB && Q.get('t')) jump(+Q.get('t')); requestAnimationFrame(frame); window.sky = { say, fun, planes, craft, route, name, look(x, y, z, a, b, c) { setMode("free"); fly = null; cam.position.set(x, y, z); ctl.target.set(a, b, c) }, get T() { return T }, setMode, select, jump, get night() { return night }, get sats() { return satUp.length }, info: () => ren.info.render }

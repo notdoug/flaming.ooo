@@ -4,17 +4,31 @@ const KINDS = { jet: 'Airliner', prop: 'Small plane', biz: 'Private jet', heli: 
 const ready = setInterval(() => { if (!window.sky) return; clearInterval(ready); start() }, 200)
 
 function start() {
-  let seen = {}; try { seen = JSON.parse(localStorage.sky_seen) || {} } catch { }
+  // the spotter card: points per catch, rarer is worth more, and a streak for coming back
+  const WORTH = { jet: 1, prop: 2, heli: 3, biz: 3, police: 5, mil: 5, rare: 10, iss: 15 }
+  let seen = {}, game = { pts: 0, days: [], got: {} }; try { seen = JSON.parse(localStorage.sky_seen) || {}; game = { ...game, ...JSON.parse(localStorage.sky_game) } } catch { }
   const up = () => [...S().planes.values()].filter(p => p.w && p.w.al > 0), kindOf = h => S().craft[h]?.kind || 'other'
+  let rareNow = new Set(); addEventListener('skydata', e => { rareNow = new Set((e.detail.rare || []).filter(x => x.push).map(x => x.hex)) })
+  const day = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(t)
+  const streak = () => { let n = 0, t = Date.now(); if (!game.days.includes(day(t))) t -= 864e5; while (game.days.includes(day(t))) { n++; t -= 864e5 } return n }
+  const ALL = { ...KINDS, rare: 'A rare one', iss: 'Space Station (night, "From my spot")' }
   const card = () => {
     const n = Object.keys(KINDS).filter(k => seen[k]).length
-    $('book').textContent = `Spotted ${n}/6`
-    $('book-panel').innerHTML = `<h2>Spotter card</h2><p>Tap an aircraft to collect its kind.</p><ul>${Object.entries(KINDS).map(([k, v]) => `<li class="${seen[k] ? 'yes' : 'no'}">${seen[k] ? '🦩' : '▫️'} ${v}</li>`).join('')}</ul>${n === 6 ? '<p>Full card. You are the tower now.</p>' : ''}<button id="bookx">Close</button>`
+    $('book').textContent = `Spotted ${n}/6 · ${game.pts} pts`
+    $('book-panel').innerHTML = `<h2>Spotter card</h2><p>Tap an aircraft to catch it. Each one counts once a day.</p><ul>${Object.entries(ALL).map(([k, v]) => `<li class="${seen[k] ? 'yes' : 'no'}">${seen[k] ? '🦩' : '▫️'} ${v} <small>+${WORTH[k]}</small></li>`).join('')}</ul><p>${game.pts} points · ${streak()} day streak</p>${n === 6 ? '<p>Full card. You are the tower now.</p>' : ''}<button id="bookx">Close</button>`
     $('bookx').onclick = () => show(false)
   }
   const show = on => { $('book-panel').hidden = !on; $('book').setAttribute('aria-expanded', on) }
   $('book').onclick = () => show($('book-panel').hidden)
-  addEventListener('skysel', e => { const k = kindOf(e.detail); if (KINDS[k] && !seen[k]) { seen[k] = 1; try { localStorage.sky_seen = JSON.stringify(seen) } catch { } card() } })
+  addEventListener('skysel', e => {
+    const h = e.detail, k = h === 'iss' ? 'iss' : rareNow.has(h) ? 'rare' : kindOf(h), today = day(Date.now())
+    if (!WORTH[k]) return
+    if (game.got.day !== today) game.got = { day: today, hex: [] }
+    if (game.got.hex.includes(h)) return
+    game.got.hex.push(h); game.pts += WORTH[k]; seen[k] = 1; if (KINDS[kindOf(h)] && h !== 'iss') seen[kindOf(h)] = 1; if (!game.days.includes(today)) game.days = [...game.days, today].slice(-400)
+    try { localStorage.sky_seen = JSON.stringify(seen); localStorage.sky_game = JSON.stringify(game) } catch { }
+    card(); S().say(h === 'iss' ? 'The Space Station! +15' : `${ALL[k]} +${WORTH[k]}`, 2500)
+  })
 
   let last = null
   $('ride').onclick = () => { // the interesting ones come up more often

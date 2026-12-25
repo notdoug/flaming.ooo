@@ -8,7 +8,9 @@
 #top{left:12px;top:18px;max-width:270px}#top h1{font-size:17px;margin:0}#clock{font-size:22px;font-variant-numeric:tabular-nums}#sub{color:var(--t-mute);font-size:12px}
 #list{right:12px;top:18px;width:262px;max-height:calc(100dvh - 160px);overflow:auto;padding:4px}#list button{display:flex;width:100%;gap:8px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:7px 8px;cursor:pointer}
 #list button:hover,#list button[aria-current=true]{background:var(--t-chip)}#list b{display:block}#list span span{display:block;color:var(--t-mute);font-size:12px}.dot{flex:none;width:9px;height:9px;border-radius:9px}
-#card{left:12px;bottom:92px;width:290px}#card h2{font-size:15px;margin:0 24px 4px 0}#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0}#card dt{color:var(--t-mute)}#card dd{margin:0}#x{position:absolute;right:4px;top:4px;border:0;background:none}
+#card{left:12px;bottom:92px;width:290px}#card h2{font-size:15px;margin:0 24px 4px 0}#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0}#card dt{color:var(--t-mute)}#card dd{margin:0}#x{position:absolute;right:4px;top:4px;border:0;background:none}.acts{display:flex;gap:6px;margin-top:8px}
+#rare{left:50%;transform:translateX(-50%);top:70px;z-index:4;cursor:pointer;color:#ffd54a;max-width:calc(100vw - 24px)}#report{left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,92vw);z-index:6}#report h2{font-size:15px;margin:0 0 6px}#report dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}#report dt{color:var(--t-mute)}#report dd{margin:0}
+#nye{left:50%;transform:translateX(-50%);top:14px;z-index:6;font-size:22px;text-align:center;white-space:nowrap;color:#ffd54a}
 #bar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bar input[type=range]{flex:1 1 180px;min-width:120px;accent-color:var(--t-acc)}
 .p button,.p select{font:inherit;color:inherit;border:1px solid var(--t-line);background:var(--t-card);padding:6px 10px;cursor:pointer;min-height:34px}
 .lab{position:fixed;left:0;top:0;pointer-events:none;font:12px/1.25 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;z-index:2}.lab small{opacity:.8;display:block}.lab.place{color:#ffd0e2;opacity:.85}
@@ -29,12 +31,12 @@ button[aria-pressed=true],#sites button[aria-pressed=true],.tabs button.on,nav b
 /* <<< theme */
 :root{--t-card:#12062e;--t-line:#7b2ff7;--t-acc:#ff3d8b;--t-mute:#9ff;--t-chip:#2a1060;--t-page:#08021a}
 html{border-top-color:#ff3d8b}body,#top h1{font-family:'Courier New',monospace}.p{box-shadow:0 0 14px #0ff3}#top h1 a{color:#ff9fd0;text-decoration:none}
-#live,#day,#time,#speed,#ask{display:none}#bar{justify-content:center}#ride{background:#ff3d8b!important;border-color:#ff3d8b!important;color:#fff!important}
+#live,#day,#time,#speed{display:none}#bar{justify-content:center}#ride{background:#ff3d8b!important;border-color:#ff3d8b!important;color:#fff!important}
 #ticker{left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);max-width:min(520px,calc(100vw - 24px));text-align:center;color:#ffd54a;z-index:2;pointer-events:none}
 #book-panel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);z-index:6}#book-panel h2{font-size:15px;margin:0 0 6px}#book-panel ul{list-style:none;margin:8px 0;padding:0}#book-panel li{padding:3px 0}#book-panel li.no{opacity:.5}
 #credit{display:block!important;opacity:.8;pointer-events:auto}#credit a{color:inherit}body.sel #ticker{display:none}
 @media(max-width:700px){#list{display:none}#bar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 24px)}#ticker{bottom:142px;font-size:12px;width:calc(100vw - 24px)}#card{bottom:142px}#credit{font-size:9px;left:8px;right:8px;text-align:center}}
-html:has(body.embed){border:0}body.embed{height:100%}body.embed #top,body.embed #list,body.embed #cam,body.embed #setspot,body.embed #book,body.embed #book-panel{display:none}body.embed{border:0}
+html:has(body.embed){border:0}body.embed{height:100%}body.embed #ask,body.embed #daily,body.embed #report,body.embed #top,body.embed #list,body.embed #cam,body.embed #setspot,body.embed #book,body.embed #book-panel{display:none}body.embed{border:0}
 body.embed #bar{left:auto;right:6px;bottom:20px;padding:0;background:none;border:0;box-shadow:none}body.embed #ride{font-size:12px;padding:4px 8px;min-height:28px}
 body.embed #ticker{left:6px;transform:none;bottom:20px;max-width:calc(100% - 140px);width:auto;font-size:11px;padding:5px 8px;text-align:left}body.embed #card{left:6px;top:6px;bottom:auto;width:min(250px,70%);font-size:11px;padding:6px 8px}
 body.embed #credit{display:block!important;font-size:8px;left:4px;right:4px;text-align:center}body.embed .lab{font-size:10px}
@@ -45,9 +47,9 @@ body.embed #credit{display:block!important;font-size:8px;left:4px;right:4px;text
 <div id="bar" class="p">
 <button id="ride">🦩 Ride along</button><button id="book" aria-expanded="false">Spotted 0/6</button>
 <button id="live" aria-pressed="true">Live</button><select id="day" aria-label="Day"></select><input id="time" type="range" min="0" max="1440" step="1" value="1440" aria-label="Time of day"><select id="speed" aria-label="Playback speed"><option value="0">Pause<option value="1" selected>1×<option value="10">10×<option value="60">60×</select>
-<select id="cam" aria-label="Camera"><option value="free">Free camera<option value="tour">Tour<option value="follow">Follow<option value="spot">From my spot</select><button id="setspot">Set my spot</button><button id="ask">What was that?</button></div>
+<select id="cam" aria-label="Camera"><option value="free">Free camera<option value="tour">Tour<option value="follow">Follow<option value="cockpit">Cockpit<option value="spot">From my spot</select><button id="setspot">Set my spot</button><button id="ask">What was that?</button><button id="daily">Today</button></div>
 <div id="what" class="p" role="dialog" aria-label="What was that?" hidden></div><div id="msg" class="p" role="status" hidden></div>
 <div id="book-panel" class="p" hidden></div>
 <div id="ticker" class="p" role="status" aria-live="polite" hidden></div>
 <div id="credit">Traffic <a href="https://adsb.fi">adsb.fi</a> / <a href="https://adsb.lol">adsb.lol</a> · Routes <a href="https://www.adsbdb.com">adsbdb</a> · Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Weather <a href="https://open-meteo.com">Open-Meteo</a> · Satellites <a href="https://celestrak.org">CelesTrak</a></div>
-<script>window.SKY={pub:"https://flamingo-api.flamingooo.workers.dev/sky"}</script><script src="../js/holidays.js"></script><script type="module" src="app.js"></script><script type="module" src="public.js"></script></body></html>
+<script>window.SKY={pub:"https://flamingo-api.flamingooo.workers.dev/sky"}</script><script src="../js/holidays.js"></script><script type="module" src="app.js"></script><script type="module" src="public.js"></script><script type="module" src="extras.js"></script></body></html>

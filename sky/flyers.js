@@ -79,11 +79,35 @@ export default function flyers(X, scene, { gy, at, cam }) {
   }
   SHOW[holiday()]?.()
 
+  // New Year's Eve: rockets from the roofs of eight resorts at midnight, Vegas time. Our own show, not a copy of the real one. Preview ?nye
+  const ROOFS = [[36.1024, -115.1702, 90], [36.1071, -115.1768, 180], [36.1100, -115.1712, 120], [36.1163, -115.1750, 130], [36.1247, -115.1721, 115], [36.1215, -115.1697, 145], [36.1345, -115.1665, 205], [36.14742, -115.1555, 350]]
+  const PT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
+  const preview = new URLSearchParams(location.search).has('nye'), N = 120, shots = [], sign = document.createElement('div'); sign.id = 'nye'; sign.className = 'p'; sign.hidden = true; document.body.append(sign)
+  const phase = () => { if (preview) return { show: true }
+    const p = Object.fromEntries(PT.formatToParts(new Date()).map(x => [x.type, +x.value]))
+    if (p.month === 12 && p.day === 31 && p.hour === 23 && p.minute >= 50) return { left: 3600 - p.minute * 60 - p.second }
+    return p.month === 1 && p.day === 1 && p.hour === 0 && p.minute < 8 ? { show: true } : {} }
+  let now = {}, checked = -1e9
+  function rockets(s) {
+    if (!shots.length) ROOFS.forEach(([la, lo, m], i) => { for (let k = 0; k < 2; k++) { const geo = new X.BufferGeometry(); geo.setAttribute('position', new X.BufferAttribute(new Float32Array(N * 3), 3))
+      const o = new X.Points(geo, new X.PointsMaterial({ color: ['#ffd54a', '#ff4fa0', '#66ffff', '#b9ff6a', '#c9a0ff', '#ffffff'][(i + k * 3) % 6], size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false })); o.frustumCulled = false
+      const [x, z] = at(la, lo); scene.add(o); shots.push({ o, x, z, y: gy(x, z) + m / 500, offset: i * .37 + k * 1.3, rise: .25 + ((i * 7 + k * 5) % 4) * .07 }) } })
+    for (const f of shots) {
+      const u = (s / 2.6 + f.offset) % 1, p = f.o.geometry.attributes.position, burst = u > .3, v = burst ? (u - .3) / .7 : u / .3, r = .22 * Math.sqrt(v)
+      for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, k = Math.sqrt(1 - y * y), a = i * 2.39996
+        if (burst) p.setXYZ(i, f.x + Math.cos(a) * k * r, f.y + f.rise + y * r - .12 * v * v, f.z + Math.sin(a) * k * r); else p.setXYZ(i, f.x, f.y + f.rise * v - (i % 12) * .006, f.z) }
+      p.needsUpdate = true; f.o.material.opacity = burst ? 1 - v * v : .9; f.o.visible = true
+    }
+  }
+
   const labels = []
   return {
     labels, movers,
     update(ms) {
       const s = ms / 1000; labels.length = 0
+      if (ms - checked > 500) { checked = ms; now = phase(); sign.hidden = !(now.left || (now.show && !preview))
+        if (!sign.hidden) sign.textContent = now.left ? `Midnight in ${Math.floor(now.left / 60)}:${String(now.left % 60).padStart(2, '0')}` : '🎆 Happy New Year from Vegas 🎆' }
+      if (now.show) rockets(s); else for (const f of shots) f.o.visible = false
       for (const m of movers) {
         const a = m.start + Date.now() / 1000 % (Math.abs(m.lap) * 1000) / m.lap * 6.283185, o = m.obj
         o.position.set(cx + Math.cos(a) * m.r, floor + m.h + Math.sin(s * 1.3 + m.start * 7) * .012, cz + Math.sin(a) * m.r)

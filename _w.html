@@ -1,0 +1,8 @@
+<body style="margin:0;background:#4a3070"><canvas id=c width=1700 height=1000></canvas><script src=js/bird.js></script><script src=js/wardrobe.js></script><script>
+const g=c.getContext('2d'),P=Bird.POSE,q=new URLSearchParams(location.search),n0=+q.get('n')||0;
+addEventListener('load',async()=>{const names=Object.keys(Wardrobe.outfits).slice(n0,n0+18);const t0=performance.now();
+for(let i=0;i<names.length;i++){let o;try{o=await Wardrobe.wear(names[i],2027)}catch(e){console.log(names[i],e.message||e);continue}
+const p=o.paint||[],s=Bird.skin('s'+(o.paint?names[i]:''),p,[]),f=Bird.skin('f'+(o.paint?names[i]:''),p,['#c79ab5']);const out=Object.assign({},o,{face:o.face&&Bird.skin('h'+names[i],o.face,[])});
+g.setTransform(1,0,0,1,30+(i%6)*280,(i/6|0)*330-20);Bird.draw(g,{neck:P.awake,roll:1,blink:0,pitch:0,rise:0,legs:[[126,341,0],[104,341,0]],open:0,beat:0,skin:s,far:f,swing:0,outfit:out});
+g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.font='13px sans-serif';g.fillText(names[i],20+(i%6)*280,(i/6|0)*330+40)}
+console.log('ms',performance.now()-t0|0);document.title='done'})</script>
