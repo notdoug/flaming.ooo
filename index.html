@@ -155,7 +155,9 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
  const go=()=>{const pin=window.THEME&&THEME.pin,now=pin&&(!pin.until||Date.now()<pin.until);
   const src=map.dataset.src+(ask?'&'+location.search.slice(1):now?'&holiday='+pin.key:''),still=document.querySelector('#skybox .still');
   // a still picture until the view is drawing; with the phone's data saver on, the view waits for a tap
-  addEventListener('message',e=>{if(e.data==='sky-ready'&&e.source===map.contentWindow){still.classList.add('gone');setTimeout(()=>still.remove(),700)}});
+  const clear=()=>{still.classList.add('gone');setTimeout(()=>still.remove(),700)};
+  addEventListener('message',e=>{if(e.data==='sky-ready'&&e.source===map.contentWindow)clear()});
+  map.addEventListener('load',()=>{if(map.getAttribute('src'))setTimeout(clear,20000)});   // never left covering the view, or its error message
   if(navigator.connection&&navigator.connection.saveData){still.textContent='TAP FOR THE LIVE VIEW';still.classList.add('tap');still.removeAttribute('tabindex');still.onclick=()=>{still.textContent='WARMING UP THE LIVE VIEW…';map.src=src}}else map.src=src;
   files.forEach(f=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+V;s.async=false;document.body.appendChild(s)})};
  files.forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href='js/'+f+'.js?v='+V;document.head.appendChild(l)});
