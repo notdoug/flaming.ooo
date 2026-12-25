@@ -65,7 +65,7 @@ const Flock=(()=>{
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
  function measure(){pageH=document.body.clientHeight;
   const s=$('.sign').getBoundingClientRect(),m=$('#skybox').getBoundingClientRect(),h=H();
-  if(stage){const x0=40,x1=W()-40,z={x0,x1,w:x1-x0,cx:(x0+x1)/2,top:h-58,bottom:h-24,base:h-40,fit:.68};Z={beside:true,sides:[z,z]};return}
+  if(stage){const x0=W()*.17+50,x1=W()-x0,z={x0,x1,w:x1-x0,cx:(x0+x1)/2,top:h-58,bottom:h-24,base:h-40,fit:.68};Z={beside:true,sides:[z,z]};return}
   // one bird to a slot, top to bottom; on narrow screens in the lane the page leaves beside the map
   const wide=W()>=900,y=s.bottom+scrollY,end=Math.min(h-(wide?40:96),Math.max(innerHeight-(wide?40:56),y+count*48)),gap=(end-y)/count,cx=wide?(s.left+s.right)/2:m.left/2;
   const z={x0:cx-5,x1:cx+5,w:10,cx,top:y+gap,bottom:end,base:end,fit:clamp(gap*1.25/(300*PX*UNIT),.3,.9),slot:i=>y+gap*(i+1)};
@@ -166,8 +166,6 @@ const Flock=(()=>{
  // something drives by up on the Strip: now and then two or three run along with it
  function ride(dir){if(calm||QUIET||line||Math.random()<.4)return;
   birds.filter(b=>movable(b)&&b.mode==='idle'&&b.nap<.1).sort((a,c)=>dir*(c.x-a.x)).slice(0,3).forEach((b,i)=>setTimeout(()=>{if(!movable(b))return;const z=zone(b);b.tx=clamp(b.x+dir*z.w*.75,z.x0,z.x1);b.ty=b.y;if(Math.abs(b.tx-b.x)<70*UNIT)return act(b,'salute');b.mode='walk';b.march=b.run=true;b.act=null;b.blocked=0},i*260))}
- // how high on the screen the heads are, for a helicopter that wants to buzz them; nothing if they are out of view
- function heads(){const up=birds.filter(b=>onGround(b)&&b.unit);if(!up.length)return null;const y=Math.min(...up.map(b=>b.y-300*b.unit))-scrollY;return y>innerHeight*.2&&y<innerHeight*.9?y:null}
  // heads down when one is right on top of them
  let looked=0;
  function mindHead(t){if(t-looked<180)return;looked=t;const air=document.querySelectorAll('.hl-one');if(!air.length)return;
@@ -350,7 +348,7 @@ for(let n=0;n<count;n++){
  if(M&&M.ornaments){ // plus enough lawn ornaments to make 23 flamingos with the fourteen
   const holder=document.createElement('div');holder.className='decor';document.body.appendChild(holder);
   for(let i=0,extra=Math.max(0,M.ornaments-(count-7));i<extra;i++){const o=document.createElement('div');o.className='prop';const x=(i+.5)/extra*100,y=(i%3)*(small?14:22)+8;
-   o.style.cssText='left:calc('+x+'% - '+(small?10:18)+'px);bottom:'+y+'px;width:'+(small?20:36)+'px';
+   o.style.cssText='left:calc('+(stage?x<50?x*.3:100-(100-x)*.3:x)+'% - '+(small?10:18)+'px);bottom:'+y+'px;width:'+(small?20:36)+'px';
    o.innerHTML='<svg viewBox="0 0 200 320" overflow="visible"><path d="M106 200V316M128 200V316" stroke="#999" stroke-width="7"/><path d="M160 170C196 130 120 76 158 44C176 32 192 48 182 62" fill="none" stroke="#ff4f9a" stroke-width="20" stroke-linecap="round"/><path d="M20 190Q60 118 130 126Q184 134 172 186Q150 222 96 216Q60 212 20 190Z" fill="#ff4f9a"/><path d="M60 178Q100 140 146 168Q110 196 60 178Z" fill="#ff8abd"/><path d="M180 44l22 22-14 6z" fill="#222"/></svg>';
    if(i%2)o.firstChild.style.transform='scaleX(-1)';holder.appendChild(o)}}
  // the New Year dragon: a head and hoops of silk carried over the dancers, drawn on the same canvas as they are
@@ -385,6 +383,6 @@ for(let n=0;n<count;n++){
   mindHead(t);paint(t);follow(t)}
  Frame(step);
 
- return{air,name,birds,box,startLine,swap,act,acts:ACTS,bathe,ride,heads,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
+ return{air,name,birds,box,startLine,swap,act,acts:ACTS,bathe,ride,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
 })();
 window.Flock=Flock;

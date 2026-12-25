@@ -129,8 +129,10 @@ const City=(()=>{
  const SEASON=[HOL.main,...HOL.extras].filter(Boolean),QUIET=!!(HOL.main&&HOL.main.quiet);
  if(SEASON.length){const theirs=SEASON.flatMap(t=>t.ads);if(!QUIET&&!SEASON.some(t=>t.key==='aprilfools'))theirs.push(ADS[0]);ADS.length=0;ADS.push(...theirs)}
  let ad=0;
- // one flyer at a time, and none while the tab is hidden: flights don't move there, so they'd all set off stacked
- function plane(){if(!window.Art)return setTimeout(plane,400);if(document.hidden||document.querySelector('.plane'))return;const p=document.createElement('div');p.className='plane';
+ // one flyer at a time, never with the helicopters, and none while the tab is hidden: flights don't move there, so they'd all set off stacked
+ let held=0;
+ function plane(){if(!window.Art)return setTimeout(plane,400);if(document.hidden||document.querySelector('.plane'))return;
+  if(document.querySelector('.hl-pack')){clearTimeout(held);held=setTimeout(plane,2000);return}const p=document.createElement('div');p.className='plane';
   p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><div class=flyer></div>';
   const[w,vb,art,odd]=(HOL.main&&RIDES.SKY[HOL.main.key])||RIDES.PLANE,f=p.querySelector('.flyer');if(HOL.main)p.classList.add('seasonal');if(odd)p.classList.add(odd);f.style.setProperty('--w',w+'px');
   p.style.animationPlayState='paused';p.style.visibility='hidden';Art.mount(f,vb,art).then(()=>{p.style.animationPlayState=p.style.visibility=''}).catch(()=>p.remove());

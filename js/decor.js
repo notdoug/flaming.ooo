@@ -153,6 +153,11 @@
  // beside the map there is only the column under the sign, so the big movie sets shrink to fit it
  const fitPut=(par,vb,art,w,...r)=>put(par,vb,art,par===back&&innerWidth>=900?Math.min(w,250):w,...r);
  if(MOVIES.scene[M.key])MOVIES.scene[M.key]({put:fitPut,back,ground,skyArt});
+ // with the stage, what stands on the ground keeps to the two sides of it, clear of the flamingos
+ if(document.body.dataset.layout==='stage')for(const d of[...ground.children,...back.children]){
+  if(!d.matches('.prop:not(.float-by)')||!d.style.bottom||d.offsetWidth>innerWidth*.6)continue;
+  const half=d.offsetWidth/2,at=(d.offsetLeft+half)/innerWidth,to=at<.5?at*.3:1-(1-at)*.3;
+  d.style.right='auto';d.style.translate='none';d.style.left='clamp(4px,calc('+(to*100).toFixed(1)+'% - '+half+'px),calc(100% - '+(half*2+4)+'px))'}
  // every holiday dresses the Strip: big lights where it is festive, big emblems too
  const EMBLEMS={newyear:['🌟','🍾','🎉'],mardigras:['🎭','⚜️','👑'],valentine:['💗','💘','🌹'],stpatrick:['🍀','🌈','🍀'],easter:['🥚','🐰','🌷','🐣'],aprilfools:['🤡','🙃','❓'],cinco:['🌵','🪅','🌮'],memorial:['🇺🇸'],veterans:['🇺🇸','🎖️'],flamingoday:['🦩','🌴'],july4:['🗽','🌟','🇺🇸'],laborday:['🌴','⛱️','🏄'],thanksgiving:['🦃','🌽','🍁'],hanukkah:['🕎','✡️','🔯']};
  if(!M.quiet&&!['christmas','lunar','mardigras','aprilfools','halloween'].includes(M.key)&&M.bulbs&&M.strings!==false)stringLights(M.bulbs);

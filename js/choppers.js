@@ -1,4 +1,5 @@
-// Helicopters wandering the Vegas sky, usually in packs of 2 or 3. In holiday weeks they wear trim (HOL, js/holidays.js):
+// Helicopters crossing the skyline banner, usually in packs of 2 or 3, and never while the plane is up (js/city.js waits
+// for them in turn). In holiday weeks they wear trim (HOL, js/holidays.js):
 // preview with ?holiday=christmas. When two holidays overlap, the pack mixes them. Grounded for reduced motion (calm, js/fx.js).
 'use strict';
 (()=>{
@@ -52,7 +53,7 @@ function chopper(t) {
 if (window.RIDES) RIDES.HELI = t => [VB, chopper(t)];
 
 const css = document.createElement('style');
-css.textContent = `#choppers{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}
+css.textContent = `#choppers{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none;z-index:6}
 .hl-pack{position:absolute;left:0;top:0;will-change:transform}
 .hl-one{position:absolute;width:104px;animation:hl-bob 2.4s ease-in-out infinite alternate}
 .hl-left>svg{transform:scaleX(-1)}
@@ -73,17 +74,17 @@ document.body.appendChild(air);
 // a quiet day leads: then only its own flag flies
 const themes = HOL.main ? (HOL.main.quiet ? [HOL.main] : [HOL.main, ...HOL.extras.filter(t => !t.quiet)]) : [];
 async function launch() {
-  // one pack in three comes in low, right over the flamingos' heads
-  const heads = !(HOL.main && HOL.main.quiet) && window.Flock && Math.random() < (innerWidth < 600 ? .5 : .35) ? Flock.heads() : null;
   const size = Math.random() < .1 ? 1 : Math.random() < .5 ? 2 : 3;   // nearly always a pack
   const right = Math.random() < .5;
-  const scale = innerWidth < 600 ? .6 : rnd(.75, 1);
+  const banner = document.querySelector('.sky').getBoundingClientRect(), top = banner.top + scrollY, tall = banner.height;
+  air.style.height = top + tall + 'px';
+  const scale = Math.min(innerWidth < 600 ? .5 : rnd(.65, .85), tall / 150);
   const width = size * 105;
   const pack = document.createElement('div'), ready = [];
   pack.className = 'hl-pack';
   for (let i = 0; i < size; i++) {   // the leader is in front; the others hang back, above and below
     const t = themes.length ? themes[i % themes.length] : null;
-    const back = i * rnd(85, 105), y = i === 0 ? 0 : (i === 1 || heads ? -1 : 1) * rnd(34, 56);
+    const back = i * rnd(85, 105), y = i === 0 ? 0 : (i === 1 ? -1 : 1) * rnd(16, 26);
     const one = document.createElement('div');
     one.className = 'hl-one' + (right ? '' : ' hl-left') + (t && t.key === 'aprilfools' ? ' hl-upside' : '');
     one.style.cssText = `left:${right ? width - 105 - back : back}px;top:${y}px;animation-delay:-${rnd(0, 2.4)}s`;
@@ -96,21 +97,23 @@ async function launch() {
   air.appendChild(pack);
   try { await Promise.all(ready); } catch (e) { return pack.remove(); }
   pack.style.visibility = '';
-  const y0 = heads ? heads - 78 * scale : rnd(.08, .6) * innerHeight, y1 = heads ? y0 - 10 : y0 + rnd(-.15, .15) * innerHeight;
+  const low = Math.max(30 * scale, tall - 110 * scale), y0 = top + rnd(30 * scale, low), y1 = top + rnd(30 * scale, low);
   const off = width * scale + 60;
   const x0 = right ? -off : innerWidth + 60, x1 = right ? innerWidth + 60 : -off;
   const ms = (innerWidth + off) / (HOL.main && HOL.main.quiet ? 70 : rnd(100, 170)) * 1000;
   Sound.rotor(ms / 1000, right ? 1 : -1);
   pack.animate([
     {transform: `translate(${x0}px,${y0}px) scale(${scale})`},
-    {transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2 + (heads ? 8 : rnd(-60, 60))}px) scale(${scale})`},
+    {transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2}px) scale(${scale})`},
     {transform: `translate(${x1}px,${y1}px) scale(${scale})`},
   ], {duration: ms, fill: 'both'})
     .onfinish = () => pack.remove();
 }
 (function next(wait) {
   setTimeout(() => {
-    if (!document.hidden && air.childElementCount < 2) launch();
+    // one pack at a time, and it lets the plane finish first
+    if (document.hidden || air.childElementCount || document.querySelector('.plane')) return next(2000);
+    launch();
     next(rnd(12000, 35000));
   }, wait);
 })(innerWidth <= 600 ? 9000 : rnd(1500, 4000));
