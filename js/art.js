@@ -76,6 +76,6 @@ const Art=(()=>{
  const sprite=(kind,c)=>{c=hex(c);return once('sprite'+kind+c,()=>{if(kind==='snow')return soft(c,.3);if(kind==='glow')return soft(c,.12);if(kind==='sparkle')return star(c);if(kind==='bubbles')return bubble(c);
   const e=document.createElement('canvas');e.width=e.height=64;const d=DRAW[kind](c),[m,a]=Array.isArray(d)?d:['',d];Wardrobe.picture(m?Wardrobe.mat(m)(a):a,-32,-32,64,64,1).then(p=>e.getContext('2d').drawImage(p.c,0,0,64,64)).catch(()=>{});return e})};
  const defs=el('svg',{width:0,height:0,style:'position:absolute'});defs.innerHTML='<defs><linearGradient id="hlamp"><stop offset="0" stop-color="#fff3b8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></linearGradient><radialGradient id="puff"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#f2f6ff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';document.body.appendChild(defs);
- return{mount,url,sprite,layer,seated,dressed}
+ return{mount,lit,url,sprite,layer,seated,dressed}
 })();
 window.Art=Art;
