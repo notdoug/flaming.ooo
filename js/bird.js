@@ -9,7 +9,7 @@ const Bird=(()=>{
  // ---- plumage: the photo, tinted --------------------------------------------------
  let ready=false;const skins={};
  const file=new Image();let photo=null;
- file.onload=()=>{const c=document.createElement('canvas');c.width=file.width*Q;c.height=file.height*Q;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(file,0,0,c.width,c.height);photo=c;ready=true};file.src='img/flamingo.webp?v=1225a';
+ file.onload=()=>{const c=document.createElement('canvas');c.width=file.width*Q;c.height=file.height*Q;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(file,0,0,c.width,c.height);photo=c;ready=true};file.src=window.BIRD_PHOTO||'img/flamingo.webp?v=1225a';
  // paint: steps of [colour, strength, blend]; shades: multiplied over everything (light of the hour, the far side)
  function skin(key,paint,shades){if(skins[key])return skins[key];const c=document.createElement('canvas');c.width=photo.width;c.height=photo.height;const g=c.getContext('2d');
   g.drawImage(photo,0,0);
@@ -67,13 +67,14 @@ const Bird=(()=>{
   limb(g,s,'thigh',hx,hy,kx,ky,0,189,1.05)}
  // an open wing: the spine sweeps up and down with the tip trailing; the feathers stay in line with the body
  const WN=16;
- function wing(g,s,x,y,beat,near,open,lag){const m=g.getTransform(),r=R.wing,len=208*open,ds=len/WN;let px=x,py=y;
+ function wing(g,s,x,y,beat,near,open,lag){const m=g.getTransform(),r=R.wing,len=208*open,ds=len/WN,al=g.globalAlpha,src=Math.min(1,.4+.65*open);let px=x,py=y;
+  g.globalAlpha=al*Math.min(1,open*2.4); // a folding wing hides its black tip and melts into the back
   for(let i=0;i<WN;i++){const u=i/WN,f=(Math.sin(beat-u*lag)*1.02+.12)*(1-.12*u),up=Math.sin(f),out=Math.cos(f),
     vx=-(.3+.45*u)*out*ds,vy=(-up+(near?.2:-.16)*out)*ds,n=Math.hypot(vx,vy)||1,ch=(.72+.12*out);
    g.setTransform(m.a*vx/ds+m.c*vy/ds,m.b*vx/ds+m.d*vy/ds,-m.a*ch-m.c*.06,-m.b*ch-m.d*.06,m.a*px+m.c*py+m.e,m.b*px+m.d*py+m.f);
-   const ov=Math.min(.9,.35+.25*ds/n),w=r[2]/WN,i0=Math.max(0,i-ov),i1=Math.min(WN-.1,i+1+ov);g.drawImage(s,r[0]+i0*w,r[1],(i1-i0)*w,r[3],(i0-i)*ds,-r[3]/A*K*.59,(i1-i0)*ds,r[3]/A*K*1.18);
+   const ov=Math.min(.9,.35+.25*ds/n),w=r[2]*src/WN,i0=Math.max(0,i-ov),i1=Math.min(WN-.1,i+1+ov);g.drawImage(s,r[0]+i0*w,r[1],(i1-i0)*w,r[3],(i0-i)*ds,-r[3]/A*K*.59,(i1-i0)*ds,r[3]/A*K*1.18);
    px+=vx;py+=vy}
-  g.setTransform(m)}
+  g.globalAlpha=al;g.setTransform(m)}
 
  const put=(g,a)=>{if(a&&a.c)g.drawImage(a.c,a.x,a.y,a.w,a.h)};
  // where head art sits: hats are drawn for a skull centred on (117,48)

@@ -94,7 +94,7 @@
   valentine(){put(ground,'0 -10 120 142',chapel(),140,'left:2%;bottom:30px','','Say “I do”',d=>{say('♥ I DO ♥');const[x,y]=centre(d);for(let i=0;i<5;i++)setTimeout(()=>FX.firework(x+rnd(-60,60),y-rnd(40,120)),i*200)});
    hangingRow(P('M30 56C-10 30 6 0 30 18C54 0 70 30 30 56Z','#ff2e83','stroke="#fff" stroke-width="2"')+L('M30 -40V14','#ff9fc4',1.5),'0 -40 60 100',34,[5,16,80,91],0)},
   stpatrick(){const rb=['#ff3b4f','#ff8a1f','#ffd54a','#34e07a','#4a8fff','#8a2be2'].map((c,i)=>L('M'+(20+i*14)+' 260A'+(230-i*14)+' '+(230-i*14)+' 0 0 1 '+(480-i*14)+' 260',c,14)).join('');
-   put(back,'0 0 500 270',rb,Math.min(innerWidth,900)/(small?.55:1),'left:50%;top:14vh;translate:-50% 0;opacity:.55');
+   put(back,'0 0 500 270',rb,Math.min(innerWidth,900)/(small?.55:1),'left:50%;top:14vh;translate:-50% 0;opacity:.55','bare');
    put(ground,'0 0 100 90',P('M14 34Q6 84 50 84T86 34Z','#22222c','stroke="#777" stroke-width="3"')+P('M8 26h84v12H8Z','#33333f')+[24,40,56,72,32,50,66].map((x,i)=>C(x,i<4?24:17,9,'#ffd54a','stroke="#a8740a" stroke-width="2"')).join(''),110,'right:3%;bottom:30px','','Look in the pot',()=>say('THE POT IS FULL OF NOTHING'));
    for(const x of[4,11,18,82,93])put(ground,'-14 -22 28 36',clover(0,0,1),30,'left:'+x+'%;bottom:'+rnd(16,60)+'px')},
   easter(){const cols=[['#ff9fc4','#fff'],['#9fe8ff','#8a2be2'],['#fff2a8','#ff4fa0'],['#b3f0c9','#1f4fa8']];

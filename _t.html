@@ -1,6 +1,0 @@
-<body style="margin:0;background:#3a2060"><canvas id=c width=1700 height=1000></canvas><script src=js/bird.js></script><script>
-const g=c.getContext('2d'),P=Bird.POSE;addEventListener('load',()=>{const s=Bird.skin('a',null,[]),f=Bird.skin('f',null,['#c79ab5']);
-const stand=[[126,341,0],[104,341,0]],mk=(o)=>Object.assign({neck:P.awake,turn:1,roll:1,blink:0,pitch:0,rise:0,legs:stand,open:0,beat:0,skin:s,far:f,swing:0},o);
-const L=[mk({}),mk({neck:P.tall,legs:[[150,341,0],[88,330,40]]}),mk({neck:P.sleep,roll:-1,blink:1,legs:[[121,341,0],[118,250,60]]}),mk({neck:P.feed,pitch:8}),mk({neck:P.preen,roll:-1}),mk({neck:P.back,turn:-1}),mk({neck:P.heart}),
-mk({neck:P.fly,open:1,beat:1.6,legs:[[-20,225,70],[-24,230,70]],pitch:0}),mk({neck:P.fly,open:1,beat:0.3,legs:[[-20,225,70],[-24,230,70]]}),mk({neck:P.fly,open:1,beat:-1.2,legs:[[-20,225,70],[-24,230,70]]})];
-L.forEach((b,i)=>{g.setTransform(1.15,0,0,1.15,i<7?20+i*238:60+(i-7)*480,i<7?0:500);Bird.draw(g,b)})})</script>
