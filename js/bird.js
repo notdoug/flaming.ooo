@@ -82,6 +82,12 @@ const Bird=(()=>{
  const HAT=.98;
  /* b: neck (pose array), roll (1, or -1 when the head is turned to face the tail), blink 0..1, pitch, rise,
     legs [[foot x,foot y,toe],[..]] near then far, fly 0..1, beat, open (wings), skin, far, outfit, sit, swing (loose things, degrees) */
+ // snow lying along the back; k 0..1 is how much has gathered
+ const RIDGE=[[30,190],[42,178],[58,170],[74,141],[90,131],[106,120],[122,122],[134,127]];
+ function cap(g,k){const n=RIDGE.length,h=RIDGE.map((p,i)=>k*(7+5*Math.sin(i*2.3+1))*Math.sin(Math.PI*(i+.6)/(n+.2)));
+  const line=(o,c)=>{g.beginPath();g.moveTo(RIDGE[0][0]-4,RIDGE[0][1]+3);for(let i=0;i<n;i++){const[x,y]=RIDGE[i],q=RIDGE[i+1]||[x+6,y+4];g.quadraticCurveTo(x,y-h[i]*1.7+o,(x+q[0])/2,(y+q[1])/2-(h[i]+(h[i+1]||0))*.6+o)}
+   for(let i=n-1;i>=0;i--){const[x,y]=RIDGE[i],q=RIDGE[i-1]||[x-4,y+3];g.quadraticCurveTo(x+3,y+4+5*k*(i%2)+o,(x+q[0])/2,(y+q[1])/2+3+o)}g.closePath();g.fillStyle=c;g.fill()};
+  g.globalAlpha=Math.min(1,k*3);line(2.5,'#9db4d8');line(0,'#f4f9ff');g.globalAlpha=1}
  function draw(g,b){if(!ready)return false;
   g.imageSmoothingQuality='high';const s=b.skin,far=b.far,o=b.outfit||{},base=g.getTransform();
   // hips move with the body, the feet stay where they are
@@ -99,6 +105,7 @@ const Bird=(()=>{
   put(g,b.flip&&o.bodyFlip||o.body);
   for(const n of late)bend(g,up,n.c,0,0,n.c.width,n.c.height,n.a,n.b,t=>width(t)+n.r,step);
   for(const d of o.dangle||[])if(d.on==='neck'){const q=at(d.t);g.save();g.translate(q.x+(d.dx||0),q.y+(d.dy||0));g.rotate((b.swing*(d.k||1)-b.pitch)*D);put(g,d.art);g.restore()}
+  if(b.snow>.04)cap(g,b.snow);
   // head
   const e=at(1);g.save();g.translate(e.x,e.y);g.rotate(e.a+(b.tilt||0)*D);g.translate(-5,0);g.scale(1.06,b.roll*1.06);
   if(o.headBehind){g.save();g.scale(HAT,HAT);g.translate(-117,-48);put(g,o.headBehind);g.restore()}

@@ -73,6 +73,8 @@ document.body.appendChild(air);
 // a quiet day leads: then only its own flag flies
 const themes = HOL.main ? (HOL.main.quiet ? [HOL.main] : [HOL.main, ...HOL.extras.filter(t => !t.quiet)]) : [];
 async function launch() {
+  // one pack in three comes in low, right over the flamingos' heads
+  const heads = !(HOL.main && HOL.main.quiet) && window.Flock && Math.random() < (innerWidth < 600 ? .5 : .35) ? Flock.heads() : null;
   const size = Math.random() < .1 ? 1 : Math.random() < .5 ? 2 : 3;   // nearly always a pack
   const right = Math.random() < .5;
   const scale = innerWidth < 600 ? .6 : rnd(.75, 1);
@@ -81,7 +83,7 @@ async function launch() {
   pack.className = 'hl-pack';
   for (let i = 0; i < size; i++) {   // the leader is in front; the others hang back, above and below
     const t = themes.length ? themes[i % themes.length] : null;
-    const back = i * rnd(85, 105), y = i === 0 ? 0 : (i === 1 ? -1 : 1) * rnd(34, 56);
+    const back = i * rnd(85, 105), y = i === 0 ? 0 : (i === 1 || heads ? -1 : 1) * rnd(34, 56);
     const one = document.createElement('div');
     one.className = 'hl-one' + (right ? '' : ' hl-left') + (t && t.key === 'aprilfools' ? ' hl-upside' : '');
     one.style.cssText = `left:${right ? width - 105 - back : back}px;top:${y}px;animation-delay:-${rnd(0, 2.4)}s`;
@@ -94,14 +96,16 @@ async function launch() {
   air.appendChild(pack);
   try { await Promise.all(ready); } catch (e) { return pack.remove(); }
   pack.style.visibility = '';
-  const y0 = rnd(.08, .6) * innerHeight, y1 = y0 + rnd(-.15, .15) * innerHeight;
+  const y0 = heads ? heads - 78 * scale : rnd(.08, .6) * innerHeight, y1 = heads ? y0 - 10 : y0 + rnd(-.15, .15) * innerHeight;
   const off = width * scale + 60;
   const x0 = right ? -off : innerWidth + 60, x1 = right ? innerWidth + 60 : -off;
+  const ms = (innerWidth + off) / (HOL.main && HOL.main.quiet ? 70 : rnd(100, 170)) * 1000;
+  Sound.rotor(ms / 1000, right ? 1 : -1);
   pack.animate([
     {transform: `translate(${x0}px,${y0}px) scale(${scale})`},
-    {transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2 + rnd(-60, 60)}px) scale(${scale})`},
+    {transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2 + (heads ? 8 : rnd(-60, 60))}px) scale(${scale})`},
     {transform: `translate(${x1}px,${y1}px) scale(${scale})`},
-  ], {duration: (innerWidth + off) / (HOL.main && HOL.main.quiet ? 70 : rnd(100, 170)) * 1000, fill: 'both'})
+  ], {duration: ms, fill: 'both'})
     .onfinish = () => pack.remove();
 }
 (function next(wait) {

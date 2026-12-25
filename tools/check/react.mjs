@@ -1,0 +1,8 @@
+// react.mjs out.png snow|bathe|ride|duck|dragon [phone] : makes the flock do it, and takes three pictures half a second apart
+import {open,sheet,say,done} from './lib.mjs';const[out='react.png',what='bathe',phone]=process.argv.slice(2),w=phone?390:1500,h=phone?844:900;
+const p=await open('?hour=21&holiday='+({snow:'christmas',dragon:'lunar'}[what]||'none'),{w,h});await p.waitForTimeout(3500);if(phone)await p.evaluate(()=>scrollTo(0,9e4));
+await p.evaluate(what=>{const B=Flock.birds;B.forEach(b=>{if(b.mode==='sleep')b.mode='idle';b.nap=0});
+ if(what==='snow')B.forEach((b,i)=>b.snow=.35+.65*(i%2));if(what==='bathe')Flock.bathe();if(what==='ride')setInterval(()=>B.some(b=>b.run)||Flock.ride(Math.random()<.5?1:-1),200);if(what==='dragon'){const t=setInterval(()=>Flock.startLine('dragon')&&clearInterval(t),300)}
+ if(what==='duck'){const t=B.filter(b=>b.unit).sort((a,c)=>a.y-c.y)[0],e=document.createElement('div');e.className='hl-one';e.style.cssText='position:fixed;z-index:9;width:104px';document.body.append(e);Art.mount(e,...RIDES.HELI(null));setInterval(()=>{e.style.left=t.x-52+'px';e.style.top=t.y-300*t.unit-scrollY-72+'px'},30)}},what);
+let seen=0;const shots=[];await p.waitForTimeout(what==='dragon'?4200:900);for(let i=0;i<3;i++){await p.waitForTimeout(500);seen+=await p.evaluate(what=>Flock.birds.some(b=>({snow:b.snow>.3||b.act==='shake',bathe:b.mode==='bathe',ride:b.run,duck:b.wary,dragon:b.mode==='line'})[what])?1:0,what);shots.push(await p.screenshot({clip:phone?{x:0,y:300,width:390,height:544}:{x:0,y:440,width:300,height:460}}))}
+say(seen,what,'seen in',seen,'of 3');await sheet(out,shots,3,phone?544/390:460/300);await done();

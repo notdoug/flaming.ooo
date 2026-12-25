@@ -65,7 +65,7 @@
    bulbs(s,colors,4,16,w<=600?6:8,w<=600?90:120,w)};
   draw();addEventListener('resize',draw)}
  // large emblems standing along the Strip
- function emblems(icons){[150,430,640,1010,1300,1480,1690].forEach((x,i)=>{const t=svgEl('text',{x,y:236,'font-size':64,'text-anchor':'middle',class:'emblem'},skyG());t.textContent=icons[i%icons.length]})}
+ function emblems(icons){[150,430,640,1010,1300,1480,1690].forEach((x,i)=>{skyProp('0 0 100 100',Icons.icon(icons[i%icons.length].replace('\uFE0F','')),x-37,164,.76)})}
  function bunting(colors){let h='';const n=28;for(let i=0;i<n;i++){const x=i*1000/n,y=4+Math.abs(Math.sin(i*Math.PI/7))*14;h+=P('M'+x+' '+y+'h30l-15 30Z',colors[i%colors.length])}strip(put(back,'0 0 1000 60',h,innerWidth/(small?.55:1),'left:0;top:0',''))}
  const hangingRow=(art,vb,w,xs,drop)=>xs.forEach((x,i)=>put(back,vb,art,w,'left:'+x+'%;top:'+(drop||0)+'px','swing').style.animationDelay=-i*.7+'s');
 

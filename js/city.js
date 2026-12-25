@@ -92,7 +92,8 @@ const City=(()=>{
   return on||power>0||!calm}
  const f1=v=>v.toFixed(1);
  Frame(water);
- hit(780,182,124,58,'Start the fountain show',()=>{dance=performance.now()+9000;Frame(water)});
+ const jetsUp=()=>{dance=performance.now()+9000;Frame(water);Sound.fountain(9)};window.fountains=jetsUp;
+ hit(780,182,124,58,'Start the fountain show',()=>{jetsUp();if(window.Flock)Flock.bathe()});
 
  // searchlights from the pyramid
  const beams=svgEl('g',{opacity:0,style:'transition:opacity .5s;pointer-events:none'},sky);
@@ -148,7 +149,7 @@ const City=(()=>{
   const list=rides||RIDES.CARS,[w,art,odd]=list[ci2++%list.length],back=Math.random()<.5,c=document.createElement('div');
   c.className='car'+(back?' back':'');c.style.setProperty('--w',w);
   c.classList.add('seasonal');if(odd)c.classList.add(odd);const b=c.appendChild(document.createElement('div'));b.className='body';b.addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});
-  c.style.animationPlayState='paused';c.style.visibility='hidden';Art.mount(b,'0 0 '+w+' 60',art,{flip:back!==(odd==='reverse')}).then(()=>{c.style.animationPlayState=c.style.visibility=''}).catch(()=>c.remove());
+  c.style.animationPlayState='paused';c.style.visibility='hidden';Art.mount(b,'0 0 '+w+' 60',art,{flip:back!==(odd==='reverse')}).then(()=>{c.style.animationPlayState=c.style.visibility='';Sound.pass(15,back?-1:1);if(window.Flock)setTimeout(()=>Flock.ride(back?-1:1),1200)}).catch(()=>c.remove());
   st.appendChild(c);c.addEventListener('animationend',e=>{if(e.target===c)c.remove()})}
  function placeStreet(){$('#street').style.top=(sky.getBoundingClientRect().bottom+scrollY-4)+'px'}
  addEventListener('resize',placeStreet);placeStreet();

@@ -28,6 +28,8 @@ const FX=(()=>{
     g.translate(p.x,p.y);const r=p.kind==='flash'?p.r*(1.3-k*.5):p.r*3.2;spr('glow',r);if(p.kind==='spark'){g.fillStyle='#fff';g.globalAlpha*=.8;g.beginPath();g.arc(0,0,p.r*.45,0,7);g.fill()}}
    else{g.translate(p.x,p.y);
     if(p.kind==='feather'){g.translate(Math.sin(p.life*4+p.r*9)*14,0);g.rotate(p.a+Math.sin(p.life*4+p.r*9)*.7);g.scale(1,.45+.55*Math.abs(Math.cos(p.life*3+p.r)));spr('feather',p.r*3.2)}
+    else if(p.kind==='drop'){g.globalAlpha=k*.85;g.rotate(Math.atan2(p.vy,p.vx));g.fillStyle=p.color;g.beginPath();g.ellipse(0,0,p.r*(1+Math.hypot(p.vx,p.vy)/260),p.r*.7,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(p.r*.3,-p.r*.2,p.r*.3,0,7);g.fill()}
+    else if(p.kind==='puff')spr('snow',p.r)
     else if(p.kind==='heart'){g.rotate(Math.sin(p.life*5)*.2);spr('hearts',p.r*1.5)}
     else{g.rotate(p.a);const f=Math.cos(p.a*2);g.fillStyle='#fff';g.scale(1,Math.max(.12,Math.abs(f)));if(Math.abs(f)<.7){g.fillStyle=p.color;g.beginPath();g.ellipse(0,p.r*.22,p.r*.92,p.r*.92,0,0,7);g.fill()}spr('chip',p.r*1.1)}}
    g.restore()}
@@ -43,27 +45,53 @@ const FX=(()=>{
     add({kind:'spark',x,y,vx,vy,g:type==='willow'?95:70,drag:type==='willow'?1.1:1.5,r:rnd(1.2,2.4),life:type==='willow'?rnd(1.4,2.5):rnd(.8,1.7),tail:type==='willow'?.26:.1,crackle:type==='crackle',color:type==='willow'?'#ffcf70':core||(type==='peony'&&v<95)?second:color})}
    Sound.boom()},
   feathers(x,y,n){for(let i=0;i<n;i++)add({kind:'feather',x:x+rnd(-25,25),y:y+rnd(-30,20),vx:rnd(-90,90),vy:rnd(-120,20),g:70,drag:1.8,a:rnd(0,6),spin:rnd(-2,2),r:rnd(2.5,4),life:rnd(2,3.6),color:pickOne(['#ff7aa2','#ff98b6','#ffc0d4'])})},
+  splash(x,y,n){const c=/^#[0-9a-f]{6}/i.exec(window.HOL&&HOL.main&&HOL.main.water||'')||['#bfe9ff'];for(let i=0;i<n;i++)add({kind:'drop',x:x+rnd(-14,14),y,vx:rnd(-120,120),vy:rnd(-230,-70),g:520,drag:.3,r:rnd(1.4,3.2),life:rnd(.45,.85),color:c[0]})},
+  flurry(x,y,n){for(let i=0;i<n;i++)add({kind:'puff',x:x+rnd(-26,26),y:y+rnd(-8,8),vx:rnd(-110,110),vy:rnd(-130,-10),g:210,drag:1.6,r:rnd(2,5.5),life:rnd(.7,1.4),color:'#ffffff'})},
   heart(x,y){add({kind:'heart',x,y,vx:rnd(-12,12),vy:-45,life:1.6,r:rnd(5,8),color:pickOne(['#ff2e83','#ff9fc4'])})},
   chips(){const n=calm?20:110;for(let i=0;i<n;i++)add({kind:'chip',x:rnd(0,innerWidth),y:rnd(-innerHeight*.6,-20),vx:rnd(-20,20),vy:rnd(40,160),g:260,drag:.25,a:rnd(0,6),spin:rnd(-5,5),r:rnd(8,13),life:4.5,color:pickOne(['#d81e3a','#1f4fa8','#1a8a5a','#222','#7b2ff7'])})}
  }
 })();
 
-// Synthesised beeps. Silent until the visitor turns sound on.
+// Every sound is made on the spot, from noise and oscillators; there are no recordings. Silent until the visitor turns it on.
 const Sound=(()=>{
- let ctx=null,on=false;
- function tone(f,dur,type,vol,when,to){if(!on)return;const t=ctx.currentTime+(when||0),o=ctx.createOscillator(),v=ctx.createGain();
-  o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
-  v.gain.setValueAtTime(vol||.05,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+dur)}
+ let ctx=null,on=false,out,hiss,next=0;
+ const quiet=()=>!!(window.HOL&&HOL.main&&HOL.main.quiet), live=()=>on&&ctx&&!document.hidden;
+ function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();const c=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.8;out.connect(c).connect(ctx.destination);
+  hiss=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;street()}
+ const pan=p=>{const n=ctx.createStereoPanner();n.pan.value=clamp(p||0,-1,1);n.connect(out);return n};
+ // shape a gain over time: [[seconds, level], ...]
+ const env=(t,pts)=>{const v=ctx.createGain();v.gain.setValueAtTime(.0001,t);for(const[s,l]of pts)v.gain.linearRampToValueAtTime(Math.max(.0001,l),t+s);return v};
+ const noise=(t,dur,type,f,q)=>{const n=ctx.createBufferSource(),b=ctx.createBiquadFilter();n.buffer=hiss;n.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q||.7;n.connect(b);n.start(t,Math.random()*2);n.stop(t+dur);b.src=n;return b};
+ const osc=(t,dur,type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(t+dur);return o};
+ function tone(f,dur,type,vol,when,to){if(!live())return;const t=ctx.currentTime+(when||0),o=osc(t,dur,type||'square',f);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(t,[[.004,vol||.05],[dur,0]])).connect(out)}
+ // a goose-like bray: a buzzing reed, roughened, through the resonances of a very long neck
+ function call(vol,p,pitch,n){if(!live())return;const base=(pitch||1)*rnd(300,390),to=pan(p);let t=ctx.currentTime+.01;
+  for(let i=0;i<n;i++){const d=rnd(.12,.2),o=osc(t,d+.05,'sawtooth',base),rough=osc(t,d+.05,'square',rnd(38,55)),depth=ctx.createGain(),am=ctx.createGain(),e=env(t,[[.018,vol],[d*.55,vol*.8],[d,0]]);
+   o.frequency.setValueAtTime(base*.85,t);o.frequency.linearRampToValueAtTime(base*1.16,t+d*.35);o.frequency.linearRampToValueAtTime(base*.8,t+d);
+   am.gain.value=.65;depth.gain.value=.35;rough.connect(depth).connect(am.gain);o.connect(am);
+   for(const[f,q,g]of[[620,3,1],[1250,6,.8],[2500,8,.35]]){const b=ctx.createBiquadFilter(),v=ctx.createGain();b.type='bandpass';b.frequency.value=f*(pitch||1);b.Q.value=q;v.gain.value=g*3;am.connect(b).connect(v).connect(e)}
+   noise(t,d,'bandpass',1700,2).connect(env(t,[[.02,vol*.12],[d,0]])).connect(to);e.connect(to);t+=d+rnd(.03,.1)}}
+ // tyres and engines far off, and now and then a flamingo with something to say
+ function street(){const t=ctx.currentTime,far=1e7,g=ctx.createGain(),slow=osc(t,far,'sine',.07),k=ctx.createGain();g.gain.value=.05;k.gain.value=.022;slow.connect(k).connect(g.gain);noise(t,far,'lowpass',240).connect(g).connect(out);
+  const h=ctx.createGain();h.gain.value=.006;noise(t,far,'bandpass',1400,.5).connect(h).connect(out)}
+ setInterval(()=>{if(live()&&!quiet()&&Date.now()>next){next=Date.now()+rnd(4000,11000);call(rnd(.03,.07),rnd(-.8,.8),rnd(.85,1.2),pickOne([1,2,2,3]))}},500);
  const b=$('#snd');
- b.addEventListener('click',()=>{on=!on;if(on){ctx=ctx||new AudioContext();ctx.resume()}b.textContent=on?'sound: on':'sound: off';b.setAttribute('aria-pressed',on);tone(660,.12)});
+ b.addEventListener('click',()=>{on=!on;if(on){wake();next=Date.now()+900}else ctx.suspend();b.textContent=on?'sound: on':'sound: off';b.setAttribute('aria-pressed',on)});
+ document.addEventListener('visibilitychange',()=>{if(ctx&&on)document.hidden?ctx.suspend():ctx.resume()});
  return{
-  tick:()=>tone(rnd(500,700),.03,'square',.02),
-  clunk:()=>tone(160,.12,'triangle',.12,0,60),
-  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.18,'square',.05,i*.11)),
-  lose:()=>{tone(300,.25,'sawtooth',.04,0,200);tone(220,.4,'sawtooth',.04,.22,110)},
-  squawk:()=>tone(900,.18,'sawtooth',.05,0,420),
-  honk:()=>{tone(330,.16,'square',.06);tone(330,.3,'square',.06,.22)},
-  boom:()=>tone(120,.35,'triangle',.07,0,40),
+  // a scare: several birds at once
+  squawk:()=>{call(.16,rnd(-.4,.4),1.25,3);setTimeout(()=>call(.08,rnd(-.8,.8),1.05,2),160)},
+  chatter:()=>{for(let i=0;i<5;i++)setTimeout(()=>call(.05,rnd(-.8,.8),rnd(.85,1.25),2),i*rnd(90,200))},
+  honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(out);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'sawtooth',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
+  // the thump arrives after the light, then the crackle
+  boom:()=>{if(!live())return;const t=ctx.currentTime+rnd(.18,.4),to=pan(rnd(-.6,.6)),n=noise(t,1.1,'lowpass',420);n.frequency.exponentialRampToValueAtTime(70,t+.7);n.connect(env(t,[[.008,.42],[.12,.2],[1,0]])).connect(to);
+   const o=osc(t,.4,'sine',95);o.frequency.exponentialRampToValueAtTime(34,t+.35);o.connect(env(t,[[.006,.35],[.38,0]])).connect(to);
+   const c=noise(t+.3,1.2,'highpass',2600),v=ctx.createGain();v.gain.value=.0001;for(let i=0;i<22;i++){const s=t+.35+Math.random()*.95;v.gain.setValueAtTime(rnd(.02,.07)*(1.4-(s-t)),s);v.gain.setValueAtTime(.0001,s+.012)}c.connect(v).connect(to)},
+  splash:()=>{if(!live())return;const t=ctx.currentTime,n=noise(t,.45,'bandpass',1900,.8);n.frequency.exponentialRampToValueAtTime(650,t+.4);n.connect(env(t,[[.02,.09],[.42,0]])).connect(pan(rnd(-.5,.5)))},
+  fountain:s=>{if(!live())return;const t=ctx.currentTime;noise(t,s,'bandpass',1500,.4).connect(env(t,[[1,.07],[s-1.2,.06],[s,0]])).connect(out)},
+  // something driving by, left to right or back
+  pass:(s,dir)=>{if(!live())return;const t=ctx.currentTime,p=pan(-dir),n=noise(t,s,'lowpass',240);p.pan.linearRampToValueAtTime(dir,t+s);n.frequency.linearRampToValueAtTime(520,t+s*.5);n.frequency.linearRampToValueAtTime(200,t+s);n.connect(env(t,[[s*.5,.16],[s,0]])).connect(p)},
+  rotor:(s,dir)=>{if(!live())return;const t=ctx.currentTime,p=pan(-dir),chop=ctx.createGain(),lfo=osc(t,s,'sawtooth',11.5),k=ctx.createGain();chop.gain.value=.5;k.gain.value=-.5;lfo.connect(k).connect(chop.gain);p.pan.linearRampToValueAtTime(dir,t+s);noise(t,s,'lowpass',330).connect(chop).connect(env(t,[[s*.5,.3],[s,0]])).connect(p)},
   whee:()=>tone(900,.8,'sine',.06,0,180)
  }
 })();

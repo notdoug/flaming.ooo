@@ -59,8 +59,8 @@ const Flock=(()=>{
   return p}
 
  // ---- behaviours -----------------------------------------------------------
- function wander(b){const p=freeSpot(b);b.tx=p.x;b.ty=p.y;b.mode='walk';b.blocked=0}
- function rest(b,mode,time){b.mode=mode;b.timer=time;b.act=null;b.march=false;if(b.role==='leaving')b.role=null}
+ function wander(b){const p=freeSpot(b);b.tx=p.x;b.ty=p.y;b.mode='walk';b.march=b.run=false;b.blocked=0}
+ function rest(b,mode,time){b.mode=mode;b.timer=time;b.act=null;b.march=b.run=false;if(b.role==='leaving')b.role=null}
  function arrive(b){const r=Math.random()-(M&&M.lounge?.2:0)+(M&&M.key==='easter'?-.06:0);
   if(M&&M.key==='easter'&&r<.4)return rest(b,'feed',rnd(3,6));   // egg hunting
   if(r<.2)rest(b,'sleep',rnd(8,13));
@@ -100,7 +100,7 @@ const Flock=(()=>{
    lean:part===2?Math.sin(c.t*14)*8:0,hop:part===1?Math.abs(Math.sin(c.t*9))*10:0}}],
   cancan:['♪ CAN-CAN ♪',c=>{const beat=c.t*3.2,up=(Math.floor(beat)+c.i)%2?0:pulse(beat);return{kick:[up,0],hop:up*10,dir:c.m,lean:-up*5}}],
   conga:['♪ CONGA! ♪',loop],
-  dragon:['🐉 DRAGON DANCE 🐉',loop],
+  dragon:['♪ DRAGON DANCE ♪',loop],
   parade:['♪ PARADE! ♪',c=>Object.assign(loop(c),{flap:Math.floor(c.t*2+c.i)%4===0})],
   heart:['♥ LOVEBIRDS ♥',c=>{const pairs=Math.ceil(c.n/2),k=c.i>>1,at=place(c.z,k,pairs),alone=c.i===c.n-1&&c.n%2,sep=Math.min(84*UNIT,c.z.w/pairs*.7);
    return{x:at.x+(alone?0:c.i%2?sep/2:-sep/2),y:at.y,dir:c.i%2?-1:1,heart:!alone}}],
@@ -133,11 +133,27 @@ const Flock=(()=>{
   if(clicked){FX.feathers(a.x,a.y-75*scaleAt(a,a.y)*UNIT-scrollY,9);Sound.squawk()}
   cross(a);b.role='leaving';setTimeout(()=>cross(b),rnd(150,450))}
 
+ // ---- what goes on around them -------------------------------------------------
+ // the fountains start: a few find a pool of their own to splash in
+ const cold=!!(M&&M.weather==='snow');
+ function bathe(){if(cold||calm||line)return;birds.filter(b=>movable(b)&&b.mode!=='sleep').sort(()=>Math.random()-.5).slice(0,small?3:4).forEach((b,i)=>setTimeout(()=>{if(movable(b))rest(b,'bathe',rnd(6,8))},i*350))}
+ // something drives by up on the Strip: now and then two or three run along with it
+ function ride(dir){if(calm||QUIET||line||Math.random()<.4)return;const side=Math.random()<.5?0:1;
+  birds.filter(b=>(small||b.side===side)&&movable(b)&&b.mode==='idle'&&b.nap<.1).sort((a,c)=>dir*(c.x-a.x)).slice(0,3).forEach((b,i)=>setTimeout(()=>{if(!movable(b))return;const z=zone(b);b.tx=clamp(b.x+dir*z.w*.75,z.x0,z.x1);b.ty=b.y;if(Math.abs(b.tx-b.x)<70*UNIT)return act(b,'salute');b.mode='walk';b.march=b.run=true;b.act=null;b.blocked=0},i*260))}
+ // how high on the screen the heads are, for a helicopter that wants to buzz them; nothing if they are out of view
+ function heads(){const s=Math.random()<.5?0:1,up=birds.filter(b=>onGround(b)&&b.unit&&(small||b.side===s));if(!up.length)return null;const y=Math.min(...up.map(b=>b.y-300*b.unit))-scrollY;return y>innerHeight*.2&&y<innerHeight*.9?y:null}
+ // heads down when one is right on top of them
+ let looked=0;
+ function mindHead(t){if(t-looked<180)return;looked=t;const air=document.querySelectorAll('.hl-one');if(!air.length)return;
+  for(const e of air){const r=e.getBoundingClientRect(),x=r.left+r.width/2;
+   for(const b of birds){if(!b.unit||!onGround(b)||b.fixed)continue;const gap=b.y-300*b.unit-scrollY-r.bottom;if(Math.abs(x-b.x)<r.width*.5+50*UNIT&&gap<55&&gap>-90){if(!(b.duck>t)){b.sv+=60;if(Math.random()<.3)FX.feathers(b.x,b.y-150*b.unit-scrollY,2);if(b.mode==='sleep')rest(b,'idle',3)}b.duck=t+420;b.wary=true}}}}
+
  // ---- things they do together, no music -----------------------------------------
  const together=(mode,a,c)=>free=>free.forEach(b=>setTimeout(()=>{if(movable(b))rest(b,mode,rnd(a,c))},rnd(0,900)));
  const ACTS={
   nap:together('sleep',9,13),
   drink:together('drink',6,9),
+  bathe:()=>{if(window.fountains)fountains();bathe()},
   snack:together('feed',5,8),
   lookout:free=>{const d=Math.random()<.5?1:-1;free.forEach(b=>{rest(b,'idle',rnd(5,5.5));b.dir=d});setTimeout(()=>free.forEach(b=>{if(b.mode==='idle'&&!b.role)b.dir=-d}),2500)},
   takeoff:free=>free.forEach((b,i)=>setTimeout(()=>{if(!movable(b))return;const p=freeSpot(b);flyTo(b,p.x,p.y,rnd(2.2,2.8),()=>rest(b,'idle',rnd(.5,2)),H()*.28)},i*110)),
@@ -175,12 +191,12 @@ const Flock=(()=>{
   let speed=0,flying=0,kick=[0,0],hop=0,dip=0,lean2=0,flap=false,hearts=false,flare=false;const x0=b.x;
   if(b.mode==='walk'){
    const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
-   if(d<6){if(b.march)rest(b,'idle',3);else arrive(b)}
-   else{const k=Math.min(1,d/40,b.mv*3+.15),v=(b.march?70:b.v)*Math.max(.35,k)*UNIT;
+   if(d<6){if(b.run){rest(b,'idle',3);act(b,pickOne(['salute','look','shake']))}else if(b.march)rest(b,'idle',3);else arrive(b)}
+   else{const k=Math.min(1,d/40,b.mv*3+.15),v=(b.run?210:b.march?70:b.v)*Math.max(.35,k)*UNIT;
     const nx=b.x+dx/d*v*dt,ny=b.y+dy/d*v*dt,me=box(b,nx,ny);
-    const bump=!b.march&&birds.find(o=>o!==b&&onGround(o)&&hits(me,box(o,o.x,o.y))&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(b.x-o.x,b.y-o.y));
-    if(bump){b.blocked+=dt;if(b.blocked>.6){rest(b,'idle',rnd(.4,1.5));b.blocked=0}}
-    else{b.x=nx;b.y=ny;speed=v;if(Math.abs(dx)>4)b.dir=dx>0?1:-1}}}
+    const bump=(!b.march||b.run)&&birds.find(o=>o!==b&&onGround(o)&&hits(me,box(o,o.x,o.y))&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(b.x-o.x,b.y-o.y));
+    if(bump){b.blocked+=dt;if(b.blocked>(b.run?.05:.6)){rest(b,'idle',rnd(.4,1.5));b.blocked=0}}
+    else{if(b.run){lean2=7;flap=Math.sin(now/260+b.n)>.2}b.x=nx;b.y=ny;speed=v;if(Math.abs(dx)>4)b.dir=dx>0?1:-1}}}
   else if(b.mode==='fly'){const f=b.f;f.t+=dt/f.dur;const k=sm(Math.min(1,f.t));flying=1;flare=f.t>.8;
    b.x=lerp(f.x0,f.x1,k);b.y=lerp(f.y0,f.y1,k)-f.arc*Math.sin(Math.PI*k);
    if(f.t>=1){flying=0;f.then()}}
@@ -189,16 +205,25 @@ const Flock=(()=>{
     b.x=p.x;b.y=p.y;if(p.dir)b.dir=p.dir;speed=p.speed||0;kick=p.kick||kick;hop=(p.hop||0)*UNIT;dip=p.dip||0;lean2=p.lean||0;flap=!!p.flap;hearts=!!p.heart;
     if(hearts&&Math.random()<dt*.6)FX.heart((b.x+(b.dir>0?40:-40)*UNIT),b.y-150*UNIT-scrollY)}}
   else if(b.mode==='nest'||b.mode==='ornament'){}
-  else{ // idle, sleep, feed, drink
+  else{ // idle, sleep, feed, drink, bathe
+   if(b.mode==='bathe'&&b.timer>.8){const c=(now/1000+b.n*.37)%2.3;if(c<1)dip=.85*Math.sin(Math.PI*c);else if(c>1.15){flap=true;hop=Math.abs(Math.sin(now/90))*3*UNIT}
+    const wet=Math.floor((now/1000+b.n*.37)*7);if(wet!==b.wet){b.wet=wet;if(c>1.1||c<.25)FX.splash(b.x+rnd(-30,40)*UNIT*b.dir,b.y-scrollY-4,c>1.1?5:2);if(c<.15)Sound.splash()}}
    b.timer-=dt;
    if(b.act&&(b.actFor-=dt)<=0)b.act=null;
    if(b.mode==='idle'&&!b.act&&mouse.x>-900&&Math.hypot(mouse.x-b.x,mouse.y-b.y)<320)b.dir=mouse.x>b.x?1:-1;
    if(b.timer<=0&&b.lgp<=0&&b.nap<.2)wander(b)}
   if(b.mode==='away')return;
+  // a helicopter overhead: down, and a look round once it has gone
+  if(b.duck>now&&!flying){dip=Math.max(dip,.62);lean2+=5}else if(b.wary){b.wary=false;if(b.mode==='idle'&&!b.act)act(b,'look')}
+  // snow settles on whoever stands still, until it gets shaken off
+  if(cold&&!calm){if(flying&&b.snow>.2){FX.flurry(b.x,b.y-140*b.unit-scrollY,8);b.snow=0}
+   else if(!flying)b.snow=Math.min(1,(b.snow||0)+dt/(b.mode==='sleep'?20:34)*(b.mv>.4?.3:1));
+   if(b.snow>=1&&b.mode==='idle'&&!b.act&&b.nap<.1)act(b,'shake');
+   if(b.act==='shake'&&b.actFor<.75&&b.snow>.15){FX.flurry(b.x,b.y-140*b.unit-scrollY,Math.round(16*b.snow));b.snow=0}}
 
   const depth=scaleAt(b,flying?Math.max(b.y,b.f.y1):b.y),unit=PX*depth*UNIT;
   const resting=b.mode==='sleep',waking=resting&&b.timer<2.4,down=(b.mode==='feed'||b.mode==='drink')&&b.timer>1,nap=resting&&!waking||b.mode==='nest'&&Math.sin(now/5200)>-.2;
-  b.nap=near(b.nap,nap?1:0,dt/1.1);b.lgp=near(b.lgp,resting&&!waking?1:0,dt/1.2);b.down=near(b.down,down?1:0,dt/.8);
+  b.nap=near(b.nap,nap?1:0,dt/1.1);b.lgp=near(b.lgp,resting&&!waking?1:0,dt/1.2);b.down=near(b.down,down?1:0,dt/.8);b.pool=near(b.pool||0,down&&b.mode==='drink'||b.mode==='bathe'&&b.timer>.5?1:0,dt/.7);
   b.mv+=((speed?1:0)-b.mv)*Math.min(1,dt*7);b.fl+=((flying&&!flare?1:0)-b.fl)*Math.min(1,dt*6);
   b.ph=(b.ph+speed*dt/unit/CYCLE)%1;b.sway+=dt;
 
@@ -236,7 +261,7 @@ const Flock=(()=>{
   b.lean+=(lean-b.lean)*Math.min(1,dt*(lean2?20:11));
   const rise=-4*Math.abs(Math.sin(2*Math.PI*b.ph))*b.mv+(b.mv+b.fl<.2?Math.sin(b.sway*1.5)*.8:0)+b.fl*Math.sin(b.beat+2.6)*7;
   Object.assign(b.look,{neck:b.neck,roll:Math.abs(b.rl)<.18?(roll<0?-.18:.18):b.rl,tilt:b.tilt,blink:b.nap>.6?1:b.next<.16?Math.sin(b.next/.16*Math.PI):0,pitch:b.lean,rise,
-   breath:1+.012*Math.sin(now/620+b.n),sleek:b.fl,lag:flying||flap?1.25:.3,open:b.op,beat:b.beat,swing:b.sw,sit:b.nest||b.plastic,flip:b.dir<0,skin:b.skin,far:b.far,outfit:b.outfit&&b.wearing,
+   breath:1+.012*Math.sin(now/620+b.n),snow:b.snow,sleek:b.fl,lag:flying||flap?1.25:.3,open:b.op,beat:b.beat,swing:b.sw,sit:b.nest||b.plastic,flip:b.dir<0,skin:b.skin,far:b.far,outfit:b.outfit&&b.wearing,
    legs:[foot(b,0,b.ph,b.mv,b.tl?0:el,kick[0]),foot(b,1,(b.ph+.5)%1,b.mv,b.tl?el:0,kick[1])]});
   b.unit=unit;b.hop=hop;b.flying=flying}
 
@@ -250,8 +275,8 @@ const Flock=(()=>{
   for(const b of list){plumage(b);if(!b.skin)continue;b.look.skin=b.skin;b.look.far=b.far;const u=b.unit,ground=b.flying?Math.max(b.y,b.f.y1):b.y,high=clamp((ground-b.y+b.hop)/140,0,1);
    const e=b.extra?330:235,box=[b.x-e*u,b.y-b.hop-400*u,2*e*u,(400+70)*u+b.hop+(ground-b.y)];if(box[0]>CW||box[0]+box[2]<0)continue;dirty.push(box);
    g.setTransform(ratio,0,0,ratio,0,-CT*ratio);g.fillStyle='rgba(8,0,26,'+(.42*(1-high)).toFixed(2)+')';g.beginPath();g.ellipse(b.x-6*u*b.dir,ground,(62-20*high)*u,(11-4*high)*u,0,0,7);g.fill();
-   if(b.mode==='drink'&&b.down>.4){const px=b.x+92*u*b.dir;g.globalAlpha=(b.down-.4)*1.5;const w=g.createRadialGradient(px,ground,2*u,px,ground,60*u);w.addColorStop(0,HOL.main&&HOL.main.water||'#bfefff');w.addColorStop(.5,'#3aa0ffaa');w.addColorStop(1,'#7b2ff700');g.fillStyle=w;g.beginPath();g.ellipse(px,ground,58*u,14*u,0,0,7);g.fill();
-    g.strokeStyle='#fff';g.lineWidth=1.2*u;for(const o of[0,.5]){const k=(now/1700+o)%1;g.globalAlpha=(1-k)*b.down*.8;g.beginPath();g.ellipse(px,ground,(8+44*k)*u,(2+11*k)*u,0,0,7);g.stroke()}g.globalAlpha=1}
+   if(b.pool>.05){const bath=b.mode==='bathe',px=b.x+(bath?0:92)*u*b.dir,z=u;{const u=z*(bath?1.7:1);g.globalAlpha=b.pool*.9;const w=g.createRadialGradient(px,ground,2*u,px,ground,60*u);w.addColorStop(0,HOL.main&&HOL.main.water||'#bfefff');w.addColorStop(.5,'#3aa0ffaa');w.addColorStop(1,'#7b2ff700');g.fillStyle=w;g.beginPath();g.ellipse(px,ground,58*u,14*u,0,0,7);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=1.2*u;for(const o of[0,.5]){const k=(now/1700+o)%1;g.globalAlpha=(1-k)*b.pool*.8;g.beginPath();g.ellipse(px,ground,(8+44*k)*u,(2+11*k)*u,0,0,7);g.stroke()}g.globalAlpha=1}}
    const f=Math.abs(b.face)<.34?.34*b.dir:b.face,up=b.flip;
    g.setTransform(ratio*u*f,0,0,ratio*u*(up?-1:1),ratio*(b.x-113*u*f),ratio*(b.y-b.hop+(up?8-32*0:-Bird.GROUND)*u+(b.nest?96*u:0)-CT));
    if(b.extra)g.drawImage(b.extra.c,b.extra.x,b.extra.y,b.extra.w,b.extra.h);
@@ -259,7 +284,7 @@ const Flock=(()=>{
    Bird.draw(g,b.look);
    if(b.front)g.drawImage(b.front.c,b.front.x,b.front.y,b.front.w,b.front.h);
    if(b.nap>.9){g.setTransform(ratio,0,0,ratio,0,-CT*ratio);g.fillStyle='#dff';g.shadowColor='#0ff';g.shadowBlur=6;for(const o of[0,.33,.67]){const k=(now/3200+o+b.n*.13)%1;g.globalAlpha=Math.sin(Math.PI*k)*.9;g.font='700 '+(12+18*k)*u*2+'px Georgia,serif';g.fillText('z',b.x+(8+30*k)*u*b.dir,b.y-(236+70*k)*u+(b.nest?96*u:0))}g.globalAlpha=1;g.shadowBlur=0}}
-  g.setTransform(1,0,0,1,0,0)}
+  drawDragon();g.setTransform(1,0,0,1,0,0)}
 
  // ---- setup ----------------------------------------------------------------
  const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne(small?[4,6]:column?[2,6]:[4,6,11,13]):-1;
@@ -287,15 +312,18 @@ for(let n=0;n<count;n++){
    o.style.cssText='left:calc('+x+'% - '+(small?10:18)+'px);bottom:'+y+'px;width:'+(small?20:36)+'px';
    o.innerHTML='<svg viewBox="0 0 200 320" overflow="visible"><path d="M106 200V316M128 200V316" stroke="#999" stroke-width="7"/><path d="M160 170C196 130 120 76 158 44C176 32 192 48 182 62" fill="none" stroke="#ff4f9a" stroke-width="20" stroke-linecap="round"/><path d="M20 190Q60 118 130 126Q184 134 172 186Q150 222 96 216Q60 212 20 190Z" fill="#ff4f9a"/><path d="M60 178Q100 140 146 168Q110 196 60 178Z" fill="#ff8abd"/><path d="M180 44l22 22-14 6z" fill="#222"/></svg>';
    if(i%2)o.firstChild.style.transform='scaleX(-1)';holder.appendChild(o)}}
- // lounging, fixed and line-dancing birds aside, a dragon drapes itself over the dancers
- const dragon=svgEl('svg',{class:'dragon','aria-hidden':'true'});flock.appendChild(dragon);
- function drawDragon(){const on=line&&line.kind==='dragon'&&line.crew.every(b=>b.mode==='line');if(!on){if(dragon.firstChild)dragon.textContent='';return}
-  dragon.innerHTML=line.sides.map(crew=>{
-   const pts=crew.map(b=>[b.x,b.y-78*UNIT]);if(pts.length<2)return'';
-   let d='M'+pts[0][0]+' '+pts[0][1];for(let i=1;i<pts.length;i++){const[a,c]=[pts[i-1],pts[i]];d+='Q'+(a[0]+c[0])/2+' '+((a[1]+c[1])/2+Math.sin(line.t*6+i)*22)+' '+c[0]+' '+c[1]}
-   // the head rides whichever end is leading
-   const lead=crew[0].side?0:pts.length-1,[hx,hy]=pts[lead],k=UNIT*.8;
-   return'<path d="'+d+'" fill="none" stroke="#d81e3a" stroke-width="'+36*k+'" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#ffd54a" stroke-width="'+22*k+'" stroke-dasharray="3 '+13*k+'" stroke-linecap="round"/><g transform="translate('+hx+' '+hy+') scale('+(crew[lead].dir*k)+' '+k+')"><path d="M-6-34Q40-46 66-14L52-6L68 6Q40 30-4 24Z" fill="#d81e3a" stroke="#ffd54a" stroke-width="4"/><path d="M8-34L2-58L22-40L30-62L38-36" fill="#ffd54a"/><circle cx="34" cy="-18" r="9" fill="#fff"/><circle cx="37" cy="-18" r="4" fill="#111"/><path d="M26 6L58 2M30 4l5 8 5-9 5 8 5-9" stroke="#fff" stroke-width="3" fill="none"/></g>'}).join('')}
+ // the New Year dragon: a head and hoops of silk carried over the dancers, drawn on the same canvas as they are
+ let silk=null;
+ function drawDragon(){if(!line||line.kind!=='dragon'||!line.crew.every(b=>b.mode==='line'))return;
+  if(!silk){silk={};Wardrobe.picture(RIDES.DRAGON.head(),-64,-74,178,140,2).then(p=>silk.head=p);Wardrobe.picture(RIDES.DRAGON.hoop(),-34,-48,68,90,2).then(p=>silk.hoop=p)}
+  if(!silk.head||!silk.hoop)return;const k=UNIT*.8,put=(p,x,y,a,flip,s)=>{g.setTransform(ratio,0,0,ratio,0,-CT*ratio);g.translate(x,y);g.rotate(a);g.scale(s*(flip?-1:1),s);g.drawImage(p.c,p.x,p.y,p.w,p.h)};
+  for(const crew of line.sides){if(crew.length<2)continue;const lead=crew[0].side?0:crew.length-1,run=(lead?crew.slice():crew.slice().reverse()).map(b=>[b.x,b.y-b.hop*.6-285*b.unit]);
+   // from tail to head, an even walk along the curve through the carriers
+   const path=[];for(let i=0;i<run.length-1;i++)for(let q=0;q<12;q++){const t=q/12,[a,b,c,d]=[run[Math.max(0,i-1)],run[i],run[i+1],run[Math.min(run.length-1,i+2)]],f=n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t);path.push([f(0),f(1)+Math.sin(line.t*5-(i+t)*1.9)*9*UNIT])}path.push(run[run.length-1]);
+   let left=0,xs=[],ys=[];const step=25*k,hoops=[];for(let i=1;i<path.length;i++){const[a,b]=[path[i-1],path[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let q=left;q<l;q+=step)hoops.push([a[0]+(b[0]-a[0])*q/l,a[1]+(b[1]-a[1])*q/l,Math.atan2(b[1]-a[1],b[0]-a[0])]);left=l?(left>=l?left-l:(step-(l-left)%step)%step):left}
+   hoops.forEach(([x,y,a],i)=>{const back=Math.cos(a)<0,s=k*(.55+.45*Math.min(1,i/5));put(silk.hoop,x,y,back?a+Math.PI:a,back,s);xs.push(x);ys.push(y)});
+   const[hx,hy]=run[run.length-1],dir=crew[lead].dir;put(silk.head,hx+14*k*dir,hy-6*k,Math.sin(line.t*4)*.12,dir<0,k*1.25);xs.push(hx);ys.push(hy);
+   const m=170*k;dirty.push([Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m])}}
 
  addEventListener('pointermove',e=>{mouse={x:e.pageX,y:e.pageY,t:performance.now()}},{passive:true});
  document.addEventListener('pointerleave',()=>mouse.x=-999);
@@ -314,10 +342,9 @@ for(let n=0;n<count;n++){
    const side=small||mouse.x<W()/2?0:1,free=birds.filter(b=>b.side===side&&onGround(b)&&!b.role&&!b.fixed&&b.mode!=='sleep'&&b.lgp<=0&&!b.act).sort((a,c)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(c.x-mouse.x,c.y-mouse.y));
    const b=free[0];if(b){const z=zone(b),x=clamp(mouse.x+(b.x<mouse.x?-55:55),z.x0,z.x1),y=clamp(mouse.y+60,z.top,z.bottom);if(!crowded(b,x,y)){b.tx=x;b.ty=y;b.mode='walk';b.blocked=0}}}
   for(const b of birds)update(b,dt,t);
-  paint(t);
-  drawDragon()}
+  mindHead(t);paint(t)}
  Frame(step);
 
- return{birds,box,startLine,swap,act,acts:ACTS,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
+ return{birds,box,startLine,swap,act,acts:ACTS,bathe,ride,heads,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
 })();
 window.Flock=Flock;

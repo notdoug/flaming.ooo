@@ -1,0 +1,6 @@
+// rules.mjs : which theme shows (a pinned one, an expired pin, a dead counter, ?date=, the map's own page), and that reduced motion keeps still
+import {open,say,done,each} from './lib.mjs';const far=Date.now()+9e6,T=(key,until)=>JSON.stringify({pin:{key,until},dates:[]});
+const look=async(url,worker)=>{const p=await open(url,{w:1100,h:700,worker,map:!url.startsWith('sky')});await p.waitForTimeout(4500);const k=await p.evaluate(()=>HOL.main?.key??null);await p.context().close();return k};
+const today=await look('','down');console.log('today is',today);
+await each([['pinned film','',T('tower',far),'tower'],['pinned plain','',T('none',null),null],['pinned holiday','',T('halloween',null),'halloween'],['expired pin','',T('tower',5),today],['slow counter','','slow',today],['?date=','?date=2027-10-10','{}',null],['map page','sky/','{}',today],['map page, holiday','sky/?embed&holiday=halloween','{}','halloween']],3,async([n,url,worker,want])=>{const k=await look(url,worker);say(k===want,n,'shows',k)});
+const p=await open('?holiday=christmas&hour=21',{reducedMotion:'reduce',name:'reduced motion'});await p.waitForTimeout(4000);const n=await p.evaluate(()=>['.plane','.car','#weather','.hl-pack'].map(s=>document.querySelectorAll(s).length));say(n.every(x=>!x),'reduced motion: planes, cars, weather, helicopters',n.join());await done();

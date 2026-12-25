@@ -20,11 +20,18 @@ const Art=(()=>{
   if(clip){const[cx,cy,cw,ch]=clip.split(':');host=el('svg',{x:cx,y:cy,width:cw,height:ch,viewBox:[cx,cy,cw,ch].join(' ')},g)}
   const a=el('g',{class:'nod',style:'transform-origin:'+x+'px '+y+'px;animation-delay:-'+(Math.random()*3).toFixed(2)+'s'},host);
   el('image',{href:url,x:+x+(BOX[0]-113)*s,y:+y+(BOX[1]-214)*s,width:BOX[2]*s,height:BOX[3]*s},a);return[g]}
+ // the light outside: a holiday brings its own sky, so that goes first. No tint by day, or where nobody says (the kitchen TV)
+ const hour=()=>document.body.dataset.skyline||document.body.dataset.time||'', TONE={sunset:['#fff3dd','#ffd2b2'],dawn:['#fff6f5','#ffe0d9'],night:['#f6f3ff','#dad4f4']};
+ const windows=a=>/night|sunset/.test(hour())?a.replace(/#17122a|#120d26/g,'#b8782c'):a;   // lamps on inside
+ function tinted(p){const t=TONE[hour()];if(!t)return p;const c=document.createElement('canvas'),W=c.width=p.c.width,H=c.height=p.c.height,g=c.getContext('2d'),l=g.createLinearGradient(0,0,W*.25,H);l.addColorStop(.15,t[0]);l.addColorStop(.85,t[1]);g.drawImage(p.c,0,0);g.globalCompositeOperation='multiply';g.fillStyle=l;g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-in';g.drawImage(p.c,0,0);p.c=c;return p}
+ // emoji become drawings with their own materials, and what stands between them keeps the material of the whole
+ const lit=(art,mat)=>{if(/filter="url/.test(art))return window.Icons?Icons.fill(art):art;const drawn=window.Icons?Icons.fill(art):art;if(drawn===art)return Wardrobe.mat(mat)(art);
+  const t=el('svg',{});t.innerHTML=drawn;let out='',run='';for(const e of t.childNodes){const h=e.outerHTML||'';if(/filter="url/.test(h)){out+=(run&&Wardrobe.mat(mat)(run))+h;run=''}else run+=h}return out+(run&&Wardrobe.mat(mat)(run))};
  // one stretch of drawing, lit and flattened; its moving parts come back live
- async function layer(vb,art,mat,flip){if(!art)return[];const t=el('svg',{});t.innerHTML=art;const live=[...t.querySelectorAll(LIVE)].filter(e=>!e.parentNode.closest(LIVE));live.forEach(e=>e.remove());
+ async function layer(vb,art,mat,flip){if(!art)return[];const t=el('svg',{});t.innerHTML=art;const live=[...t.querySelectorAll(LIVE)].filter(e=>!e.parentNode.closest(LIVE));live.forEach((e,i)=>{let n=e;for(let q=e.parentNode;q&&q!==t;q=q.parentNode)if(q.getAttribute('transform')&&q.tagName==='g'){const w=el('g',{transform:q.getAttribute('transform')});w.appendChild(n===e?e.cloneNode(true):n);n=w}live[i]=n;e.remove()});   // keeps its place when it leaves a moved group
   let still=t.innerHTML;const out=[];
   if(still){const[x,y,w,h]=vb.split(' ').map(Number),m=Math.max(14,h*.35);if(flip)still=Wardrobe.mirror(still);
-   const p=await once(mat+vb+still,()=>Wardrobe.picture(/filter="url/.test(still)?still:Wardrobe.mat(mat)(still),x-m,y-m,w+2*m,h+2*m,RES).then(async p=>Object.assign(p,{url:await url(p.c)})));
+   const p=await once(mat+vb+hour()+still,()=>Wardrobe.picture(windows(lit(still,mat)),x-m,y-m,w+2*m,h+2*m,RES).then(tinted).then(async p=>Object.assign(p,{url:await url(p.c)})));
    out.push(el('image',{href:p.url,x:p.x,y:p.y,width:p.w,height:p.h}))}
   return out.concat(live)}
  // birds in flight are drawn afresh every frame, for as long as the host is on the page
