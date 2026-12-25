@@ -41,11 +41,20 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 .walker.drink .puddle{opacity:.85}
 @media (max-width:600px){body{padding-bottom:110px}.sky{height:clamp(96px,17vh,170px)}.walker{width:56px}.walker .sleigh{top:56px}.walker.nest .nestart{top:60px}.puddle{top:79px;height:11px}.sun{bottom:30vh}}
 #call{position:absolute;left:0;right:0;bottom:84px;z-index:4;color:#ffd54a;font-weight:700;text-shadow:0 0 3px #000,0 0 6px #000,0 0 12px #000;letter-spacing:4px;font-size:16px;pointer-events:none}
-/* the live 3D view, where the casino games were */
-#skybox{position:relative;z-index:4;width:min(880px,calc(100vw - 24px));margin:12px auto 0;padding-bottom:64px}
-.sign{width:min(380px,80vw,34vh)!important;min-width:220px!important}
-#skybox iframe{display:block;width:100%;height:clamp(250px,calc(52vh - 120px),600px);border:3px solid #ffc23a;border-radius:16px;background:#12062e;box-shadow:0 0 24px #ff4fa0aa}
-#skybox a{display:inline-block;margin-top:6px;font:700 12px 'Courier New',monospace;letter-spacing:2px;color:#fff;text-decoration:none;text-shadow:0 0 8px #0ff,0 0 3px #000}
+/* the live 3D view takes the page; the sign sits beside it where there is room */
+#board{display:none!important}
+#skybox{position:relative;z-index:4;width:calc(100vw - 20px);margin:10px auto 0;padding-bottom:6px}
+#skybox iframe{display:block;width:100%;height:clamp(300px,calc(100vh - 330px),760px);height:clamp(300px,calc(100svh - 330px),760px);border:3px solid #ffc23a;border-radius:16px;background:#12062e;box-shadow:0 0 24px #ff4fa0aa}
+#skybox a{position:absolute;right:12px;top:10px;font:700 12px 'Courier New',monospace;letter-spacing:2px;color:#fff;text-decoration:none;background:#12062ecc;border:1px solid #0ff;border-radius:14px;padding:5px 10px}
+.sign{width:min(300px,70vw,30vh)!important;min-width:200px!important}
+@media (min-width:900px){
+ .sky{height:clamp(100px,18vh,220px)!important}
+ .head{position:absolute;left:8px;width:260px;margin-top:4vh}
+ .sign{width:250px!important}
+ #skybox{width:calc(100vw - 290px);margin:10px 10px 0 auto;padding-bottom:40px}
+ #skybox iframe{height:max(420px,calc(100vh - clamp(100px,18vh,220px) - 62px))}
+ #call{right:auto;width:280px;font-size:13px;letter-spacing:2px}
+}
 /* sky, street, effects */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
 .shoot{position:fixed;width:120px;height:2px;z-index:2;background:linear-gradient(90deg,transparent,#fff);transform:rotate(20deg);animation:sh 1.3s ease-in forwards;pointer-events:none}@keyframes sh{from{translate:0 0;opacity:1}to{translate:260px 95px;opacity:0}}
@@ -150,4 +159,4 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 <div id=flock></div>
 <canvas id=fx aria-hidden=true></canvas>
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
-<script src=js/fx.js?v=1224e></script><script src=js/holidays.js?v=1224f></script><script src=js/rides.js?v=1224e></script><script src=js/weather.js?v=1224e></script><script src=js/city.js?v=1224e></script><script src=js/flock.js?v=1224f></script><script src=js/decor.js?v=1224e></script><script src=js/choppers.js?v=1224e></script><script src=js/visitors.js?v=1224e></script>
+<script src=js/fx.js?v=1224e></script><script src=js/holidays.js?v=1224f></script><script src=js/rides.js?v=1224e></script><script src=js/weather.js?v=1224e></script><script src=js/city.js?v=1224e></script><script src=js/flock.js?v=1224g></script><script src=js/decor.js?v=1224e></script><script src=js/choppers.js?v=1224e></script><script src=js/visitors.js?v=1224e></script>

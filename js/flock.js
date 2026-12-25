@@ -7,7 +7,7 @@ const Flock=(()=>{
  const BASE=small?56:96,UNIT=BASE/96,count=small?7:14;
  const W=()=>document.documentElement.clientWidth,H=()=>document.body.clientHeight;
  // the lowest a flamingo's feet may go: on phones, the top of the weather board
- const FLOOR=()=>small?H()-(innerHeight-$('#board').getBoundingClientRect().top):H();
+ const FLOOR=()=>small?H()-44:H();
  const L1=44,L2=46,GY=300,HY=214,S=20,STANCE=.62,CYCLE=2*S/STANCE;
  // neck: two bezier segments from the body to the head: awake, asleep (folded back) and feeding (head upside down at the ground)
  const NA=[96,150,60,110,70,30,112,38,130,40,128,56,118,58],
@@ -47,6 +47,9 @@ const Flock=(()=>{
   const col=['.sign','#skybox'].map(s=>$(s).getBoundingClientRect()),l=Math.min(col[0].left,col[1].left),r=Math.max(col[0].right,col[1].right);
   const beside=Math.min(l,W()-r)>=170,ground=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ground'))||54;
   const top=beside?Math.max(H()*.46,skyBottom()+60):Math.min(FLOOR()-40,col[1].bottom+scrollY+50);
+  // wide screens: the map fills the right, so both flocks live in the column under the sign
+  if(!small&&W()>=900){const s=$('.sign').getBoundingClientRect(),m=$('#skybox').getBoundingClientRect(),y0=s.bottom+scrollY+70,y1=H()-40,mid=(y0+y1)/2,x1=Math.max(200,m.left-22);
+   Z={beside:true,sides:[0,1].map(i=>({x0:26,x1,w:x1-26,cx:(26+x1)/2,top:i?mid+30:y0,bottom:i?y1:mid,base:i?y1-30:mid-10,fit:.6}))};return}
   Z={beside,sides:[0,1].map(i=>{
    const x0=beside?(i?r+24:24):small?22:(i?W()/2+8:18),x1=beside?(i?W()-24:l-24):small?W()-22:(i?W()-18:W()/2-8);
    // base: where a dance line stands, leaving room below for the words
