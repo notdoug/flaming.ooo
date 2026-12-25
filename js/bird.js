@@ -2,7 +2,7 @@
 // Units: hips at y 214, feet at y GROUND, the bird faces right; about 200 wide and 310 tall. Photos and how the parts are cut: tools/flamingo/.
 'use strict';
 const Bird=(()=>{
- const Q=(devicePixelRatio||1)<1.5?.5:1,K=.44,A=1.25*Q,GROUND=346,HIP=214,L1=74,L2=62,D=Math.PI/180;
+ const Q=(devicePixelRatio||1)<1.5&&!window.BIRD_FULL?.5:1,K=.44,A=1.25*Q,GROUND=346,HIP=214,L1=74,L2=62,D=Math.PI/180;
  const R={body:[0,0,480,300],head:[0,303,168,165],foot:[171,303,100,110],neck:[0,471,508,90],wing:[0,566,318,141],thigh:[326,564,252,45],shin:[0,712,214,40]};
  for(const k in R)R[k]=R[k].map(v=>v*Q);   // ordinary screens get half-size plumage, which also stays free of speckle
  const NECKLEN=178;

@@ -114,17 +114,17 @@ const Wardrobe=(()=>{
   mummy:{paint:[['#d9cba4',1,'color'],['#efe4c8',.5,'source-over']],body:cloth(P(COAT,'#e4d8b8'))+[132,148,164,180,196,210].map((y,i)=>L('M58 '+(y+(i%2?8:-2))+'Q118 '+(y+12)+' 184 '+(y+(i%2?-8:6)),'#a8976c',2.4)).join('')+felt(P('M62 198Q30 206 22 246L33 240Q42 216 68 210Z','#e4d8b8')),neck:[[.06,.95,2.5,['#e4d8b8','#c0b088',5]]],head:felt(P('M100 46Q100 31 118 31Q134 32 135 42L128 41L112 49L134 54Q124 62 110 61Q100 58 100 46Z','#e4d8b8'))+L('M102 41L132 35M101 52L112 56','#a8976c',2)+glow(C(126,46,3.4,'#e6ff4a'))},
   turkeysuit:{paint:[['#7a4522',1,'color'],['#b89474',1,'multiply']],behind:feathers(78,182,[[-110,'#7a3f1c',118,19],[-90,'#c9661e',130,19],[-70,'#dda12c',138,19],[-50,'#b0401f',140,19],[-30,'#c9661e',136,19],[-10,'#dda12c',126,18],[8,'#7a3f1c',112,17]]),head:satin(P('M134 56Q124 86 136 92Q150 86 143 56Z','#c5122a')+P('M112 36Q110 24 118 26Q120 18 126 25Q134 24 130 36Z','#c5122a'))},
   pilgrimsuit:{body:coat('#2c231c')+seam('#120d0a')+belt('#6a4020')+buttons(SILVER,2),neck:[[.05,.3,3,['#2c231c']],[.1,.22,11,['#f6f2ea'],1]],head:felt(P('M103 34L108-10Q118-14 129-10L134 34Q118 40 103 34Z','#241c16')+P('M102 22L101 34Q118 41 136 34L134 22Q118 29 102 22Z','#7a4a24')+E(118,37,38,7.500,'#241c16'))+metal(R(111,23,14,12,'none','stroke="#e2ab35" stroke-width="3.500"')),sock:'#f6f2ea'},
-  dreidelsuit:{flat:1,body:gloss(P('M54 126H184V190L120 238L54 190Z','#2f6fe0')+P('M184 126L196 134V186L184 190Z','#1d4aa8'))+metal(L('M106 150H126V188H102','#ffe08a',8)),neck:[[.14,.3,3,['#2f6fe0','#f3f6ff',8],1]],head:satin(P('M104 36H132L128 26H108Z','#2f6fe0'))+straw(R(114,-2,8,29,'#c98f4a','rx="3"'))},
+  dreidelsuit:{flat:1,body:gloss(P('M54 126H184V190L120 238L54 190Z','#2f6fe0')+P('M184 126L196 134V186L184 190Z','#1d4aa8'))+metal('<g data-turn="114">'+L('M106 150H126V188H102','#ffe08a',8)+'</g>'),neck:[[.14,.3,3,['#2f6fe0','#f3f6ff',8],1]],head:satin(P('M104 36H132L128 26H108Z','#2f6fe0'))+straw(R(114,-2,8,29,'#c98f4a','rx="3"'))},
   menorahsuit:{body:cloth(P(COAT,'#1f3f8f'))+metal([[0,40],[14,30],[28,20],[42,10]].slice(0,4).map(([a])=>a?L('M'+(118-a)+' 146Q'+(118-a)+' '+(158+a*.75)+' 118 '+(158+a*.75)+'Q'+(118+a)+' '+(158+a*.75)+' '+(118+a)+' 146',GOLD,3.6):'').join('')+L('M118 138V206M100 206H136',GOLD,5)+L(HEM,GOLD,4))+[-42,-28,-14,0,14,28,42].map(a=>R(118+a-2,a?134:126,4,12,'#f3f6ff')+flame(118+a,a?134:126,.55)).join(''),neck:[[.12,.22,5,['#f3f6ff','#1f3f8f',5],1]],head:felt(P('M101 36Q104 25 118 25Q132 26 134 36Q118 41 101 36Z','#1f3f8f'))+metal(L('M101 36Q118 41 134 36',GOLD,2.6))}
  };
  const HERO={santa:'heroSanta'};   // names shared with an everyday outfit
 
  // ---- from words to pictures -------------------------------------------------------------
  const REG={head:[30,-70,210,190],headBehind:[30,-70,210,190],body:[-30,40,290,215],behind:[-90,20,330,235],over:[-20,40,290,215]};
- const RES=Math.min(2.4,(devicePixelRatio||1)*1.15+.2);let font=null;
+ const RES=window.BIRD_RES||Math.min(2.4,(devicePixelRatio||1)*1.15+.2);let font=null;
  const fontCss=()=>font||(font=fetch(window.BIRD_FONT||'fonts/montserrat-latin-900-normal.woff2').then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok('<style>@font-face{font-family:Montserrat;font-weight:900;src:url('+f.result+')}</style>');f.readAsDataURL(b)})).catch(()=>''));
  // lettering has to read the right way round when the bird faces left
- const mirror=a=>a.replace(/<text x="([-\d.]+)"/g,(m,x)=>m+' transform="translate('+2*x+' 0) scale(-1 1)"');
+ const mirror=a=>a.replace(/<text x="([-\d.]+)"/g,(m,x)=>m+' transform="translate('+2*x+' 0) scale(-1 1)"').replace(/ data-turn="(\d+)"/g,(m,x)=>' transform="translate('+2*x+' 0) scale(-1 1)"');
  async function picture(art,x,y,w,h,res=RES){const css=/<text/.test(art)?await fontCss():'',W=Math.ceil(w*res),H=Math.ceil(h*res);
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="'+[x,y,w,h].join(' ')+'">'+css+DEFS+art+'</svg>');
   await img.decode();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);return{c,x,y,w,h}}
@@ -143,7 +143,7 @@ const Wardrobe=(()=>{
  const made={};
  // resolves to what Bird.draw needs; the same outfit is only ever made once
  function wear(name,year){const key=name+(name==='year'?year:'');return made[key]||(made[key]=(async()=>{const o=O[name],r={sock:o.sock,paint:o.paint,face:o.face,key};
-  for(const k in REG)if(o[k]){const made=async a=>{const p=await picture(a.replace('YEAR',year),...REG[k]);return k==='body'&&!o.flat?drape(p):p};r[k]=await made(o[k]);if(/<text/.test(o[k]))r[k+'Flip']=await made(mirror(o[k]))}
+  for(const k in REG)if(o[k]){const made=async a=>{const p=await picture(a.replace('YEAR',year),...REG[k]);return k==='body'&&!o.flat?drape(p):p};r[k]=await made(o[k]);if(/<text|data-turn/.test(o[k]))r[k+'Flip']=await made(mirror(o[k]))}
   r.neck=(o.neck||[]).map(sleeve);
   r.dangle=await Promise.all((o.dangle||[]).map(async d=>Object.assign({},d,{art:await picture(d.art.art,d.art.x,d.art.y,d.art.w,d.art.h)})));
   return r})())}
