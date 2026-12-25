@@ -3,8 +3,10 @@
 // outfit 'auto' is something from today's theme, '-' is plain. Parts with a LIVE class keep moving on top; the rest becomes a picture.
 'use strict';
 const Art=(()=>{
- const NS='http://www.w3.org/2000/svg',D=devicePixelRatio||1,RES=Math.min(3,D*1.3+.5),LIVE='.whl,.live,.twinkle,.flame';
+ const NS='http://www.w3.org/2000/svg',D=devicePixelRatio||1,PHONE=innerWidth<=600,RES=PHONE?Math.min(2,D*1.3+.5):Math.min(3,D*1.3+.5),LIVE='.whl,.live,.twinkle,.flame';
  const pick=a=>a[Math.floor(Math.random()*a.length)], el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+ // encoding happens off the main thread; a data: address froze the page while it was made
+ const url=c=>new Promise(ok=>c.toBlob(b=>ok(URL.createObjectURL(b))));
  const cache=new Map(), once=(k,f)=>{if(!cache.has(k))cache.set(k,f());return cache.get(k)};
  const ready=()=>new Promise(ok=>{(function t(){Bird.ready()?ok():setTimeout(t,60)})()});
  const cast=()=>{const M=window.HOL&&HOL.main;return M?(M.quiet?['-']:M.costumes.length?M.costumes:['-']):['shades','showgirl','crooner','-']};
@@ -13,7 +15,7 @@ const Art=(()=>{
  // someone sitting: x -30..290, y -70..270 in bird units, hips at 113,214
  const BOX=[-40,-70,340,340];
  const seated=(name,flip)=>{if(name==='auto')name=pick(cast());return once('sit'+name+!!flip,async()=>{const b=await dressed(name),c=document.createElement('canvas'),k=.42*Math.min(2,D);c.width=BOX[2]*k;c.height=BOX[3]*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);
-  Bird.draw(g,{neck:Bird.POSE.awake,roll:1,tilt:0,blink:0,pitch:0,rise:0,breath:1,sleek:0,lag:.3,open:0,beat:0,swing:0,sit:true,flip:!!flip,skin:b.skin,far:b.far,outfit:b.outfit,legs:[]});return c.toDataURL()})};
+  Bird.draw(g,{neck:Bird.POSE.awake,roll:1,tilt:0,blink:0,pitch:0,rise:0,breath:1,sleek:0,lag:.3,open:0,beat:0,swing:0,sit:true,flip:!!flip,skin:b.skin,far:b.far,outfit:b.outfit,legs:[]});return url(c)})};
  async function rider(spec,flip){const[x,y,s,name,clip]=spec.split(','),url=await seated(name||'auto',flip),g=el('g',{});let host=g;
   if(clip){const[cx,cy,cw,ch]=clip.split(':');host=el('svg',{x:cx,y:cy,width:cw,height:ch,viewBox:[cx,cy,cw,ch].join(' ')},g)}
   const a=el('g',{class:'nod',style:'transform-origin:'+x+'px '+y+'px;animation-delay:-'+(Math.random()*3).toFixed(2)+'s'},host);
@@ -22,14 +24,14 @@ const Art=(()=>{
  async function layer(vb,art,mat,flip){if(!art)return[];const t=el('svg',{});t.innerHTML=art;const live=[...t.querySelectorAll(LIVE)].filter(e=>!e.parentNode.closest(LIVE));live.forEach(e=>e.remove());
   let still=t.innerHTML;const out=[];
   if(still){const[x,y,w,h]=vb.split(' ').map(Number),m=Math.max(14,h*.35);if(flip)still=Wardrobe.mirror(still);
-   const p=await once(mat+vb+still,()=>Wardrobe.picture(/filter="url/.test(still)?still:Wardrobe.mat(mat)(still),x-m,y-m,w+2*m,h+2*m,RES).then(p=>Object.assign(p,{url:p.c.toDataURL()})));
+   const p=await once(mat+vb+still,()=>Wardrobe.picture(/filter="url/.test(still)?still:Wardrobe.mat(mat)(still),x-m,y-m,w+2*m,h+2*m,RES).then(async p=>Object.assign(p,{url:await url(p.c)})));
    out.push(el('image',{href:p.url,x:p.x,y:p.y,width:p.w,height:p.h}))}
   return out.concat(live)}
  // birds in flight are drawn afresh every frame, for as long as the host is on the page
  async function flyers(host,vb,specs){const[x,y,w,h]=vb.split(' ').map(Number),px=30,py=h*.6,c=document.createElement('canvas');
   const birds=await Promise.all(specs.map(async s=>{const[bx,by,k,name,ph]=s.split(',');return Object.assign(await dressed(name),{x:+bx,y:+by,k:+k,ph:+ph||0,neck:Bird.POSE.fly.slice()})}));
   c.style.cssText='position:absolute;pointer-events:none;left:'+-px/w*100+'%;top:'+-py/h*100+'%;width:'+(1+2*px/w)*100+'%;height:'+(1+2*py/h)*100+'%';host.appendChild(c);const g=c.getContext('2d');let last=0;
-  const draw=now=>{if(!host.isConnected&&last)return;if(now-last>28&&host.clientWidth){last=now;const k=host.clientWidth/w*Math.min(D,2),W=Math.round((w+2*px)*k),H=Math.round((h+2*py)*k);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const draw=now=>{if(!host.isConnected&&last)return;if(now-last>(PHONE?60:28)&&host.clientWidth){last=now;const k=host.clientWidth/w*Math.min(D,PHONE?1.5:2),W=Math.round((w+2*px)*k),H=Math.round((h+2*py)*k);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
     for(const b of birds){const beat=now/1000*8.5+b.ph,bob=Math.sin(beat+2.6),n=b.neck,P=Bird.POSE.fly;for(let i=2;i<14;i++)n[i]=P[i]+(i%2?bob*4*(i/13):0);
      g.setTransform(k*b.k,0,0,k*b.k,k*(b.x-x+px-113*b.k),k*(b.y-y+py-214*b.k+bob*2));

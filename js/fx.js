@@ -9,7 +9,7 @@ const svgEl=(tag,attrs,parent)=>{const e=document.createElementNS('http://www.w3
 const FXCOLORS=()=>(window.HOL&&HOL.main&&HOL.main.colors)||['#ff4fa0','#6ff','#ffd54a','#7dffc4','#c9a0ff'];
 const FX=(()=>{
  const c=$('#fx'),g=c.getContext('2d');let parts=[],running=false,t0=0;
- function size(){const r=devicePixelRatio||1;c.width=innerWidth*r;c.height=innerHeight*r;g.setTransform(r,0,0,r,0,0)}
+ function size(){const r=Math.min(devicePixelRatio||1,innerWidth<=600?1.5:2);c.width=innerWidth*r;c.height=innerHeight*r;g.setTransform(r,0,0,r,0,0)}
  addEventListener('resize',size);size();
  function run(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;g.clearRect(0,0,innerWidth,innerHeight);
   parts=parts.filter(p=>(p.life-=dt)>0&&p.y<innerHeight+30);

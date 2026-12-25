@@ -125,6 +125,8 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 @media (max-width:339px){#clock{display:none}#board{max-width:99vw;gap:3px;font-size:10px;padding:3px}#flaps b{width:8.5px}}
 @media (min-width:900px) and (min-height:500px){}
 @media (min-width:900px){#call{font-size:22px;letter-spacing:0;width:276px;padding-left:12px}}
+/* phones: glows are redrawn with everything that moves under them, which is too slow */
+@media (max-width:600px){.sky,.car svg,.flyer,.prop>svg,.prop.glowy>svg,.prop.moon>svg,.emblem{filter:none!important}}
 @media (max-width:600px){#flock{z-index:5}#skybox iframe{height:clamp(280px,calc(100vh - 440px),700px);height:clamp(280px,calc(100svh - 440px),700px)}body{padding-bottom:calc(var(--ground) + 122px)}}
 </style>
 <div class=stars></div><div class=sun></div><div class=floor></div>
@@ -150,7 +152,7 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
 <script>
 // The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
-(()=>{const V='1225k',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','art','flock','decor','choppers','visitors'];
+(()=>{const V='1225l',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','art','flock','decor','choppers','visitors'];
  const map=document.querySelector('#skybox iframe'),ask=/[?&](holiday|date)=/.test(location.search);
  const go=()=>{const pin=window.THEME&&THEME.pin,now=pin&&(!pin.until||Date.now()<pin.until);
   const src=map.dataset.src+(ask?'&'+location.search.slice(1):now?'&holiday='+pin.key:''),still=document.querySelector('#skybox .still');
@@ -158,7 +160,7 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
   const clear=()=>{still.classList.add('gone');setTimeout(()=>still.remove(),700)};
   addEventListener('message',e=>{if(e.data==='sky-ready'&&e.source===map.contentWindow)clear()});
   map.addEventListener('load',()=>{if(map.getAttribute('src'))setTimeout(clear,20000)});   // never left covering the view, or its error message
-  if(navigator.connection&&navigator.connection.saveData){still.textContent='TAP FOR THE LIVE VIEW';still.classList.add('tap');still.removeAttribute('tabindex');still.onclick=()=>{still.textContent='WARMING UP THE LIVE VIEW…';map.src=src}}else map.src=src;
+  if(navigator.connection&&navigator.connection.saveData){still.textContent='TAP FOR THE LIVE VIEW';still.classList.add('tap');still.removeAttribute('tabindex');still.onclick=()=>{still.textContent='WARMING UP THE LIVE VIEW…';map.src=src}}else if(innerWidth<=600)setTimeout(()=>{map.src=src},3000);else map.src=src;   // phones draw the page first
   files.forEach(f=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+V;s.async=false;document.body.appendChild(s)})};
  files.forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href='js/'+f+'.js?v='+V;document.head.appendChild(l)});
  if(ask||!window.AbortSignal||!AbortSignal.timeout)return go();

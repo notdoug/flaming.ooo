@@ -241,7 +241,7 @@ const Flock=(()=>{
 
  // one canvas for the whole flock, redrawn only where birds are and were
  let ratio=1,CW=0,CH=0,dirty=[];
- function fit(){const w=W(),h=H();if(w===CW&&h===CH)return;CW=w;CH=h;ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(9e6/(w*h)));canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);canvas.style.width=w+'px';canvas.style.height=h+'px';dirty=[]}
+ function fit(){const w=W(),h=H();if(w===CW&&h===CH)return;CW=w;CH=h;ratio=Math.min(devicePixelRatio||1,small?1.5:2,Math.sqrt(9e6/(w*h)));canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);canvas.style.width=w+'px';canvas.style.height=h+'px';dirty=[]}
  function paint(now){
   g.setTransform(ratio,0,0,ratio,0,0);for(const d of dirty)g.clearRect(...d);dirty=[];
   if(!Bird.ready())return;
@@ -303,7 +303,7 @@ for(let n=0;n<count;n++){
  addEventListener('resize',()=>{endLine();measure();for(const b of birds)if(!b.fixed&&onGround(b))cross(b)});
  fit();
  let t0=performance.now(),followed=0,measured=0;
- function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
+ function step(t){if(small&&t-t0<30)return requestAnimationFrame(step);const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
   if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?dt:0;if(line.t>12)endLine()}
   else{
    if(!small&&t>nextSwap){nextSwap=t+rnd(8000,16000);const free=birds.filter(b=>movable(b)&&!b.role);if(free.length)swap(pickOne(free))}

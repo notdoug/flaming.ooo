@@ -162,7 +162,7 @@
  if(M.weather==='snow')document.documentElement.classList.add('snowy');   // the ground turns white, motion or not
  const kind=M.weather;if(!kind||calm)return;
  const c=document.createElement('canvas');c.id='weather';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const g=c.getContext('2d');
- let W,Hh;const size=()=>{const r=devicePixelRatio||1;W=innerWidth;Hh=innerHeight;c.width=W*r;c.height=Hh*r;g.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
+ let W,Hh;const sharp=()=>Math.min(devicePixelRatio||1,small?1.5:2),size=()=>{const r=sharp();W=innerWidth;Hh=innerHeight;c.width=W*r;c.height=Hh*r;g.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
  const colors={confetti:M.colors||['#ffd54a','#ff4fa0','#6ff','#7dffc4'],hearts:['#ff2e83','#ff9fc4','#d81e3a'],beads:['#8a2be2','#1aa35a','#ffc400'],petals:M.key==='lunar'?['#ffb3c8','#ff5f8a']:['#ffc0d4','#ff7aa2','#fff'],leaves:['#d8701f','#b83a1f','#e8b02a'],clovers:['#2fd06a','#1a8a4a'],snow:['#fff'],sparkle:['#fff','#9fd4ff','#ffe9a8'],bats:['#0b0410'],bubbles:['#fff1d6','#ffffff','#bff3e6']}[kind];
  const count=Math.round({snow:190,confetti:90,hearts:28,beads:46,petals:50,leaves:34,clovers:28,sparkle:56,bats:10,bubbles:46}[kind]*(small?.5:1));
  const up=kind==='hearts'||kind==='bubbles';
@@ -171,7 +171,7 @@
   return{z,x:rnd(0,W),y:kind==='bats'?rnd(30,Hh*.45):anywhere?rnd(0,Hh):up?Hh+20:-20,v:(kind==='bats'?rnd(60,130)*(Math.random()<.5?-1:1):kind==='sparkle'?rnd(6,16):rnd(28,48))*(.6+z*1.1),p:rnd(0,6.3),q:rnd(.6,1.5),
    r:{snow:big?5+z*5:1.6+z*7,confetti:5+z*5,hearts:7+z*9,beads:4+z*5,petals:6+z*7,leaves:8+z*9,clovers:7+z*8,sparkle:5+z*9,bats:14+z*14,bubbles:5+z*14}[kind],
    a:kind==='snow'&&!big?z>.8?.5:.92:1,s:Art.sprite(big?'flake':kind,color)}};
- const parts=Array.from({length:count},()=>make(true)).sort((a,b)=>a.z-b.z),D=()=>devicePixelRatio||1;
+ const parts=Array.from({length:count},()=>make(true)).sort((a,b)=>a.z-b.z),D=sharp;
  let t0=performance.now();
  // turn it by a around the view axis and tip it over by k (1 flat on, 0 edge on)
  function draw(p,t){let a=0,kx=1,ky=1,alpha=p.a;const w=t*p.q+p.p;
@@ -184,7 +184,7 @@
   else if(kind==='bubbles'){kx=1+Math.sin(w*3)*.05;ky=2-kx;alpha=.9}
   else if(kind==='snow')a=w*.5;
   const c=Math.cos(a),s=Math.sin(a),d=D();g.setTransform(c*kx*d,s*kx*d,-s*ky*d,c*ky*d,p.x*d,p.y*d);g.globalAlpha=alpha;g.drawImage(p.s,-p.r,-p.r,p.r*2,p.r*2)}
- (function frame(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000,wind=Math.sin(t*.23)*14+Math.sin(t*.61)*6;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+ (function frame(now){if(small&&now-t0<30)return requestAnimationFrame(frame);const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000,wind=Math.sin(t*.23)*14+Math.sin(t*.61)*6;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
   for(let i=0;i<parts.length;i++){let p=parts[i];
    if(kind==='bats'){p.x+=p.v*dt;p.y+=Math.sin(t*2+p.p)*30*dt;if(p.x<-30)p.x=W+30;if(p.x>W+30)p.x=-30}
    else{p.y+=(up?-p.v:p.v)*dt;p.x+=(Math.sin(t*1.2*p.q+p.p)*20+wind)*(.4+p.z)*dt;if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y>Hh+20||p.y<-25){const z=p.z;p=make(false);while(Math.abs(p.z-z)>.25)p=make(false);parts[i]=p}}
