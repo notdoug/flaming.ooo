@@ -65,7 +65,7 @@ const Flock=(()=>{
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
  function measure(){pageH=document.body.clientHeight;
   const s=$('.sign').getBoundingClientRect(),m=$('#skybox').getBoundingClientRect(),h=H();
-  if(stage){const x0=W()*.17+50,x1=W()-x0,z={x0,x1,w:x1-x0,cx:(x0+x1)/2,top:h-58,bottom:h-24,base:h-40,fit:.68};Z={beside:true,sides:[z,z]};return}
+  if(stage){const x0=W()*.17+50,x1=W()-x0,z={x0,x1,w:x1-x0,cx:(x0+x1)/2,top:h-78,bottom:h-46,base:h-60,fit:.82};Z={beside:true,sides:[z,z]};return}
   // one bird to a slot, top to bottom; on narrow screens in the lane the page leaves beside the map
   const wide=W()>=900,y=s.bottom+scrollY,end=Math.min(h-(wide?40:96),Math.max(innerHeight-(wide?40:56),y+count*48)),gap=(end-y)/count,cx=wide?(s.left+s.right)/2:m.left/2;
   const z={x0:cx-5,x1:cx+5,w:10,cx,top:y+gap,bottom:end,base:end,fit:clamp(gap*1.25/(300*PX*UNIT),.3,.9),slot:i=>y+gap*(i+1)};
