@@ -10,7 +10,7 @@ const Art=(()=>{
  const cache=new Map(), once=(k,f)=>{if(!cache.has(k))cache.set(k,f());return cache.get(k)};
  const ready=()=>new Promise(ok=>{(function t(){Bird.ready()?ok():setTimeout(t,60)})()});
  const cast=()=>{const M=window.HOL&&HOL.main;return M?(M.quiet?['-']:M.costumes.length?M.costumes:['-']):['shades','showgirl','crooner','-']};
- async function dressed(name){await ready();if(name==='auto')name=pick(cast());const o=name&&name!=='-'?await Wardrobe.wear(name,window.HOL?HOL.today.getUTCFullYear()+(HOL.today.getUTCMonth()?1:0):2027):{},k='art'+(o.paint?o.key:'');
+ async function dressed(name){await ready();if(name==='auto')name=pick(cast());const o=name&&name!=='-'?await Wardrobe.wear(name,window.HOL?HOL.today.getUTCFullYear()+(HOL.today.getUTCMonth()?1:0):new Date().getFullYear()+(new Date().getMonth()?1:0)):{},k='art'+(o.paint?o.key:'');
   return{outfit:Object.assign({},o,{face:o.face?Bird.skin('art'+o.key+'face',o.face,[]):null}),skin:Bird.skin(k,o.paint,[]),far:Bird.skin(k+'far',o.paint,['#c79ab5']),name}}
  // someone sitting: x -30..290, y -70..270 in bird units, hips at 113,214
  const BOX=[-40,-70,340,340];

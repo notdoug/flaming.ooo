@@ -161,6 +161,7 @@
  // ---- weather ------------------------------------------------------------------
  if(M.weather==='snow')document.documentElement.classList.add('snowy');   // the ground turns white, motion or not
  const kind=M.weather;if(!kind||calm)return;
+ if(kind==='snow'&&small){const e=document.createElement('div');e.id='weather';e.setAttribute('aria-hidden','true');document.body.appendChild(e);return Snowfall(e)}
  const c=document.createElement('canvas');c.id='weather';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const g=c.getContext('2d');
  let W,Hh;const sharp=()=>Math.min(devicePixelRatio||1,small?1.5:2),size=()=>{const r=sharp();W=innerWidth;Hh=innerHeight;c.width=W*r;c.height=Hh*r;g.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
  const colors={confetti:M.colors||['#ffd54a','#ff4fa0','#6ff','#7dffc4'],hearts:['#ff2e83','#ff9fc4','#d81e3a'],beads:['#8a2be2','#1aa35a','#ffc400'],petals:M.key==='lunar'?['#ffb3c8','#ff5f8a']:['#ffc0d4','#ff7aa2','#fff'],leaves:['#d8701f','#b83a1f','#e8b02a'],clovers:['#2fd06a','#1a8a4a'],snow:['#fff'],sparkle:['#fff','#9fd4ff','#ffe9a8'],bats:['#0b0410'],bubbles:['#fff1d6','#ffffff','#bff3e6']}[kind];

@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><title>FLAMING.OOO · Now serving: absolutely nothing</title><meta name="description" content="A neon skyline, live air traffic in 3D and a flock of flamingos. Now serving: absolutely nothing."><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1b0a3a"><meta property="og:type" content="website"><meta property="og:title" content="FLAMING.OOO"><meta property="og:description" content="Now serving: absolutely nothing."><meta property="og:image" content="https://flaming.ooo/og.png"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1"><style>
+<!doctype html><meta charset=utf-8><title>FLAMING.OOO · Now serving: absolutely nothing</title><meta name="description" content="A neon skyline, live air traffic in 3D and a flock of flamingos. Now serving: absolutely nothing."><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1b0a3a"><meta property="og:type" content="website"><meta property="og:title" content="FLAMING.OOO"><meta property="og:description" content="Now serving: absolutely nothing."><meta property="og:image" content="https://flaming.ooo/og.png?v=1225p"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1"><style>
 *{box-sizing:border-box}html,body{margin:0}body{position:relative;background:linear-gradient(#08021a 0,#1b0a3a 45%,#3a1070 75%,#7b2ff7 100%);color:#fff;font-family:'Courier New',monospace;text-align:center}
 body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#00000014 3px);pointer-events:none;z-index:30}
 .stars{position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ff9fd0 1px,transparent 1.5px);background-size:110px 110px,170px 170px;background-position:0 0,50px 70px;opacity:.35;animation:tw 4s infinite alternate}@keyframes tw{to{opacity:.12}}
@@ -92,7 +92,23 @@ html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-ra
 .float-by{animation:flo 26s linear infinite;left:0}@keyframes flo{from{translate:-200px 0}to{translate:100vw 0}}
 .fog{position:absolute;left:-60%;bottom:0;width:220%;height:130px;background:radial-gradient(40% 60% at 25% 80%,#d8cfff2e,transparent),radial-gradient(35% 55% at 55% 90%,#d8cfff24,transparent),radial-gradient(40% 60% at 85% 80%,#d8cfff2e,transparent);animation:fg 24s ease-in-out infinite alternate}.fog.two{bottom:-30px;animation-duration:17s;animation-direction:alternate-reverse}@keyframes fg{to{translate:22% 0}}
 .shimmer{position:absolute;left:0;right:0;bottom:0;height:34vh;background:repeating-linear-gradient(#ffb27a00 0 9px,#ffb27a22 12px);animation:shm 1.8s linear infinite}@keyframes shm{to{background-position:0 24px}}
-#weather{position:fixed;inset:0;width:100%;height:100%;z-index:19;pointer-events:none}
+#weather{position:fixed;inset:0;width:100%;height:100%;z-index:19;pointer-events:none;overflow:hidden}
+/* sheets of rain and snow, puddles, dust, a tumbleweed (js/outside.js) */
+.fall{position:fixed;left:-30vh;right:-30vh;top:calc(-20vh - var(--h));bottom:-20vh;will-change:transform;animation:fall linear infinite}@keyframes fall{from{transform:rotate(var(--tilt))}to{transform:rotate(var(--tilt)) translateY(var(--h))}}
+.swayer{position:fixed;inset:0;animation:swayer ease-in-out infinite alternate}@keyframes swayer{from{transform:translateX(calc(var(--sway)*-1))}to{transform:translateX(var(--sway))}}
+#outside{z-index:2}#rain{position:fixed;inset:0;z-index:19;pointer-events:none;overflow:hidden}
+.gloom{position:fixed;inset:0 0 40%;background:linear-gradient(#0b1020e0,#1a203600)}.dust{position:fixed;inset:0;background:linear-gradient(#b9834a59,#c9935a38)}
+.puddle{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#dff1ffb0,#5f8fd080 55%,#2b3f8a00)}.puddle::after{content:'';position:absolute;inset:18%;border:1px solid #fff;border-radius:50%;animation:ring 1.5s ease-out var(--d) infinite}@keyframes ring{from{transform:scale(.1);opacity:.9}to{transform:scale(1.15);opacity:0}}
+.bolt{position:fixed;inset:0;background:linear-gradient(#dfe9ff,#dfe9ff40);opacity:0;animation:bolt 1.3s ease-out}@keyframes bolt{12%{opacity:.3}100%{opacity:0}}
+.weed{position:absolute;left:0;animation:weed linear forwards}.weed>div{animation:hopw .9s ease-in infinite alternate}.weed svg{display:block;animation:whl 1.5s linear infinite}@keyframes weed{from{transform:translateX(-80px)}to{transform:translateX(100vw)}}@keyframes hopw{from{transform:translateY(-24px)}}
+.shimmer.heat{position:fixed;opacity:.5}
+/* a flamingo's name, over its head for a moment after a tap */
+.tag2{position:absolute;left:0;top:0;padding:4px 9px;border-radius:9px;background:#12062ee8;border:1px solid #ff9fc4;color:#ffe;font:700 13px/1.25 Montserrat,sans-serif;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;will-change:transform}.tag2.on{opacity:1}.tag2 i{display:block;font:400 11px 'Courier New',monospace;color:#9ff}
+/* the last minute of the year (js/midnight.js) */
+#nye{position:fixed;left:0;right:0;z-index:5900;pointer-events:none;font:900 64px/1 Montserrat,sans-serif;color:#ffd54a;-webkit-text-stroke:4px #5a0a3a;paint-order:stroke fill;text-shadow:0 0 8px #000,0 0 26px #ff4fa0,0 0 50px #ff1f7a}#nye[hidden]{display:none}
+#nye.near{top:3vh}#nye.last{top:50%;margin-top:-24vh;font-size:min(48vh,60vw);-webkit-text-stroke-width:9px;animation:pop .95s ease-out}@keyframes pop{0%{transform:scale(1.7);opacity:0}18%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.9);opacity:.25}}
+#nye.done{top:30vh;font-size:min(9vw,96px);animation:pop2 .7s cubic-bezier(.2,1.6,.4,1)}#nye b,#nye i{display:block;font:inherit}#nye i{font-size:2em}@keyframes pop2{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){#nye,#nye.last,#nye.done{animation:none}}
 
 
 /* time of day in Nevada */
@@ -153,8 +169,8 @@ body[data-skyline=day] .beam,body[data-time=day]:not([data-skyline]) .beam{displ
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
 <script>
 // The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
-(()=>{const V='1225o',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','icons','art','flock','decor','choppers','visitors'];
- const map=document.querySelector('#skybox iframe'),ask=/[?&](holiday|date)=/.test(location.search);
+(()=>{const V='1225p',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','icons','art','flock','decor','choppers','outside','midnight','visitors'];
+ const map=document.querySelector('#skybox iframe'),ask=/[?&](holiday|date|nye)(=|&|$)/.test(location.search);
  const go=()=>{const pin=window.THEME&&THEME.pin,now=pin&&(!pin.until||Date.now()<pin.until);
   const src=map.dataset.src+(ask?'&'+location.search.slice(1):now?'&holiday='+pin.key:''),still=document.querySelector('#skybox .still');
   // a still picture until the view is drawing; with the phone's data saver on, the view waits for a tap

@@ -31,6 +31,32 @@ const Flock=(()=>{
   b.skin=Bird.skin(tag+now,p,shades);b.far=Bird.skin(tag+now+'far',p,[...shades,'#b98fae']);
   if(b.outfit)b.wearing=o.face?Object.assign({},o,{face:Bird.skin(o.key+now+'face',o.face,shades)}):Object.assign({},o,{face:null})}
 
+ // ---- who they are -----------------------------------------------------------
+ // name, what is said of them, how often they do each thing (1 is like everybody else) and the small habits they favour
+ const WHO=[
+  ['LOLA','starts every dance',{},['flag','salute']],
+  ['DOZER','asleep by ten, any ten',{sleep:3.2},['look']],
+  ['ELVIS','the show-off',{sleep:.3},['salute','salute','flag']],
+  ['MARINA','lives in the pool',{drink:1.5,bathe:4},['shake','preen']],
+  ['FRANK','always half a beat late',{},['look','back']],
+  ['PEARL','never a feather out of place',{},['preen','preen','preen','back']],
+  ['GUS','is it dinner yet?',{feed:3},['look']],
+  ['DOT','has to know everything',{sleep:.4},['look','look','back']],
+  ['CHIP','down to his last shrimp',{feed:1.8},['back','shake']],
+  ['ROXIE','kicks the highest',{sleep:.6},['salute','flag']],
+  ['ZIGGY','three coffees in',{sleep:0},['shake','shake','flag']],
+  ['BLANCHE','ready for her close-up',{},['preen','salute','back']],
+  ['OTIS','works nights',{sleep:2},['back','look']],
+  ['PENNY','finds coins in the sand',{feed:2.4},['preen','look']]];
+ const label=document.createElement('div');label.className='tag2';flock.appendChild(label);let named=null,nameEnds=0;
+ function name(b){if(b.fixed)return;label.innerHTML='<b>'+(b.who[0])+'</b><i>'+b.who[1]+'</i>';named=b;nameEnds=performance.now()+3200;label.classList.add('on')}
+ // the label goes where the bird goes, but stays on the screen when the bird does not
+ function follow(t){if(!named)return;if(t>nameEnds||named.mode==='away'&&t>nameEnds-900){named=null;return label.classList.remove('on')}
+  const w=label.offsetWidth,b=named;if(b.mode==='away')return;label.style.transform='translate('+clamp(b.x-w/2,6,W()-w-6).toFixed(1)+'px,'+Math.max(scrollY+6,b.y-(b.hop||0)-330*(b.unit||.4)-label.offsetHeight).toFixed(1)+'px)'}
+
+ // what it is like out: set by js/outside.js from the real weather over Las Vegas
+ const air={wind:0,wet:false,hot:false};
+
  // ---- space ----------------------------------------------------------------
  // Side 0 is left of the sign and game, side 1 is right. With no room beside them (phones), the sides are the two
  // halves of the space under the game.
@@ -63,13 +89,16 @@ const Flock=(()=>{
  function rest(b,mode,time){b.mode=mode;b.timer=time;b.act=null;b.march=b.run=false;if(b.role==='leaving')b.role=null}
  function arrive(b){const r=Math.random()-(M&&M.lounge?.2:0)+(M&&M.key==='easter'?-.06:0);
   if(M&&M.key==='easter'&&r<.4)return rest(b,'feed',rnd(3,6));   // egg hunting
-  if(r<.2)rest(b,'sleep',rnd(8,13));
-  else if(r<.36)rest(b,'feed',rnd(4,7));
-  else if(r<.5)rest(b,'drink',rnd(5,8));
+  // one draw from what this one likes, and what the day is like
+  const w=b.who[2],s=.2*(w.sleep===undefined?1:w.sleep)*(air.wet?.4:1),f=s+.16*(w.feed||1),d=f+.14*(w.drink||1)*(air.hot?2.2:1),p=d+(cold||air.wet?0:.03*(w.bathe||1)*(air.hot?2.5:1));
+  if(r<s)rest(b,'sleep',rnd(8,13));
+  else if(r<f)rest(b,'feed',rnd(4,7));
+  else if(r<d)rest(b,'drink',rnd(5,8));
+  else if(r<p)rest(b,'bathe',rnd(6,8));
   else{rest(b,'idle',rnd(2,5));if(Math.random()<.62)act(b)}}
  // small things a bird does while it stands about
  const HABITS={look:[1.4,2.8],back:[1.6,3],preen:[2.6,4.6],salute:[1.6,2.4],shake:[.9,1.1],flag:[2.4,3.4]};
- function act(b,k){k=k||pickOne(['look','look','back','preen','preen','salute','shake','flag']);b.act=k;b.actFor=rnd(...HABITS[k]);b.timer=Math.max(b.timer,b.actFor+.6)}
+ function act(b,k){k=k||pickOne(Math.random()<.5?b.who[3]:['look','look','back','preen','preen','salute','shake','flag']);b.act=k;b.actFor=rnd(...HABITS[k]);b.timer=Math.max(b.timer,b.actFor+.6)}
  function flyTo(b,x,y,dur,then,arc){b.mode='fly';b.f={x0:b.x,y0:b.y,x1:x,y1:y,t:0,dur,arc:arc===undefined?90:arc,then};b.dir=x>b.x?1:-1}
  function startle(b){if(b.mode==='fly'||b.mode==='away')return;
   const s=scaleAt(b,b.y)*UNIT;FX.feathers(b.x,b.y-85*s-scrollY,11);Sound.squawk();
@@ -114,7 +143,7 @@ const Flock=(()=>{
   sides.forEach((crew,side)=>crew.forEach((b,i)=>{b.role='line';b.i=i;b.n2=crew.length;b.szWas=b.szWas||b.sz;b.sz=small?.9:.88;
    const p=pose(b,0);flyTo(b,p.x,p.y,1.5,()=>{b.mode='line';b.dir=1},70)}));
   call(DANCES[kind][0]);return true}
- function pose(b,t){const z=zone(b),n=b.n2,i=b.i,p=place(z,i,n);return Object.assign({x:p.x,y:p.y},DANCES[line.kind][1]({t,i,n,z,p,m:b.side?-1:1}))}
+ function pose(b,t){const z=zone(b),n=b.n2,i=b.i,p=place(z,i,n);return Object.assign({x:p.x,y:p.y},DANCES[line.kind][1]({t:b.who[0]==='FRANK'?Math.max(0,t-.19):t,i,n,z,p,m:b.side?-1:1}))}
  function endLine(){if(!line)return;const crew=line.crew;line=null;call('');
   for(const b of crew){b.sz=b.szWas||b.sz;b.szWas=0;if(b.role==='line'){b.role=null;const p=freeSpot(b);
    if(b.mode==='line'){b.tx=p.x;b.ty=p.y;b.mode='walk';b.blocked=0}else if(b.mode==='fly')flyTo(b,p.x,p.y,1.2,()=>rest(b,'idle',1),40)}}
@@ -172,7 +201,10 @@ const Flock=(()=>{
  let music=true;
  function event(t){
   nextEvent=t+rnd(12000,22000);
-  if(music){const k=M&&M.line&&Math.random()<.4?M.line:nextDance();if(startLine(k))music=false;else nextEvent=t+2000;return}
+  if(music){const k=M&&M.line&&Math.random()<.4?M.line:nextDance();
+   // Lola has the idea first; the others join in
+   const lola=birds[0];if(movable(lola)&&!lola.role&&!birds.some(b=>b.role)){music=false;rest(lola,'idle',4);act(lola,'flag');if(!lola.met){lola.met=true;name(lola)}nextEvent=t+2400;return setTimeout(()=>startLine(k)||(music=true),1500)}
+   nextEvent=t+2000;return}
   music=true;const k=nextAct();
   ACTS[k](birds.filter(movable))}
 
@@ -221,6 +253,10 @@ const Flock=(()=>{
    if(b.snow>=1&&b.mode==='idle'&&!b.act&&b.nap<.1)act(b,'shake');
    if(b.act==='shake'&&b.actFor<.75&&b.snow>.15){FX.flurry(b.x,b.y-140*b.unit-scrollY,Math.round(16*b.snow));b.snow=0}}
 
+  // rain soaks whoever has no umbrella; a good shake gets rid of it. Umbrellas and parasols fold away for flying, dancing and baths
+  const roof=(air.wet&&b.n%5<3||air.hot&&b.n%3===0)&&!b.fixed&&!b.extra&&!flying&&b.mode!=='line'&&b.mode!=='bathe';b.roof=near(b.roof||0,roof?1:0,dt*2.6);
+  if(air.wet&&!calm){if(!roof&&!flying)b.soak=(b.soak||0)+dt/11;if(b.soak>=1&&b.mode==='idle'&&!b.act&&b.nap<.1)act(b,'shake');if(b.act==='shake'&&b.actFor<.75&&b.soak>.4){for(let i=0;i<4;i++)FX.splash(b.x+rnd(-40,40)*b.unit,b.y-rnd(150,210)*b.unit-scrollY,4);b.soak=0}}
+
   const depth=scaleAt(b,flying?Math.max(b.y,b.f.y1):b.y),unit=PX*depth*UNIT;
   const resting=b.mode==='sleep',waking=resting&&b.timer<2.4,down=(b.mode==='feed'||b.mode==='drink')&&b.timer>1,nap=resting&&!waking||b.mode==='nest'&&Math.sin(now/5200)>-.2;
   b.nap=near(b.nap,nap?1:0,dt/1.1);b.lgp=near(b.lgp,resting&&!waking?1:0,dt/1.2);b.down=near(b.down,down?1:0,dt/.8);b.pool=near(b.pool||0,down&&b.mode==='drink'||b.mode==='bathe'&&b.timer>.5?1:0,dt/.7);
@@ -252,18 +288,25 @@ const Flock=(()=>{
   const open=flying||flap||A==='salute'||A==='shake'&&b.actFor>.45?1:0;b.op=near(b.op,open,dt*(open?5:3.4));
   if(flying)b.beat+=dt*(flare?17:11.5);else if(flap)b.beat+=dt*17;else if(b.op>0){const a=1.05+Math.sin(now/170)*.13;b.beat+=(a-b.beat%6.283)*Math.min(1,dt*9)}
   // hats, scarves and bells swing with every change of pace
-  const vx=dt?(b.x-x0)/dt/unit*b.dir:0,trail=clamp(vx*.16,-12,24)+b.fl*26;b.sv+=((trail-b.sw)*70-5.5*b.sv-(vx-b.vx)*5)*Math.min(dt,.03);b.sw=clamp(b.sw+b.sv*Math.min(dt,.03),-75,95);b.vx=vx;
+  const vx=dt?(b.x-x0)/dt/unit*b.dir:0,trail=clamp(vx*.16,-12,24)+b.fl*26;const gust=air.wind&&!calm?air.wind*(.55+.45*Math.sin(now/900+b.x*.006)*Math.sin(now/370+b.n)):0;b.sv+=((trail-gust*b.dir*1.1-b.sw)*70-5.5*b.sv-(vx-b.vx)*5)*Math.min(dt,.03);b.sw=clamp(b.sw+b.sv*Math.min(dt,.03),-75,95);b.vx=vx;
   if((b.next-=dt)<0)b.next=rnd(1.6,6);
   // turning round is quick but not instant
   b.face=near(b.face,b.dir,dt*10);
 
-  const el=sm(b.lgp),lean=Math.sin(2*Math.PI*b.ph)*2*b.mv+Math.sin(b.sway*.9)*1.1*(1-b.mv)+(kick[0]||kick[1])*-9+lean2+b.down*8+(A==='salute'?-7:0)+(A==='shake'?Math.sin(now/26)*3.5:0)+b.fl*-3+(flare?-22:0);
+  const el=sm(b.lgp),lean=Math.sin(2*Math.PI*b.ph)*2*b.mv+Math.sin(b.sway*.9)*1.1*(1-b.mv)+(kick[0]||kick[1])*-9+lean2+b.down*8+(A==='salute'?-7:0)+(A==='shake'?Math.sin(now/26)*3.5:0)+b.fl*-3+(flare?-22:0)+(flying?0:gust*b.dir*.13);
   b.lean+=(lean-b.lean)*Math.min(1,dt*(lean2?20:11));
   const rise=-4*Math.abs(Math.sin(2*Math.PI*b.ph))*b.mv+(b.mv+b.fl<.2?Math.sin(b.sway*1.5)*.8:0)+b.fl*Math.sin(b.beat+2.6)*7;
   Object.assign(b.look,{neck:b.neck,roll:Math.abs(b.rl)<.18?(roll<0?-.18:.18):b.rl,tilt:b.tilt,blink:b.nap>.6?1:b.next<.16?Math.sin(b.next/.16*Math.PI):0,pitch:b.lean,rise,
-   breath:1+.012*Math.sin(now/620+b.n),snow:b.snow,sleek:b.fl,lag:flying||flap?1.25:.3,open:b.op,beat:b.beat,swing:b.sw,sit:b.nest||b.plastic,flip:b.dir<0,skin:b.skin,far:b.far,outfit:b.outfit&&b.wearing,
+   breath:1+.012*Math.sin(now/620+b.n),snow:b.snow,sleek:b.fl,lag:flying||flap?1.25:.3,open:gust>9&&b.op<.05&&!flying?.1+.06*Math.sin(now/47+b.n):b.op,beat:gust>9&&b.op<.05&&!flying?.5+.35*Math.sin(now/61+b.n*2):b.beat,swing:b.sw,sit:b.nest||b.plastic,flip:b.dir<0,skin:b.skin,far:b.far,outfit:b.outfit&&b.wearing,
    legs:[foot(b,0,b.ph,b.mv,b.tl?0:el,kick[0]),foot(b,1,(b.ph+.5)%1,b.mv,b.tl?el:0,kick[1])]});
   b.unit=unit;b.hop=hop;b.flying=flying}
+
+ // umbrellas in the rain, paper parasols in the heat; held behind the bird, made the first time one is wanted
+ const roofs={};
+ function canopy(wet,n){const[a,c]=(wet?[['#ff4fa0','#ff7dbb'],['#ffd54a','#ffe58a'],['#1fb5c8','#58d3e0']]:[['#ff6f91','#fff3df'],['#22b5a8','#fff3df'],['#ffb02e','#fff3df']])[n%3],X=[4,52,101,149,198,246],curve=x=>(125+(x-125)*.86)+' '+(-26+Math.abs(x-125)*.12);
+  return '<path d="M125 -46V214" stroke="#5a6068" stroke-width="7" stroke-linecap="round"/><path d="M124 -46V214" stroke="#dfe4ea" stroke-width="3" stroke-linecap="round"/>'+mat(wet?'gloss':'cloth')(X.slice(1).map((x,i)=>'<path d="M125 -38Q'+curve(X[i])+' '+X[i]+' 58Q'+(X[i]+x)/2+' '+(wet?40:50)+' '+x+' 58Q'+curve(x)+' 125 -38Z" fill="'+(i%2?c:a)+'"/>').join('')+(wet?'':'<path d="M4 60H246" stroke="'+a+'" stroke-width="7" stroke-dasharray="3 5"/>'))}
+ function shelter(b){const wet=air.wet||!air.hot,k=(wet?'w':'h')+b.n%3;if(!roofs[k]){roofs[k]={};picture(canopy(wet,b.n),-4,-52,258,272).then(p=>roofs[k]=p).catch(()=>{})}
+  const p=roofs[k];if(!p.c)return;g.save();g.translate(125,214);g.rotate((air.wind*.1+Math.sin(b.sway*1.3)*2)*Math.PI/180*(air.wind?b.dir:1));g.scale(.12+.88*sm(b.roof),1);g.translate(-125,-214);g.globalAlpha=Math.min(1,b.roof*3);g.drawImage(p.c,p.x,p.y,p.w,p.h);g.restore()}
 
  // one canvas for the whole flock, redrawn only where birds are and were
  let ratio=1,CW=0,CH=0,CT=0,dirty=[];   // CT: where the canvas starts. Phones keep it to the part of the page the flock lives in
@@ -281,6 +324,7 @@ const Flock=(()=>{
    g.setTransform(ratio*u*f,0,0,ratio*u*(up?-1:1),ratio*(b.x-113*u*f),ratio*(b.y-b.hop+(up?8-32*0:-Bird.GROUND)*u+(b.nest?96*u:0)-CT));
    if(b.extra)g.drawImage(b.extra.c,b.extra.x,b.extra.y,b.extra.w,b.extra.h);
    if(b.plastic){g.strokeStyle='#a9adb5';g.lineWidth=4;g.beginPath();g.moveTo(106,205);g.lineTo(106,350);g.moveTo(124,205);g.lineTo(124,350);g.stroke()}
+   if(b.roof>.02)shelter(b);
    Bird.draw(g,b.look);
    if(b.front)g.drawImage(b.front.c,b.front.x,b.front.y,b.front.w,b.front.h);
    if(b.nap>.9){g.setTransform(ratio,0,0,ratio,0,-CT*ratio);g.fillStyle='#dff';g.shadowColor='#0ff';g.shadowBlur=6;for(const o of[0,.33,.67]){const k=(now/3200+o+b.n*.13)%1;g.globalAlpha=Math.sin(Math.PI*k)*.9;g.font='700 '+(12+18*k)*u*2+'px Georgia,serif';g.fillText('z',b.x+(8+30*k)*u*b.dir,b.y-(236+70*k)*u+(b.nest?96*u:0))}g.globalAlpha=1;g.shadowBlur=0}}
@@ -289,7 +333,7 @@ const Flock=(()=>{
  // ---- setup ----------------------------------------------------------------
  const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne(small?[4,6]:column?[2,6]:[4,6,11,13]):-1;
 for(let n=0;n<count;n++){
-  const b={n,side:small||n<count/2?0:1,tint:n%TINTS.length,lgp:0,nap:0,down:0,fl:0,op:0,beat:0,neck:Bird.POSE.awake.slice(),nv:new Array(14).fill(0),rl:1,tilt:0,lean:0,sw:0,sv:0,vx:0,next:rnd(1,5),face:1,look:{},act:null,
+  const b={n,who:WHO[n%WHO.length],side:small||n<count/2?0:1,tint:n%TINTS.length,lgp:0,nap:0,down:0,fl:0,op:0,beat:0,neck:Bird.POSE.awake.slice(),nv:new Array(14).fill(0),rl:1,tilt:0,lean:0,sw:0,sv:0,vx:0,next:rnd(1,5),face:1,look:{},act:null,
    tl:Math.random()<.5?0:1,ph:Math.random(),mv:0,sway:Math.random()*6,dir:1,v:45+Math.random()*40,sz:rnd(.9,1.12),x:-999,y:-999,mode:'idle',timer:rnd(.2,3),role:null,blocked:0};
   if(n===heroBird){b.hero=heroKind;b.sz*=1.12}
   birds.push(b);const p=freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;b.dir=b.face=Math.random()<.5?1:-1;dress(b)}
@@ -298,7 +342,7 @@ for(let n=0;n<count;n++){
  // a tap on a bird; links, buttons and things that can be clicked keep theirs
  const under=e=>{if(e.target.closest&&e.target.closest('a,button,dialog,input,textarea,select,.click,.hit,.sky,.sign,.car,#board,#skybox'))return null;
   return birds.filter(b=>b.mode!=='away'&&b.unit&&Math.abs(e.pageX-b.x)<78*b.unit&&e.pageY<b.y+8&&e.pageY>b.y-b.hop-320*b.unit).sort((a,c)=>c.y-a.y)[0]};
- document.addEventListener('pointerdown',e=>{const b=under(e);if(b)swap(b,true)});
+ document.addEventListener('pointerdown',e=>{const b=under(e);if(b){name(b);swap(b,true)}});
  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')document.body.style.cursor=under(e)?'pointer':''},{passive:true});
 
  const {picture,mat}=Wardrobe;
@@ -342,9 +386,9 @@ for(let n=0;n<count;n++){
    const side=small||mouse.x<W()/2?0:1,free=birds.filter(b=>b.side===side&&onGround(b)&&!b.role&&!b.fixed&&b.mode!=='sleep'&&b.lgp<=0&&!b.act).sort((a,c)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(c.x-mouse.x,c.y-mouse.y));
    const b=free[0];if(b){const z=zone(b),x=clamp(mouse.x+(b.x<mouse.x?-55:55),z.x0,z.x1),y=clamp(mouse.y+60,z.top,z.bottom);if(!crowded(b,x,y)){b.tx=x;b.ty=y;b.mode='walk';b.blocked=0}}}
   for(const b of birds)update(b,dt,t);
-  mindHead(t);paint(t)}
+  mindHead(t);paint(t);follow(t)}
  Frame(step);
 
- return{birds,box,startLine,swap,act,acts:ACTS,bathe,ride,heads,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
+ return{air,name,birds,box,startLine,swap,act,acts:ACTS,bathe,ride,heads,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
 })();
 window.Flock=Flock;

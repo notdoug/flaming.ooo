@@ -7,6 +7,8 @@ Look at the site before publishing it. Each script serves this checkout itself, 
 | `themes.mjs out.png [desktop\|phone] [theme ...]` | Every theme on one sheet. With all 25 give it two runs of half the list, or it takes over a minute |
 | `rides.mjs out.png [scale] [hour] [filter]` | Every car, float, flyer and helicopter. `rides.mjs a.png 3 16.6 easter` looks closely at one, at sunset |
 | `react.mjs out.png snow\|bathe\|ride\|duck\|dragon [phone]` | Makes the flamingos react |
+| `weather.mjs out.png [phone]` | Rain, storm, wind, heat, snow and dust |
+| `midnight.mjs out.png [phone]` | New Year's Eve, with the browser's clock set to seconds before midnight in Las Vegas |
 | `sound.mjs` | Silent until switched on, then every sound is heard and none clips |
 | `rules.mjs` | Pinned themes, dates, a dead counter, reduced motion |
 | `speed.mjs [theme ...]` | Loading on a slow phone |

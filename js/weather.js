@@ -195,5 +195,7 @@ function reading(hour){if(!now||Date.now()-at>3*3600e3)return null;
 let turn=0;
 // next joke, or null until there is a fresh reading
 function next(hour){if(!reading(hour))return null;const m=moods(hour);return draw(m[turn++%m.length])}
-return{next,reading,BANK}
+// what it is like out there, for js/outside.js
+function outside(){return!now||Date.now()-at>3*3600e3?null:{kind:sky(),sky:now.sky,temp:now.temp,wind:now.wind}}
+return{next,reading,outside,BANK}
 })();

@@ -8,7 +8,7 @@ const City=(()=>{
  const RISE=[6.8,6.5,6.8,6.1,5.6,5.4,5.6,6,6.4,6.8,6.3,6.7],SET=[16.9,17.4,18.8,19.3,19.7,20,20,19.6,18.8,18.1,16.6,16.5];
  let phase='';
  function clock(){
-  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',month:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',month:'numeric',hourCycle:'h23'}).formatToParts(new Date(HOL.time())).map(x=>[x.type,x.value]));
   const q=new URLSearchParams(location.search).get('hour');   // ?hour=12 previews another time
   const h=q!==null?+q:+p.hour+p.minute/60,m=p.month-1;
   phase=Math.abs(h-RISE[m])<.7?'dawn':Math.abs(h-SET[m])<.8?'sunset':h>RISE[m]&&h<SET[m]?'day':'night';
@@ -16,7 +16,7 @@ const City=(()=>{
   const hh=Math.floor(h),mm=String(Math.floor((h-hh)*60)).padStart(2,'0');
   const zone=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName').value;
   $('#clock').textContent=String(hh).padStart(2,'0')+':'+mm+' '+zone}
- clock();setInterval(clock,30000);
+ clock();setInterval(clock,5000);
 
  // ---- Sphere eye -------------------------------------------------------------
  const DOME='M1186 234A50 62 0 0 1 1286 234Z';
@@ -130,7 +130,7 @@ const City=(()=>{
  if(SEASON.length){const theirs=SEASON.flatMap(t=>t.ads);if(!QUIET&&!SEASON.some(t=>t.key==='aprilfools'))theirs.push(ADS[0]);ADS.length=0;ADS.push(...theirs)}
  let ad=0;
  // one flyer at a time, and none while the tab is hidden: flights don't move there, so they'd all set off stacked
- function plane(){if(document.hidden||document.querySelector('.plane'))return;const p=document.createElement('div');p.className='plane';
+ function plane(){if(!window.Art)return setTimeout(plane,400);if(document.hidden||document.querySelector('.plane'))return;const p=document.createElement('div');p.className='plane';
   p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><div class=flyer></div>';
   const[w,vb,art,odd]=(HOL.main&&RIDES.SKY[HOL.main.key])||RIDES.PLANE,f=p.querySelector('.flyer');if(HOL.main)p.classList.add('seasonal');if(odd)p.classList.add(odd);f.style.setProperty('--w',w+'px');
   p.style.animationPlayState='paused';p.style.visibility='hidden';Art.mount(f,vb,art).then(()=>{p.style.animationPlayState=p.style.visibility=''}).catch(()=>p.remove());
@@ -140,12 +140,10 @@ const City=(()=>{
   if(HOL.has('newyear'))setInterval(()=>!document.hidden&&fireworks(1),HOL.main.key==='newyear'?1400:5000);
   else if(HOL.main&&HOL.main.sparks)setInterval(()=>!document.hidden&&fireworks(2),7000)}
 
- if(HOL.has('newyear')&&!calm)setInterval(()=>{const n=HOL.nevada();if(n.month===1&&n.day===1&&n.hour===0&&n.minute<10&&!document.hidden){fireworks(5);FX.chips()}},2500);
-
  // ---- street traffic -------------------------------------------------------------
  const rides=HOL.main&&RIDES.STREET[HOL.main.key];
  let ci2=0;
- function drive(){const st=$('#street');if(st.children.length||document.hidden)return;
+ function drive(){if(!window.Art)return setTimeout(drive,400);const st=$('#street');if(st.children.length||document.hidden)return;
   const list=rides||RIDES.CARS,[w,art,odd]=list[ci2++%list.length],back=Math.random()<.5,c=document.createElement('div');
   c.className='car'+(back?' back':'');c.style.setProperty('--w',w);
   c.classList.add('seasonal');if(odd)c.classList.add(odd);const b=c.appendChild(document.createElement('div'));b.className='body';b.addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});

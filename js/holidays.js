@@ -1,5 +1,5 @@
 // Which holiday is on, and what each one puts on the birds, the reels, the board and the plane.
-// Dates run on Nevada time. Preview with ?holiday=christmas (keys below) or ?date=2027-02-01.
+// Dates run on Nevada time. Preview with ?holiday=christmas (keys below), ?date=2027-02-01, or ?nye for the last seconds of the year.
 'use strict';
 const HOL=(()=>{
  const D=(y,m,d)=>new Date(Date.UTC(y,m-1,d)), add=(d,n)=>new Date(+d+n*864e5);
@@ -60,7 +60,9 @@ const HOL=(()=>{
 
  // ---- choose ----------------------------------------------------------------------
  const q=new URLSearchParams(location.search);
- function nevada(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));return p}
+ // ?nye moves this page's clock to New Year's Eve in Nevada (eight hours behind UTC), 20 seconds before midnight or as many as it says
+ const shift=q.has('nye')?Date.UTC(new Date().getUTCFullYear()+1,0,1,8)-1000*(+q.get('nye')||20)-Date.now():0,time=()=>Date.now()+shift;
+ function nevada(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date(time())).map(x=>[x.type,+x.value]));return p}
  const now=nevada(), today=q.get('date')?new Date(q.get('date')+'T00:00:00Z'):D(now.year,now.month,now.day);
  const year=today.getUTCFullYear();
  function activeOn(day){const out=[];
@@ -82,6 +84,6 @@ const HOL=(()=>{
  const extras=list.slice(1).map(x=>Object.assign({key:x.key,date:x.day},T[x.key]));
  if(main){document.documentElement.dataset.holiday=main.key}
  const all=main?[main,...extras]:[];
- return{main,extras,forced:!!(forced&&T[forced]),today,nevada,T,WHEN,activeOn,has:k=>all.some(t=>t.key===k),get:k=>all.find(t=>t.key===k)}
+ return{main,extras,forced:!!(forced&&T[forced]),today,nevada,time,T,WHEN,activeOn,has:k=>all.some(t=>t.key===k),get:k=>all.find(t=>t.key===k)}
 })();
 window.HOL=HOL;
