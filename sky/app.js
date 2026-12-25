@@ -1,7 +1,7 @@
 // Vegas Sky, the 3D view. One clock T drives everything, so live and replay are the same code. Units: km, y up, north = -z. Doc: README.md
 import * as X from './sky-lib.js'
 import flyers from './flyers.js'
-const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), TV = Q.has('tv'), PUB = window.SKY?.pub, EMBED = Q.has('embed'), UP = 2, FT = .0003048, DELAY = PUB ? 30 : 14, V3 = X.Vector3
+const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), TV = Q.has('tv'), PUB = window.SKY?.pub, EMBED = Q.has('embed'), PHONE = matchMedia('(pointer: coarse)').matches, UP = 2, FT = .0003048, DELAY = PUB ? 30 : 14, V3 = X.Vector3
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), get = async u => { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.json() }
 const clamp = X.MathUtils.clamp, lerp = X.MathUtils.lerp, rad = Math.PI / 180
 const KIND = { heli: ['#ff8fc0', 'Helicopter'], police: ['#6fb1ff', 'Police helicopter'], mil: ['#9bd06a', 'Military'], jet: ['#ffffff', 'Airliner'], biz: ['#ffd166', 'Private jet'], prop: ['#7fe0d0', 'Small plane'], other: ['#b9bec8', 'Aircraft'] }
@@ -10,7 +10,7 @@ const say = (t, ms = 5000) => { $('msg').textContent = t; $('msg').hidden = !t; 
 
 // ---------- scene ----------
 let ren; try { ren = new X.WebGLRenderer({ antialias: !TV && !EMBED, powerPreference: 'high-performance' }) } catch { say('This browser cannot show 3D graphics.', 0); throw Error('webgl') }
-ren.setPixelRatio(Math.min(devicePixelRatio, TV ? 1 : EMBED ? 1.5 : 2)); document.body.prepend(ren.domElement)
+ren.setPixelRatio(Math.min(devicePixelRatio, TV || PHONE && EMBED ? 1 : EMBED || PHONE ? 1.5 : 2)); document.body.prepend(ren.domElement)
 const scene = new X.Scene(), cam = new X.PerspectiveCamera(50, 1, .01, 900), ctl = new X.OrbitControls(cam, ren.domElement); scene.fog = new X.Fog('#9ab', 40, 190)
 const size = () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }; addEventListener('resize', size); size()
 ctl.enableDamping = true; const hemi = new X.HemisphereLight('#bcd', '#765', 1), sun = new X.DirectionalLight('#fff', 2); scene.add(hemi, sun)
@@ -203,7 +203,7 @@ const now = () => Date.now() / 1000 + skew
 // The public copy rests when nobody is looking: every open tab spends from a free daily allowance that the view counter and themes share,
 // and a phone should not draw 3D for a page that is off screen. 10 s while someone is there, 30 s after 2 quiet minutes, nothing after 10.
 const REST = { slow: 120000, stop: 600000 }
-let touched = performance.now(), onScreen = true, resting = false, asked = 0
+let scrolled = 0, touched = performance.now(), onScreen = true, resting = false, asked = 0
 const quiet = () => performance.now() - touched, asleep = () => !!PUB && (!onScreen || document.hidden || quiet() > REST.stop)
 function wake() {
   if (!resting || asleep()) return
@@ -213,7 +213,7 @@ const stir = () => { touched = performance.now(); wake() }
 if (PUB) {
   const WAYS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']
   for (const w of WAYS) addEventListener(w, stir, { passive: true, capture: true })
-  if (parent !== window) try { for (const w of WAYS) parent.addEventListener(w, stir, { passive: true, capture: true }) } catch { }   // in the home page: scrolling it counts
+  if (parent !== window) try { for (const w of WAYS) parent.addEventListener(w, stir, { passive: true, capture: true }); if (PHONE) parent.addEventListener('scroll', () => { scrolled = performance.now() }, { passive: true }) } catch { }   // in the home page: scrolling it counts
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stir() })
   new IntersectionObserver(e => { onScreen = e.at(-1).isIntersecting; wake() }).observe(ren.domElement)
 }
@@ -344,7 +344,8 @@ const SHOWS = [ // what is on the Sphere: a minute of each would be dull, so twe
 function sphere(t) { if (!Number.isFinite(t)) return; SHOWS[Math.floor(t / 12) % SHOWS.length](t % 3600); btx.needsUpdate = true }
 let prev = performance.now(), slow = 0, tick = 0
 function frame(ms) {
-  requestAnimationFrame(frame); if ((TV || EMBED) && ms - prev < 30) return
+  requestAnimationFrame(frame); if ((TV || EMBED) && ms - prev < (PHONE ? 48 : 30)) return
+  if (performance.now() - scrolled < 200) return   // a phone scrolls smoothly only if the view holds still meanwhile
   if (asleep() && slow) { if (!wake.said && onScreen && quiet() > REST.stop) { wake.said = true; resting = true; say('Paused to save your battery. Tap or scroll to carry on.', 0) } return } const dt = Math.min(.2, (ms - prev) / 1000); prev = ms
   if (live) { const want = now() - DELAY; T = Math.abs(want - T) > 4 ? want : T + dt + (want - T) * .02 } else { T = Math.min(T + dt * speed, now() - DELAY); if (T >= now() - DELAY - .1 && speed) goLive() }
   for (const p of planes.values()) { const w = p.w = where(p, T); if (!w) { if (p.o) drop(p); p.sc = null; continue } if (!p.o) { const k = craft[p.h]?.kind || 'other'; p.k = k; p.o = model(k); scene.add(p.o) }
