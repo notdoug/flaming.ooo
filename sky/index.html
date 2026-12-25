@@ -34,6 +34,10 @@ html{border-top-color:#ff3d8b}body,#top h1{font-family:'Courier New',monospace}.
 #book-panel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);z-index:6}#book-panel h2{font-size:15px;margin:0 0 6px}#book-panel ul{list-style:none;margin:8px 0;padding:0}#book-panel li{padding:3px 0}#book-panel li.no{opacity:.5}
 #credit{display:block!important;opacity:.8;pointer-events:auto}#credit a{color:inherit}body.sel #ticker{display:none}
 @media(max-width:700px){#list{display:none}#bar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 24px)}#ticker{bottom:142px;font-size:12px;width:calc(100vw - 24px)}#card{bottom:142px}#credit{font-size:9px;left:8px;right:8px;text-align:center}}
+html:has(body.embed){border:0}body.embed{height:100%}body.embed #top,body.embed #list,body.embed #cam,body.embed #setspot,body.embed #book,body.embed #book-panel{display:none}body.embed{border:0}
+body.embed #bar{left:auto;right:6px;bottom:20px;padding:0;background:none;border:0;box-shadow:none}body.embed #ride{font-size:12px;padding:4px 8px;min-height:28px}
+body.embed #ticker{left:6px;transform:none;bottom:20px;max-width:calc(100% - 140px);width:auto;font-size:11px;padding:5px 8px;text-align:left}body.embed #card{left:6px;top:6px;bottom:auto;width:min(250px,70%);font-size:11px;padding:6px 8px}
+body.embed #credit{display:block!important;font-size:8px;left:4px;right:4px;text-align:center}body.embed .lab{font-size:10px}
 </style></head><body>
 <div id="top" class="p"><h1><a href="../">FLAMING.OOO</a> Sky</h1><div id="clock"></div><div id="sub"></div></div>
 <div id="list" class="p" aria-label="Aircraft"></div>
@@ -46,4 +50,4 @@ html{border-top-color:#ff3d8b}body,#top h1{font-family:'Courier New',monospace}.
 <div id="book-panel" class="p" hidden></div>
 <div id="ticker" class="p" role="status" aria-live="polite" hidden></div>
 <div id="credit">Traffic <a href="https://adsb.fi">adsb.fi</a> / <a href="https://adsb.lol">adsb.lol</a> · Routes <a href="https://www.adsbdb.com">adsbdb</a> · Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Weather <a href="https://open-meteo.com">Open-Meteo</a> · Satellites <a href="https://celestrak.org">CelesTrak</a></div>
-<script>window.SKY={pub:"https://flamingo-api.flamingooo.workers.dev/sky"}</script><script type="module" src="app.js"></script><script type="module" src="public.js"></script></body></html>
+<script>window.SKY={pub:"https://flamingo-api.flamingooo.workers.dev/sky"}</script><script src="../js/holidays.js"></script><script type="module" src="app.js"></script><script type="module" src="public.js"></script></body></html>

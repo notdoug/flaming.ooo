@@ -1,6 +1,7 @@
 // Vegas Sky, the 3D view. One clock T drives everything, so live and replay are the same code. Units: km, y up, north = -z. Doc: README.md
 import * as X from './sky-lib.js'
-const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), TV = Q.has('tv'), PUB = window.SKY?.pub, UP = 2, FT = .0003048, DELAY = PUB ? 30 : 14, V3 = X.Vector3
+import flyers from './flyers.js'
+const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), TV = Q.has('tv'), PUB = window.SKY?.pub, EMBED = Q.has('embed'), UP = 2, FT = .0003048, DELAY = PUB ? 30 : 14, V3 = X.Vector3
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), get = async u => { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.json() }
 const clamp = X.MathUtils.clamp, lerp = X.MathUtils.lerp, rad = Math.PI / 180
 const KIND = { heli: ['#ff8fc0', 'Helicopter'], police: ['#6fb1ff', 'Police helicopter'], mil: ['#9bd06a', 'Military'], jet: ['#ffffff', 'Airliner'], biz: ['#ffd166', 'Private jet'], prop: ['#7fe0d0', 'Small plane'], other: ['#b9bec8', 'Aircraft'] }
@@ -8,8 +9,8 @@ if (TV) document.body.classList.add('tv')
 const say = (t, ms = 5000) => { $('msg').textContent = t; $('msg').hidden = !t; clearTimeout(say.h); if (ms) say.h = setTimeout(() => { $('msg').hidden = true }, ms) }
 
 // ---------- scene ----------
-let ren; try { ren = new X.WebGLRenderer({ antialias: !TV, powerPreference: 'high-performance' }) } catch { say('This browser cannot show 3D graphics.', 0); throw Error('webgl') }
-ren.setPixelRatio(Math.min(devicePixelRatio, TV ? 1 : 2)); document.body.prepend(ren.domElement)
+let ren; try { ren = new X.WebGLRenderer({ antialias: !TV && !EMBED, powerPreference: 'high-performance' }) } catch { say('This browser cannot show 3D graphics.', 0); throw Error('webgl') }
+ren.setPixelRatio(Math.min(devicePixelRatio, TV ? 1 : EMBED ? 1.5 : 2)); document.body.prepend(ren.domElement)
 const scene = new X.Scene(), cam = new X.PerspectiveCamera(50, 1, .01, 900), ctl = new X.OrbitControls(cam, ren.domElement); scene.fog = new X.Fog('#9ab', 40, 190)
 const size = () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }; addEventListener('resize', size); size()
 ctl.enableDamping = true; const hemi = new X.HemisphereLight('#bcd', '#765', 1), sun = new X.DirectionalLight('#fff', 2); scene.add(hemi, sun)
@@ -42,6 +43,7 @@ cityMat.onBeforeCompile = s => { // floors and window bays on every wall; some w
       float near = 1. - smoothstep(.3, .8, max(w.x, w.y)), glass = step(.18, f.x) * step(.3, f.y);
       outgoingLight *= 1. - .28 * mix(.55, glass, near);
       float on = step(.62, fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453));
+      outgoingLight += night * diffuseColor.rgb * .32;
       outgoingLight += night * vec3(1., .72, .4) * .75 * mix(.08, on * glass, near); }
     #include <opaque_fragment>`)
 }
@@ -156,6 +158,10 @@ function trail(p, t, now) {
 }
 const drop = p => { if (p.o) scene.remove(p.o); if (p.tr) { scene.remove(p.tr); p.tr.geometry.dispose() } p.o = p.tr = null }
 
+const fun = flyers(X, scene, { gy, at, cam })
+// embedded in the home page: the page must still scroll, so the view tours by itself and only takes taps
+if (EMBED) { document.body.classList.add('embed'); ctl.enabled = false; ren.domElement.style.touchAction = 'auto' }
+
 // ---------- the clock ----------
 let skew = 0, live = true, T = Date.now() / 1000 - DELAY, speed = 1, busy = false, lastLive = 0, sel = null, mode = 'free'
 const now = () => Date.now() / 1000 + skew
@@ -188,6 +194,8 @@ function camera(ms, dt) {
   if (mode === 'tour') { if (!shot || ms - shot.s > 24000) { let f = SHOTS[shotN++ % SHOTS.length], h = null; if (f === 'f') { h = best()?.h; if (!h) f = SHOTS[0]; else select(h, true) } else select(null, true); shot = { s: ms, f, h } } const t = (ms - shot.s) / 1000, p = shot.h && planes.get(shot.h)?.w; if (shot.h && !p) { shot = null; return }
     const [a, b] = p ? [new V3(p.x + Math.sin(t * .09 + 1) * 1.1, p.y + .45, p.z + Math.cos(t * .09 + 1) * 1.1), new V3(p.x, p.y, p.z)] : shot.f(t), k = 1 - Math.exp(-dt * 1.6); a.y = Math.max(a.y, gy(a.x, a.z) + .15); cam.position.lerp(a, k); ctl.target.lerp(b, k * 1.3 > 1 ? 1 : k * 1.3) }
   if (mode === 'follow' && sel) { const p = planes.get(sel)?.w; if (p) { const v = new V3(p.x, p.y, p.z); off.subVectors(cam.position, ctl.target); if (off.length() > 6) off.setLength(lerp(off.length(), 2.5, 1 - Math.exp(-dt * 2))); ctl.target.lerp(v, 1 - Math.exp(-dt * 5)); cam.position.copy(ctl.target).add(off) } }
+  if (EMBED && !sel) { // in the home page: a slow, close circle round the Strip, so the hotels and flyers can be seen
+    const [x, z] = at(36.114, -115.172), a = ms / 26000, r = cam.aspect < 1.2 ? 3.8 : 3; cam.position.set(x + Math.sin(a) * r, gy(x, z) + 1.7, z + Math.cos(a) * r); ctl.target.set(x, gy(x, z) + .45, z) }
   ctl.update(); if (mode !== 'spot') { const g = gy(cam.position.x, cam.position.z) + .06; if (cam.position.y < g) cam.position.y = g } dome.position.copy(cam.position)
 }
 
@@ -216,7 +224,7 @@ $('ask').onclick = async () => {
   if (r) for (const x of r) craft[x.hex] ??= x; $('shut').onclick = () => { el.hidden = true }; $('shut').focus()
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('what').hidden = true; picking = false; say('') } })
-const ray = new X.Raycaster(); let down = null; ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (mode === 'tour' && !TV) setMode2free() }); const setMode2free = () => { const p = cam.position.clone(), t = ctl.target.clone(); setMode('free'); fly = null; cam.position.copy(p); ctl.target.copy(t) }
+const ray = new X.Raycaster(); let down = null; ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (mode === 'tour' && !TV && !EMBED) setMode2free() }); const setMode2free = () => { const p = cam.position.clone(), t = ctl.target.clone(); setMode('free'); fly = null; cam.position.copy(p); ctl.target.copy(t) }
 ren.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return
   if (picking) { ray.setFromCamera(new X.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = ray.intersectObject(ground)[0]; if (h) { spot = back(h.point.x, h.point.z); try { localStorage.sky_spot = JSON.stringify(spot) } catch { } picking = false; say(''); setMode('spot') } return }
@@ -229,7 +237,8 @@ const proj = (x, y, z) => { pv.set(x, y, z).project(cam); return pv.z < 1 && Mat
 function labels() {
   const used = [], out = [], add = (s, h, cls, dx = 10) => { if (!s || out.length >= labs.length || used.some(u => Math.abs(u[0] - s[0]) < 110 && Math.abs(u[1] - s[1]) < 26)) return; used.push(s); out.push([s, h, cls, dx]) }
   const L = [...planes.values()].filter(p => p.w && p.w.al >= 0).map(p => [p, cam.position.distanceTo(p.o.position)]).sort((a, b) => (b[0].h === sel) - (a[0].h === sel) || a[1] - b[1]); for (const [p] of L) { p.sc = proj(p.w.x, p.w.y, p.w.z); if (out.length < 16) add(p.sc, `${esc(name(p.h, p.w).replace('Las Vegas Metropolitan Police Department', 'Metro Police').slice(0, 24))}<small>${ft(p.w.al).toLocaleString()} ft</small>`, 'lab') }
-  if (mode !== 'follow') for (const [n, la, lo, h] of PLACES) { const [x, z] = at(la, lo); if (cam.position.distanceTo(pv.set(x, gy(x, z), z)) < 48) add(proj(x, gy(x, z) + h, z), n, 'lab place', -20) }
+  for (const [n, v] of fun.labels) if (cam.position.distanceTo(v) < 14) add(proj(v.x, v.y, v.z), n, 'lab place', 8)
+  if (mode !== 'follow' && !EMBED) for (const [n, la, lo, h] of PLACES) { const [x, z] = at(la, lo); if (cam.position.distanceTo(pv.set(x, gy(x, z), z)) < 48) add(proj(x, gy(x, z) + h, z), n, 'lab place', -20) }
   if (mode === 'spot') for (const s of satUp) if (/^ISS|TIANHE|HST|CSS/.test(s.n)) add(proj(s.v.x + cam.position.x, s.v.y + cam.position.y, s.v.z + cam.position.z), /ISS/.test(s.n) ? 'Space Station' : esc(s.n), 'lab')
   labs.forEach((d, i) => { const o = out[i]; if (!o) { d.hidden = true; return } if (d.dataset.h !== o[1]) d.dataset.h = d.innerHTML = o[1]; d.className = o[2]; d.hidden = false; d.style.transform = `translate(${o[0][0] + o[3] | 0}px,${o[0][1] - 8 | 0}px)` })
 }
@@ -238,13 +247,13 @@ function labels() {
 const bx = ballTex.getContext('2d'); function sphere(t) { const g = bx.createLinearGradient(0, 0, 128, 64), h = t * 12 % 360; g.addColorStop(0, `hsl(${h},85%,55%)`); g.addColorStop(.5, `hsl(${(h + 70) % 360},85%,50%)`); g.addColorStop(1, `hsl(${(h + 140) % 360},85%,55%)`); bx.fillStyle = g; bx.fillRect(0, 0, 128, 64); btx.needsUpdate = true }
 let prev = performance.now(), slow = 0, tick = 0
 function frame(ms) {
-  requestAnimationFrame(frame); if (TV && ms - prev < 30) return; const dt = Math.min(.2, (ms - prev) / 1000); prev = ms
+  requestAnimationFrame(frame); if ((TV || EMBED) && ms - prev < 30) return; const dt = Math.min(.2, (ms - prev) / 1000); prev = ms
   if (live) { const want = now() - DELAY; T = Math.abs(want - T) > 4 ? want : T + dt + (want - T) * .02 } else { T = Math.min(T + dt * speed, now() - DELAY); if (T >= now() - DELAY - .1 && speed) goLive() }
   for (const p of planes.values()) { const w = p.w = where(p, T); if (!w) { if (p.o) drop(p); p.sc = null; continue } if (!p.o) { const k = craft[p.h]?.kind || 'other'; p.k = k; p.o = model(k); scene.add(p.o) }
     p.o.position.set(w.x, w.y, w.z); p.o.rotation.set(clamp(w.vr / 6000, -.35, .35), -w.trk * rad, clamp(-w.turn * .12, -.5, .5), 'YXZ'); p.o.scale.setScalar(Math.max(REAL[p.k] * 1.5, cam.position.distanceTo(p.o.position) * (w.al < 0 ? .008 : mode === 'spot' ? .02 : .026) * (p.h === sel ? 1.25 : 1))); if (p.o.userData.rotor) p.o.userData.rotor.rotation.y += dt * 25; p.o.userData.blink.visible = (ms + p.h.charCodeAt(3) * 90) % 1300 < 160 }
-  camera(ms, dt); if (tick++ % 2 === 0) labels(); wheel.rotation.z += dt * .05
+  fun.update(ms); camera(ms, dt); if (tick++ % 2 === 0) labels(); wheel.rotation.z += dt * .05
   if (ms - slow > 500) { slow = ms; paintSky(T); placeSats(T); radarAt(T); sphere(T); clouds.visible = live; for (const p of planes.values()) { if (p.w) trail(p, T, p.w); if (live || p.s.length > 700) { const i = p.s.findIndex(q => q.t > T - 700); if (i > 0) p.s.splice(0, i); else if (i < 0 && live) { drop(p); planes.delete(p.h); if (sel === p.h) select(null) } } } panel(); ensure() }
   ren.render(scene, cam)
 }
-days(); setInterval(days, 3600000); cam.position.set(-18, 16, 30); ctl.target.set(0, 1, 0); if (!PUB) { await loadEnv(); setInterval(loadEnv, 300000) } poll(); setMode(TV || PUB ? 'tour' : ['tour', 'spot'].includes(Q.get('cam')) ? Q.get('cam') : 'free')
-if (!PUB && Q.get('t')) jump(+Q.get('t')); requestAnimationFrame(frame); window.sky = { planes, craft, route, name, look(x, y, z, a, b, c) { setMode("free"); fly = null; cam.position.set(x, y, z); ctl.target.set(a, b, c) }, get T() { return T }, setMode, select, jump, get night() { return night }, get sats() { return satUp.length }, info: () => ren.info.render }
+days(); setInterval(days, 3600000); cam.position.set(-18, 16, 30); ctl.target.set(0, 1, 0); if (!PUB) { await loadEnv(); setInterval(loadEnv, 300000) } poll(); setMode(EMBED ? 'free' : TV || PUB ? 'tour' : ['tour', 'spot'].includes(Q.get('cam')) ? Q.get('cam') : 'free')
+if (!PUB && Q.get('t')) jump(+Q.get('t')); requestAnimationFrame(frame); window.sky = { fun, planes, craft, route, name, look(x, y, z, a, b, c) { setMode("free"); fly = null; cam.position.set(x, y, z); ctl.target.set(a, b, c) }, get T() { return T }, setMode, select, jump, get night() { return night }, get sats() { return satUp.length }, info: () => ren.info.render }

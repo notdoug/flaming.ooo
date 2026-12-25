@@ -44,7 +44,7 @@ const Flock=(()=>{
  let Z=null;
  const skyBottom=()=>$('.sky').getBoundingClientRect().bottom+scrollY;
  function measure(){
-  const col=['.sign','#slot'].map(s=>$(s).getBoundingClientRect()),l=Math.min(col[0].left,col[1].left),r=Math.max(col[0].right,col[1].right);
+  const col=['.sign','#skybox'].map(s=>$(s).getBoundingClientRect()),l=Math.min(col[0].left,col[1].left),r=Math.max(col[0].right,col[1].right);
   const beside=Math.min(l,W()-r)>=170,ground=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ground'))||54;
   const top=beside?Math.max(H()*.46,skyBottom()+60):Math.min(FLOOR()-40,col[1].bottom+scrollY+50);
   Z={beside,sides:[0,1].map(i=>{
@@ -148,22 +148,13 @@ const Flock=(()=>{
  };
  // a shuffled deck, so nothing repeats until everything has had a turn
  const deck=list=>{let d=[];return()=>{if(!d.length)d=list.slice().sort(()=>Math.random()-.5);return d.pop()}};
- const nextDance=deck(Object.keys(DANCES).filter(k=>!['dragon','parade','heart'].includes(k))),nextAct=deck(Object.keys(ACTS).filter(k=>!(small&&k==='switcheroo')).concat('gamble'));
+ const nextDance=deck(Object.keys(DANCES).filter(k=>!['dragon','parade','heart'].includes(k))),nextAct=deck(Object.keys(ACTS).filter(k=>!(small&&k==='switcheroo')));
  let music=true;
  function event(t){
   nextEvent=t+rnd(12000,22000);
   if(music){const k=M&&M.line&&Math.random()<.4?M.line:nextDance();if(startLine(k))music=false;else nextEvent=t+2000;return}
   music=true;const k=nextAct();
-  if(k==='gamble')startGamble();else ACTS[k](birds.filter(movable))}
-
- function startGamble(){
-  if(Slot.busy||Slot.idleFor()<12000)return;
-  const free=birds.filter(b=>(small||b.side===1)&&onGround(b)&&!b.role&&!b.fixed);if(!free.length)return;
-  const b=pickOne(free),r=Slot.el.getBoundingClientRect();
-  const x=Math.min(W()-34,r.right+34),y=Math.min(FLOOR()-(small?0:8),r.bottom+scrollY+(small?54:24));
-  if(birds.some(o=>o!==b&&onGround(o)&&hits(box(b,x,y),box(o,o.x,o.y))))return;
-  b.role='gamble';
-  flyTo(b,x,y,1.4,()=>{b.mode='gamble';b.dir=-1;b.timer=1.6;b.spun=false},50)}
+  ACTS[k](birds.filter(movable))}
 
  // ---- drawing --------------------------------------------------------------
  function leg(el,hx,q,m,up,shift,kick){
@@ -200,9 +191,6 @@ const Flock=(()=>{
     b.x=p.x;b.y=p.y;if(p.dir)b.dir=p.dir;speed=p.speed||0;kick=p.kick||kick;hop=(p.hop||0)*UNIT;dip=p.dip||0;lean2=p.lean||0;flap=!!p.flap;hearts=!!p.heart;
     if(hearts&&Math.random()<dt*.6)FX.heart((b.x+(b.dir>0?40:-40)*UNIT),b.y-135*UNIT-scrollY)}}
   else if(b.mode==='nest'||b.mode==='ornament'){}
-  else if(b.mode==='gamble'){b.timer-=dt;
-   if(!b.spun&&b.timer<.6){b.spun=true;if(!Slot.spin(true))b.timer=0}
-   if(b.timer<=-3){b.role=null;rest(b,'sleep',rnd(12,18))}}
   else{ // idle, sleep, feed, drink
    b.timer-=dt;
    if(b.mode==='idle'&&mouse.x>-900&&Math.hypot(mouse.x-b.x,mouse.y-b.y)<320)b.dir=mouse.x>b.x?1:-1;
@@ -210,13 +198,12 @@ const Flock=(()=>{
 
   const resting=b.mode==='sleep',waking=resting&&b.timer<2.4;
   const legT=(resting&&!waking)||b.hdp>.35?1:0,headT=resting&&!waking&&b.lgp>.7?1:0;
-  const dipping=(b.mode==='feed'||b.mode==='drink')&&b.timer>1||(b.mode==='gamble'&&b.timer<1.1&&b.timer>.3);
+  const dipping=(b.mode==='feed'||b.mode==='drink')&&b.timer>1;
   b.lgp+=clamp(legT-b.lgp,-dt/1.2,dt/1.2);b.hdp+=clamp(headT-b.hdp,-dt/1.6,dt/1.6);
   b.fdp+=clamp((dipping?1:0)-b.fdp,-dt/.8,dt/.8);
   const el=sm(b.lgp),eh=sm(b.hdp);
   let ef=sm(b.fdp);
-  if(b.mode==='gamble')ef*=.45;                                   // just a peck at the lever
-  else if(b.mode==='feed'&&b.fdp>=1)ef-=.05*Math.abs(Math.sin(now/130));  // sweeping the beak
+  if(b.mode==='feed'&&b.fdp>=1)ef-=.05*Math.abs(Math.sin(now/130));  // sweeping the beak
   else if(b.mode==='drink'&&b.fdp>=1)ef-=Math.max(0,Math.sin(now/600))*.35; // sip, then lift
 
   const depth=scaleAt(b,flying?Math.max(b.y,b.f.y1):b.y);
@@ -298,6 +285,6 @@ const Flock=(()=>{
   requestAnimationFrame(step)}
  requestAnimationFrame(step);
 
- return{birds,box,startLine,startGamble,swap,acts:ACTS,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
+ return{birds,box,startLine,swap,acts:ACTS,dances:Object.keys(DANCES),startleAll:()=>{endLine();birds.forEach((b,i)=>setTimeout(()=>startle(b),i*120))}}
 })();
 window.Flock=Flock;
