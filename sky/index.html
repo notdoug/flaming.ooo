@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>What's flying over Vegas? · FLAMING.OOO</title><meta name="description" content="Live planes and helicopters over Las Vegas, in 3D.">
+<!-- >>> theme icon -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23f7a1c4'/%3E%3Cpath transform='translate%284 4%29' d='M3 14l18-9-6 15-3-7zM12 13l9-8' fill='none' stroke='%232b2f36' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- <<< theme icon -->
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;font:14px/1.4 system-ui,sans-serif;background:#10131a}canvas{position:fixed;inset:0;display:block;touch-action:none}
+.p{position:fixed;background:color-mix(in srgb,var(--t-card) 88%,transparent);border:1px solid var(--t-line);border-radius:3px;padding:10px 12px;z-index:3}
+#top{left:12px;top:18px;max-width:270px}#top h1{font-size:17px;margin:0}#clock{font-size:22px;font-variant-numeric:tabular-nums}#sub{color:var(--t-mute);font-size:12px}
+#list{right:12px;top:18px;width:262px;max-height:calc(100dvh - 160px);overflow:auto;padding:4px}#list button{display:flex;width:100%;gap:8px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:7px 8px;cursor:pointer}
+#list button:hover,#list button[aria-current=true]{background:var(--t-chip)}#list b{display:block}#list span span{display:block;color:var(--t-mute);font-size:12px}.dot{flex:none;width:9px;height:9px;border-radius:9px}
+#card{left:12px;bottom:92px;width:290px}#card h2{font-size:15px;margin:0 24px 4px 0}#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0}#card dt{color:var(--t-mute)}#card dd{margin:0}#x{position:absolute;right:4px;top:4px;border:0;background:none}
+#bar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bar input[type=range]{flex:1 1 180px;min-width:120px;accent-color:var(--t-acc)}
+.p button,.p select{font:inherit;color:inherit;border:1px solid var(--t-line);background:var(--t-card);padding:6px 10px;cursor:pointer;min-height:34px}
+.lab{position:fixed;left:0;top:0;pointer-events:none;font:12px/1.25 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;z-index:2}.lab small{opacity:.8;display:block}.lab.place{color:#ffd0e2;opacity:.85}
+#what{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);max-height:80dvh;overflow:auto;z-index:5}#what ol{padding-left:20px;margin:8px 0}#what li{margin:0 0 8px}#what h2{font-size:16px;margin:0 0 4px}
+#msg{left:50%;top:18px;transform:translateX(-50%);z-index:4}#credit{position:fixed;right:12px;bottom:0;font-size:10px;color:#cfd3da;opacity:.65;z-index:2}[hidden]{display:none!important}
+body.tv #bar,body.tv #card #x,body.tv #credit{display:none}body.tv{cursor:none}body.tv #top,body.tv #list,body.tv #card{font-size:19px}body.tv #clock{font-size:40px}body.tv #list{width:350px}body.tv #sub,body.tv #list span span{font-size:16px}body.tv .lab{font-size:17px}body.tv #card{bottom:16px;width:390px}
+@media(max-width:700px){#list{top:auto;bottom:200px;width:210px;max-height:30dvh}#top{max-width:56vw}#card{bottom:200px;width:calc(100vw - 24px);z-index:4}#credit{display:none}body.sel #list{display:none}}
+/* >>> theme (theme/apply.py) */
+:root{color-scheme:dark;--t-page:#2b2f36;--t-card:#353a43;--t-line:#4a505b;--t-text:#eef0f3;--t-text2:#d3d7de;--t-mute:#b4bac4;--t-acc:#f7a1c4;--t-on:#2b0f1c;--t-chip:#454b56}
+:root{--bg:var(--t-page);--page:var(--t-page);--card:var(--t-card);--line:var(--t-line);--bd:var(--t-line);--ink:var(--t-text);--fg:var(--t-text);--text:var(--t-text);--text2:var(--t-text2);--mute:var(--t-mute);--mut:var(--t-mute);--muted:var(--t-mute);--acc:var(--t-acc);--accent:var(--t-acc);--ac:var(--t-acc);--on:var(--t-acc);--chip:var(--t-chip)}
+html{border-top:6px solid #f7a1c4;background:var(--t-page)}
+body{color:var(--t-text)}
+h1,h2,h3{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+h1,h1 a{letter-spacing:0}
+a{text-underline-offset:2px}
+.tabs button,nav button,.card,.tile,.c,.grid a,input,select,textarea,button,.btn,.chip,.pill,.ch,.ch.hi,table,dialog,#alert,.row,.sum div,.bar i,#toast,#msg,form.add{border-radius:3px}
+button[aria-pressed=true],#sites button[aria-pressed=true],.tabs button.on,nav button.on,button.p,button.pri,button.primary{background:var(--t-acc);border-color:var(--t-acc);color:var(--t-on)}
+/* <<< theme */
+:root{--t-card:#12062e;--t-line:#7b2ff7;--t-acc:#ff3d8b;--t-mute:#9ff;--t-chip:#2a1060;--t-page:#08021a}
+html{border-top-color:#ff3d8b}body,#top h1{font-family:'Courier New',monospace}.p{box-shadow:0 0 14px #0ff3}#top h1 a{color:#ff9fd0;text-decoration:none}
+#live,#day,#time,#speed,#ask{display:none}#bar{justify-content:center}#ride{background:#ff3d8b!important;border-color:#ff3d8b!important;color:#fff!important}
+#ticker{left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);max-width:min(520px,calc(100vw - 24px));text-align:center;color:#ffd54a;z-index:2;pointer-events:none}
+#book-panel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);z-index:6}#book-panel h2{font-size:15px;margin:0 0 6px}#book-panel ul{list-style:none;margin:8px 0;padding:0}#book-panel li{padding:3px 0}#book-panel li.no{opacity:.5}
+#credit{display:block!important;opacity:.8;pointer-events:auto}#credit a{color:inherit}body.sel #ticker{display:none}
+@media(max-width:700px){#list{display:none}#bar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 24px)}#ticker{bottom:142px;font-size:12px;width:calc(100vw - 24px)}#card{bottom:142px}#credit{font-size:9px;left:8px;right:8px;text-align:center}}
+</style></head><body>
+<div id="top" class="p"><h1><a href="../">FLAMING.OOO</a> Sky</h1><div id="clock"></div><div id="sub"></div></div>
+<div id="list" class="p" aria-label="Aircraft"></div>
+<div id="card" class="p" hidden></div>
+<div id="bar" class="p">
+<button id="ride">🦩 Ride along</button><button id="book" aria-expanded="false">Spotted 0/6</button>
+<button id="live" aria-pressed="true">Live</button><select id="day" aria-label="Day"></select><input id="time" type="range" min="0" max="1440" step="1" value="1440" aria-label="Time of day"><select id="speed" aria-label="Playback speed"><option value="0">Pause<option value="1" selected>1×<option value="10">10×<option value="60">60×</select>
+<select id="cam" aria-label="Camera"><option value="free">Free camera<option value="tour">Tour<option value="follow">Follow<option value="spot">From my spot</select><button id="setspot">Set my spot</button><button id="ask">What was that?</button></div>
+<div id="what" class="p" role="dialog" aria-label="What was that?" hidden></div><div id="msg" class="p" role="status" hidden></div>
+<div id="book-panel" class="p" hidden></div>
+<div id="ticker" class="p" role="status" aria-live="polite" hidden></div>
+<div id="credit">Traffic <a href="https://adsb.fi">adsb.fi</a> / <a href="https://adsb.lol">adsb.lol</a> · Routes <a href="https://www.adsbdb.com">adsbdb</a> · Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Weather <a href="https://open-meteo.com">Open-Meteo</a> · Satellites <a href="https://celestrak.org">CelesTrak</a></div>
+<script>window.SKY={pub:"https://flamingo-api.flamingooo.workers.dev/sky"}</script><script type="module" src="app.js"></script><script type="module" src="public.js"></script></body></html>
