@@ -29,33 +29,36 @@ const HATS = {
   hanukkah: L('M0-26V-20', '#ffd54a', 3) + P('M-10-20H10V-8L0 0L-10-8Z', '#4a8fff', 'stroke="#fff" stroke-width="1.5"') + L('M-4-17H3V-10H-4M3-17V-10', '#fff', 2),
 };
 
+const VB = '0 -18 130 86';
+// a drawing for Art.mount: still parts get light on them, .live parts (rotor, tail, bulbs) keep moving
 function chopper(t) {
-  const trim = t && t.bulbs ? t.bulbs : ['#ff4fa0'];
-  const lights = t && !t.quiet
-    ? [[18, 33], [28, 34], [38, 35], [50, 44], [60, 50], [72, 52], [84, 51], [96, 46]]
-        .map(([x, y], i) => `<circle class="hl-bulb" style="animation-delay:-${i * .17}s" cx="${x}" cy="${y}" r="2.8" fill="${trim[i % trim.length]}"/>`).join('') : '';
-  return '<svg viewBox="0 -18 130 86">'
-    + L('M52 58H98Q104 58 107 53M62 50L58 58M86 50L90 58', '#6ff', 2.5)
-    + P('M52 27L8 30V35L52 43Z', '#2a1b55', 'stroke="#6ff" stroke-width="1.5"') + P('M6 33L2 16H11L18 32Z', trim[0])
-    + P('M44 36Q46 21 72 21Q106 23 108 40Q106 52 80 52H62Q46 50 44 36Z', '#2a1b55', 'stroke="#6ff" stroke-width="2"')
-    + P('M84 24Q103 28 105 40H84Z', '#cfe9ff') + L('M47 40H82', trim[0], 5) + lights
-    + L('M72 22V13', '#9ff', 4)
-    + '<g class="hl-rotor">' + L('M22 13H122', '#dff', 3) + '</g>'
-    + '<g class="hl-tail">' + L('M10 22V44M-1 33H21', '#dff', 2) + '</g>'
+  const trim = (t && t.bulbs ? t.bulbs : ['#ff4fa0']).map(c => c.length === 4 ? '#' + [1, 2, 3].map(i => c[i] + c[i]).join('') : c), quiet = t && t.quiet;
+  const lights = t && !quiet
+    ? [[18, 33], [28, 34], [38, 35], [50, 45], [60, 50], [72, 52], [84, 51], [96, 47]]
+        .map(([x, y], i) => `<g class="live hl-bulb" style="animation-delay:-${i * .17}s">${C(x, y, 4.6, trim[i % trim.length] + '55')}${C(x, y, 2.2, trim[i % trim.length])}${C(x - .6, y - .7, .7, '#fff')}</g>`).join('') : '';
+  const bubble = 'M80 23Q102 25 108 41Q104 47 96 49H80Q77 36 80 23Z';
+  return L('M50 60H100Q107 60 109 54', '#aeb6c6', 3) + L('M62 50L58 60M88 50L93 60', '#7c8598', 2.4)
+    + P('M54 25L8 29.500V35L54 44Z', '#3a2378') + L('M12 31.500L52 28', '#ffffff55', 1.2) + P('M4 35L0 15H10L19 32Z', trim[0]) + P('M10 35L4 44H12L20 36Z', trim[0])
+    + P('M42 36Q45 20 70 20Q104 22 108 41Q105 52 80 53H62Q45 50 42 36Z', '#3a2378') + P('M43 39Q60 45 80 43V48Q58 50 45 43Z', trim[0])
+    + P('M55 27H72V38H54Z', '#120d26') + P('M55 27H72V38H54Z', 'url(#glass)') + L('M76 23V51', '#0005', 1)
+    + P(bubble, '#120d26') + `§88,51,.13,${quiet ? '-' : 'auto'},79:22:28:27§` + P(bubble, 'url(#glass)', 'stroke="#d7dce6" stroke-width="1"')
+    + P('M60 20Q62 14 72 14Q84 14 86 21Z', '#54389c') + L('M72 16V11', '#c3cad3', 4)
+    + `<g class="live"><ellipse cx="72" cy="11" rx="52" ry="3.600" fill="#dfeaff" opacity=".2"/><g class="hl-rotor">${L('M20 11H124', '#eef4ff', 2.2)}</g></g>`
+    + `<g class="live"><circle cx="10" cy="32" r="12" fill="#dfeaff" opacity=".18"/><g class="hl-tail">${L('M10 21V43M-1 32H21', '#eef4ff', 1.6)}</g></g>`
     + (t && HATS[t.key] ? `<g transform="translate(72 12)">${HATS[t.key]}</g>` : '')
-    + (t && t.key === 'christmas' ? C(109, 40, 4.5, '#ff2a1f') : '')
-    + '</svg>';
+    + lights + `<g class="live hl-bulb">${C(4, 14, 3.5, '#ff2a1f66')}${C(4, 14, 1.6, '#ff5a4a')}</g>`
+    + (t && t.key === 'christmas' ? '<g class="twinkle">' + C(110, 42, 8, '#ff2a1f55') + C(110, 42, 4.2, '#ff2a1f') + C(108.8, 40.6, 1.3, '#fff') + '</g>' : '');
 }
+if (window.RIDES) RIDES.HELI = t => [VB, chopper(t)];
 
 const css = document.createElement('style');
 css.textContent = `#choppers{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}
 .hl-pack{position:absolute;left:0;top:0;will-change:transform}
 .hl-one{position:absolute;width:104px;animation:hl-bob 2.4s ease-in-out infinite alternate}
-.hl-one svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 0 6px #ff4fa0aa)}
-.hl-left svg{transform:scaleX(-1)}
-.hl-upside svg{transform:scaleY(-1)}.hl-left.hl-upside svg{transform:scale(-1)}
-.hl-rotor{transform-origin:72px 13px;animation:hl-rotor .16s linear infinite}
-.hl-tail{transform-origin:10px 33px;animation:hl-spin .25s linear infinite}
+.hl-left>svg{transform:scaleX(-1)}
+.hl-upside>svg{transform:scaleY(-1)}.hl-left.hl-upside>svg{transform:scale(-1)}
+.hl-rotor{transform-origin:72px 11px;animation:hl-rotor .16s linear infinite}
+.hl-tail{transform-origin:10px 32px;animation:hl-spin .25s linear infinite}
 .hl-bulb{animation:hl-blink 1.1s steps(2,jump-none) infinite}
 @keyframes hl-bob{from{translate:0 -5px;rotate:-1.5deg}to{translate:0 6px;rotate:2.5deg}}
 @keyframes hl-rotor{50%{transform:scaleX(.12)}}
@@ -69,12 +72,12 @@ document.body.appendChild(air);
 
 // a quiet day leads: then only its own flag flies
 const themes = HOL.main ? (HOL.main.quiet ? [HOL.main] : [HOL.main, ...HOL.extras.filter(t => !t.quiet)]) : [];
-function launch() {
+async function launch() {
   const size = Math.random() < .1 ? 1 : Math.random() < .5 ? 2 : 3;   // nearly always a pack
   const right = Math.random() < .5;
   const scale = innerWidth < 600 ? .6 : rnd(.75, 1);
   const width = size * 105;
-  const pack = document.createElement('div');
+  const pack = document.createElement('div'), ready = [];
   pack.className = 'hl-pack';
   for (let i = 0; i < size; i++) {   // the leader is in front; the others hang back, above and below
     const t = themes.length ? themes[i % themes.length] : null;
@@ -82,12 +85,15 @@ function launch() {
     const one = document.createElement('div');
     one.className = 'hl-one' + (right ? '' : ' hl-left') + (t && t.key === 'aprilfools' ? ' hl-upside' : '');
     one.style.cssText = `left:${right ? width - 105 - back : back}px;top:${y}px;animation-delay:-${rnd(0, 2.4)}s`;
-    one.innerHTML = chopper(t);
+    ready.push(Art.mount(one, VB, chopper(t), {flip: !right}));
     pack.appendChild(one);
   }
   pack.style.width = width + 'px';
   pack.style.transformOrigin = '0 0';
+  pack.style.visibility = 'hidden';
   air.appendChild(pack);
+  try { await Promise.all(ready); } catch (e) { return pack.remove(); }
+  pack.style.visibility = '';
   const y0 = rnd(.08, .6) * innerHeight, y1 = y0 + rnd(-.15, .15) * innerHeight;
   const off = width * scale + 60;
   const x0 = right ? -off : innerWidth + 60, x1 = right ? innerWidth + 60 : -off;

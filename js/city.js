@@ -24,12 +24,18 @@ const City=(()=>{
  const eye=svgEl('g',{'clip-path':'url(#dome)'},sky);
  svgEl('path',{d:DOME,fill:'#1a0a40'},eye);
  const open=svgEl('g',{},eye);
- svgEl('ellipse',{cx:1236,cy:205,rx:43,ry:25,fill:'#f4f8ff'},open);
+ const grad=(id,stops,o)=>{const e=svgEl('radialGradient',Object.assign({id},o),sky);stops.forEach(([a,c,k])=>svgEl('stop',{offset:a,'stop-color':c,'stop-opacity':k===undefined?1:k},e))};
+ grad('eyeball',[[0,'#ffffff'],[.62,'#eaf1ff'],[.86,'#b9c3e6'],[1,'#6f6aa8']]);grad('irisShade',[[0,'#000',.0],[.45,'#fff',.35],[.7,'#fff',.0],[.88,'#000',.25],[1,'#000',.8]]);grad('lidShade',[[0,'#c79aff'],[.7,'#6d36b8'],[1,'#2a1060']],{cy:.75});
+ svgEl('ellipse',{cx:1236,cy:205,rx:43,ry:25,fill:'url(#eyeball)'},open);
+ for(const d of['M1194 204Q1203 200 1212 203M1202 201L1206 197','M1278 206Q1269 210 1261 206M1270 209L1266 213'])svgEl('path',{d,fill:'none',stroke:'#e0567a','stroke-width':.8,opacity:.5},open);
  const iris=svgEl('g',{},open);
- const ic=svgEl('circle',{cx:1236,cy:205,r:17,fill:'#2aa8ff',stroke:'#0b3f8a','stroke-width':3},iris);
+ const ic=svgEl('circle',{cx:1236,cy:205,r:18,fill:'#2aa8ff'},iris);
+ for(let i=0;i<44;i++){const a=i*.1428,r=15+(i%3);svgEl('path',{d:'M'+(1236+Math.cos(a)*8)+' '+(205+Math.sin(a)*8)+'L'+(1236+Math.cos(a+.05)*r)+' '+(205+Math.sin(a+.05)*r),stroke:i%2?'#fff':'#041a3a','stroke-width':.8,opacity:i%2?.4:.35},iris)}
+ svgEl('circle',{cx:1236,cy:205,r:18,fill:'url(#irisShade)'},iris);
  svgEl('circle',{cx:1236,cy:205,r:8,fill:'#05010f'},iris);
- svgEl('circle',{cx:1241,cy:199,r:3.5,fill:'#fff'},iris);
- const lid=svgEl('path',{d:'M1193 205Q1236 222 1279 205',fill:'none',stroke:'#c9a0ff','stroke-width':3,opacity:0},eye);
+ svgEl('ellipse',{cx:1241,cy:198,rx:4.4,ry:3.2,fill:'#fff'},iris);svgEl('circle',{cx:1230,cy:212,r:1.7,fill:'#fff',opacity:.7},iris);
+ svgEl('path',{d:'M1193 205A43 25 0 0 1 1279 205Q1236 186 1193 205Z',fill:'#1a0a40',opacity:.35},open);
+ const lid=svgEl('g',{opacity:0},eye);svgEl('ellipse',{cx:1236,cy:205,rx:44,ry:26,fill:'url(#lidShade)'},lid);svgEl('path',{d:'M1193 207Q1236 228 1279 207M1204 214l-4 6M1220 219l-2 7M1236 221v7M1252 219l2 7M1268 214l4 6',fill:'none',stroke:'#1a0a40','stroke-width':2.2,'stroke-linecap':'round'},lid);
  svgEl('path',{d:DOME,fill:'none',stroke:'#9cf','stroke-opacity':.6,'stroke-width':2},eye);
  let shut=false,colors=['#2aa8ff','#ff4fa0','#7dffc4','#ffd54a'],ci=0;
  function wink(ms){if(shut)return;shut=true;open.style.transform='scaleY(.04)';lid.setAttribute('opacity',1);
@@ -70,20 +76,28 @@ const City=(()=>{
    car.setAttribute('y',y)},()=>dropping=false)});
 
  // fountains
- const jets=Array.from({length:17},(_,i)=>svgEl('path',{fill:'none',stroke:'#cfefff','stroke-width':2,'stroke-linecap':'round',opacity:.75},sky));
- let dance=0;
- if(HOL.main&&HOL.main.water)jets.forEach(j=>j.setAttribute('stroke',HOL.main.water));
- function water(now){const on=now<dance;
-  jets.forEach((j,i)=>{const x=784+i*7.6,h=on?14+44*Math.abs(Math.sin(now/300+i*.55))*(1-.35*Math.abs(Math.sin(now/900))):5+2*Math.sin(now/500+i),
-   sway=on?Math.sin(now/420+i*.3)*14:0;
-   j.setAttribute('d','M'+x+' 240Q'+(x+sway*.3)+' '+(240-h)+' '+(x+sway)+' '+(240-h*.82))});
-  if(on||!calm)requestAnimationFrame(water)}
+ const wet=(HOL.main&&HOL.main.water)||'#cfefff',wg=svgEl('linearGradient',{id:'water',gradientUnits:'userSpaceOnUse',x1:0,y1:180,x2:0,y2:240},sky);
+ [[0,'#fff',.95],[.5,wet,.8],[1,wet,.35]].forEach(([o,c,k])=>svgEl('stop',{offset:o,'stop-color':c,'stop-opacity':k},wg));
+ const mist=svgEl('radialGradient',{id:'mist'},sky);svgEl('stop',{offset:0,'stop-color':wet,'stop-opacity':.5},mist);svgEl('stop',{offset:1,'stop-color':wet,'stop-opacity':0},mist);
+ const fog=svgEl('ellipse',{cx:845,cy:238,rx:76,ry:9,fill:'url(#mist)'},sky);
+ const jets=Array.from({length:17},()=>svgEl('path',{fill:'url(#water)'},sky)),drops=svgEl('path',{fill:'none',stroke:'#fff','stroke-width':1.5,'stroke-linecap':'round',opacity:.8},sky);
+ let dance=0,power=0,wl=0;
+ // each jet is a sheet of water: thin at the nozzle, breaking into a plume at the top, with drops coming off it
+ function water(now){const on=now<dance;power=clamp(power+(on?1:-1)*Math.min(.05,(now-wl)/1000)*1.6,0,1);wl=now;let d='';
+  jets.forEach((j,i)=>{const x=784+i*7.6,big=14+46*Math.abs(Math.sin(now/300+i*.55))*(1-.35*Math.abs(Math.sin(now/900))),h=lerp(5+2*Math.sin(now/500+i),big,power),sway=power*Math.sin(now/420+i*.3)*14,
+    X=x+sway,y=240-h,w=1.3+h*.055,f=(v=>v.toFixed(1));
+   j.setAttribute('d','M'+f(x-.7)+' 240Q'+f(x+sway*.25-w*.5)+' '+f(240-h*.6)+' '+f(X-w)+' '+f(y+h*.16)+'Q'+f(X-w*.6)+' '+f(y-1)+' '+f(X)+' '+f(y)+'Q'+f(X+w*.9)+' '+f(y)+' '+f(X+w*1.5)+' '+f(y+h*.3)+'Q'+f(X+w*.4)+' '+f(y+h*.2)+' '+f(x+sway*.3+w*.4)+' '+f(240-h*.45)+'L'+f(x+.7)+' 240Z');
+   for(let k=0;k<3&&h>12;k++){const u=(now/900+i*.37+k/3)%1;d+='M'+f(X+w+u*(5+k*3)*(i%2?1:-1))+' '+f(y+u*u*h*.9)+'v.1'}});
+  drops.setAttribute('d',d);fog.setAttribute('ry',f1(7+power*15));fog.setAttribute('opacity',f1(.35+power*.6));
+  if(on||power>0||!calm)requestAnimationFrame(water)}
+ const f1=v=>v.toFixed(1);
  requestAnimationFrame(water);
  hit(780,182,124,58,'Start the fountain show',()=>{dance=performance.now()+9000;if(calm)requestAnimationFrame(water)});
 
  // searchlights from the pyramid
  const beams=svgEl('g',{opacity:0,style:'transition:opacity .5s;pointer-events:none'},sky);
- const bl=[0,1,2].map(i=>svgEl('path',{d:'M241 168L215 -60H271L245 168Z',fill:['#fff','#6ff','#ff9fd0'][i],opacity:.28},beams));
+ const bl=[0,1,2].map(i=>{const c=['#ffffff','#7ff4ff','#ff9fd0'][i],lg=svgEl('linearGradient',{id:'ray'+i,x1:0,y1:1,x2:0,y2:0},beams);[[0,.85],[.3,.4],[1,0]].forEach(([o,k])=>svgEl('stop',{offset:o,'stop-color':c,'stop-opacity':k},lg));
+  const r=svgEl('g',{},beams);[[34,.3],[22,.4],[9,.6]].forEach(([w,o])=>svgEl('path',{d:'M241.500 168L'+(243-w)+' -70H'+(243+w)+'L244.500 168Z',fill:'url(#ray'+i+')',opacity:o},r));return r});
  let sweep=0;
  function swing(now){bl.forEach((b,i)=>b.setAttribute('transform','rotate('+(Math.sin(now/(700+i*230)+i*2)*55).toFixed(1)+' 243 168)'));
   if(now<sweep)requestAnimationFrame(swing);else beams.setAttribute('opacity',0)}
@@ -117,9 +131,9 @@ const City=(()=>{
  let ad=0;
  // one flyer at a time, and none while the tab is hidden: flights don't move there, so they'd all set off stacked
  function plane(){if(document.hidden||document.querySelector('.plane'))return;const p=document.createElement('div');p.className='plane';
-  p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><svg viewBox="0 0 64 28" width="52"><path d="M4 14Q10 8 40 9Q60 10 62 15Q56 20 36 20L12 19Z" fill="#eee"/><path d="M8 13L2 2H10L20 12Z" fill="#d81e3a"/><path d="M28 16L18 27H28L44 17Z" fill="#1f4fa8"/><circle cx="50" cy="13" r="2" fill="#1f4fa8"/></svg>';
-  const towed=HOL.main&&RIDES.SKY[HOL.main.key];
-  if(towed){const[w,vb,art]=towed;p.classList.add('seasonal');p.querySelector('svg').outerHTML='<svg class="flyer" style="--w:'+w+'px" viewBox="'+vb+'" overflow="visible">'+art+'</svg>'}
+  p.innerHTML='<span>'+ADS[ad++%ADS.length]+'</span><i></i><div class=flyer></div>';
+  const[w,vb,art,odd]=(HOL.main&&RIDES.SKY[HOL.main.key])||RIDES.PLANE,f=p.querySelector('.flyer');if(HOL.main)p.classList.add('seasonal');if(odd)p.classList.add(odd);f.style.setProperty('--w',w+'px');
+  p.style.animationPlayState='paused';p.style.visibility='hidden';Art.mount(f,vb,art).then(()=>{p.style.animationPlayState=p.style.visibility=''}).catch(()=>p.remove());
   document.body.appendChild(p);p.addEventListener('animationend',e=>{if(e.target===p)p.remove()})}
  if(!calm){setTimeout(plane,HOL.main?1500:5000);setInterval(plane,HOL.main?30000:47000);setInterval(()=>phase==='night'&&Math.random()<.8&&shootingStar(),9000);
   setInterval(()=>!QUIET&&phase!=='day'&&!document.hidden&&Math.random()<.6&&fireworks(3),31000);
@@ -129,18 +143,13 @@ const City=(()=>{
  if(HOL.has('newyear')&&!calm)setInterval(()=>{const n=HOL.nevada();if(n.month===1&&n.day===1&&n.hour===0&&n.minute<10&&!document.hidden){fireworks(5);FX.chips()}},2500);
 
  // ---- street traffic -------------------------------------------------------------
- const wheels=(a,b)=>[a,b].map(x=>'<circle cx="'+x+'" cy="34" r="7" fill="#0b0420" stroke="#6ff" stroke-width="2"/><circle cx="'+x+'" cy="34" r="2" fill="#fff"/>').join('');
- const bird='<path d="M46 20C38 14 42 3 50 5c5 1 5 7 0 8" stroke="#ff7aa2" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M49 9l6 5-7 1z" fill="#222"/><ellipse cx="44" cy="22" rx="10" ry="7" fill="#ff7aa2"/>';
- const CARS=[
-  [110,bird+'<path d="M2 24L12 20H38L40 24H60L68 13L71 14L65 24L104 26L108 33H2Z" fill="#ff4fa0" stroke="#ffd9ea" stroke-width="1.5"/><path d="M2 24L0 16L12 24" fill="#ff4fa0"/>'+wheels(24,86)],
-  [170,'<path d="M2 32V18L14 10H138L152 20L166 23L168 32Z" fill="#f4f0ff" stroke="#6ff" stroke-width="1.5"/>'+[18,42,66,90,114].map(x=>'<rect x="'+x+'" y="14" width="19" height="8" rx="2" fill="#2a1b55"/>').join('')+wheels(28,142)],
-  [100,'<path d="M2 32V22L18 20L30 9H66L80 20L97 23V32Z" fill="#ffd54a" stroke="#fff" stroke-width="1.5"/><path d="M33 13H47V20H25ZM51 13H64L74 20H51Z" fill="#2a1b55"/><rect x="40" y="3" width="18" height="6" fill="#fff"/>'+wheels(23,77)]];
  const rides=HOL.main&&RIDES.STREET[HOL.main.key];
  let ci2=0;
  function drive(){const st=$('#street');if(st.children.length||document.hidden)return;
-  const list=rides||CARS,[w,art]=list[ci2++%list.length],back=Math.random()<.5,c=document.createElement('div');
+  const list=rides||RIDES.CARS,[w,art,odd]=list[ci2++%list.length],back=Math.random()<.5,c=document.createElement('div');
   c.className='car'+(back?' back':'');c.style.setProperty('--w',w);
-  c.innerHTML='<svg viewBox="0 0 '+w+' '+(rides?60:42)+'" overflow="visible">'+art+'</svg>';if(rides)c.classList.add('seasonal');c.querySelector('svg').addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});
+  c.classList.add('seasonal');if(odd)c.classList.add(odd);const b=c.appendChild(document.createElement('div'));b.className='body';b.addEventListener('pointerdown',()=>{Sound.honk();c.classList.add('honk')});
+  c.style.animationPlayState='paused';c.style.visibility='hidden';Art.mount(b,'0 0 '+w+' 60',art,{flip:back!==(odd==='reverse')}).then(()=>{c.style.animationPlayState=c.style.visibility=''}).catch(()=>c.remove());
   st.appendChild(c);c.addEventListener('animationend',e=>{if(e.target===c)c.remove()})}
  function placeStreet(){$('#street').style.top=(sky.getBoundingClientRect().bottom+scrollY-4)+'px'}
  addEventListener('resize',placeStreet);placeStreet();

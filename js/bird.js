@@ -72,7 +72,7 @@ const Bird=(()=>{
   for(let i=0;i<WN;i++){const u=i/WN,f=(Math.sin(beat-u*lag)*1.02+.12)*(1-.12*u),up=Math.sin(f),out=Math.cos(f),
     vx=-(.3+.45*u)*out*ds,vy=(-up+(near?.2:-.16)*out)*ds,n=Math.hypot(vx,vy)||1,ch=(.72+.12*out);
    g.setTransform(m.a*vx/ds+m.c*vy/ds,m.b*vx/ds+m.d*vy/ds,-m.a*ch-m.c*.06,-m.b*ch-m.d*.06,m.a*px+m.c*py+m.e,m.b*px+m.d*py+m.f);
-   const ov=Math.min(.9,.35+.25*ds/n),w=r[2]*src/WN,i0=Math.max(0,i-ov),i1=Math.min(WN-.1,i+1+ov);g.drawImage(s,r[0]+i0*w,r[1],(i1-i0)*w,r[3],(i0-i)*ds,-r[3]/A*K*.59,(i1-i0)*ds,r[3]/A*K*1.18);
+   const ov=Math.min(.9,.35+.25*ds/n),w=r[2]*src/WN,i0=Math.max(0,i-ov),i1=Math.min(WN-.4,i+1+ov);g.drawImage(s,r[0]+i0*w,r[1],(i1-i0)*w,r[3],(i0-i)*ds,-r[3]/A*K*.59,(i1-i0)*ds,r[3]/A*K*1.18);
    px+=vx;py+=vy}
   g.globalAlpha=al;g.setTransform(m)}
 

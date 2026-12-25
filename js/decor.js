@@ -164,26 +164,30 @@
  const c=document.createElement('canvas');c.id='weather';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const g=c.getContext('2d');
  let W,Hh;const size=()=>{const r=devicePixelRatio||1;W=innerWidth;Hh=innerHeight;c.width=W*r;c.height=Hh*r;g.setTransform(r,0,0,r,0,0)};size();addEventListener('resize',size);
  const colors={confetti:M.colors||['#ffd54a','#ff4fa0','#6ff','#7dffc4'],hearts:['#ff2e83','#ff9fc4','#d81e3a'],beads:['#8a2be2','#1aa35a','#ffc400'],petals:M.key==='lunar'?['#ffb3c8','#ff5f8a']:['#ffc0d4','#ff7aa2','#fff'],leaves:['#d8701f','#b83a1f','#e8b02a'],clovers:['#2fd06a','#1a8a4a'],snow:['#fff'],sparkle:['#fff','#9fd4ff','#ffe9a8'],bats:['#0b0410'],bubbles:['#fff1d6','#ffffff','#bff3e6']}[kind];
- const count=Math.round({snow:170,confetti:80,hearts:26,beads:44,petals:44,leaves:30,clovers:26,sparkle:50,bats:9,bubbles:46}[kind]*(small?.5:1));
+ const count=Math.round({snow:190,confetti:90,hearts:28,beads:46,petals:50,leaves:34,clovers:28,sparkle:56,bats:10,bubbles:46}[kind]*(small?.5:1));
  const up=kind==='hearts'||kind==='bubbles';
- const make=(anywhere)=>({x:rnd(0,W),y:kind==='bats'?rnd(30,Hh*.45):anywhere?rnd(0,Hh):up?Hh+20:-20,r:kind==='snow'?rnd(1,3.4):rnd(4,8),v:kind==='snow'?rnd(25,70):kind==='bats'?rnd(60,130)*(Math.random()<.5?-1:1):kind==='sparkle'?rnd(6,16):rnd(35,85),p:rnd(0,6.3),color:pickOne(colors)});
- const parts=Array.from({length:count},()=>make(true));
+ // z is how near it is: near things are bigger, faster and, for snow, out of focus
+ const make=anywhere=>{const z=Math.pow(Math.random(),kind==='snow'?2.2:1.3),color=pickOne(colors),big=kind==='snow'&&z>.2&&z<.8&&Math.random()<.3;
+  return{z,x:rnd(0,W),y:kind==='bats'?rnd(30,Hh*.45):anywhere?rnd(0,Hh):up?Hh+20:-20,v:(kind==='bats'?rnd(60,130)*(Math.random()<.5?-1:1):kind==='sparkle'?rnd(6,16):rnd(28,48))*(.6+z*1.1),p:rnd(0,6.3),q:rnd(.6,1.5),
+   r:{snow:big?5+z*5:1.6+z*7,confetti:5+z*5,hearts:7+z*9,beads:4+z*5,petals:6+z*7,leaves:8+z*9,clovers:7+z*8,sparkle:5+z*9,bats:14+z*14,bubbles:5+z*14}[kind],
+   a:kind==='snow'&&!big?z>.8?.5:.92:1,s:Art.sprite(big?'flake':kind,color)}};
+ const parts=Array.from({length:count},()=>make(true)).sort((a,b)=>a.z-b.z),D=()=>devicePixelRatio||1;
  let t0=performance.now();
- function draw(p,t){g.save();g.translate(p.x,p.y);g.fillStyle=g.strokeStyle=p.color;const r=p.r;
-  if(kind==='snow'){g.beginPath();g.arc(0,0,r,0,7);g.fill()}
-  else if(kind==='confetti'){g.rotate(p.p+t*2);g.scale(1,Math.abs(Math.cos(t*3+p.p)));g.fillRect(-r*.7,-r*.45,r*1.4,r*.9)}
-  else if(kind==='hearts'){g.beginPath();g.moveTo(0,r);g.bezierCurveTo(-r*1.8,-r*.3,-r*.6,-r*1.5,0,-r*.4);g.bezierCurveTo(r*.6,-r*1.5,r*1.8,-r*.3,0,r);g.fill()}
-  else if(kind==='bubbles'){g.globalAlpha=.7;g.lineWidth=1.4;g.beginPath();g.arc(0,0,r*.8,0,7);g.stroke();g.beginPath();g.arc(-r*.25,-r*.28,r*.2,0,7);g.fill()}
-  else if(kind==='beads'){g.beginPath();g.arc(0,0,r*.6,0,7);g.fill();g.fillStyle='#fff9';g.beginPath();g.arc(-r*.2,-r*.2,r*.18,0,7);g.fill()}
-  else if(kind==='clovers'){for(const a of[0,2.1,4.2]){g.beginPath();g.arc(Math.cos(a+p.p)*r*.55,Math.sin(a+p.p)*r*.55,r*.5,0,7);g.fill()}}
-  else if(kind==='sparkle'){g.globalAlpha=.35+.65*Math.abs(Math.sin(t*2+p.p));g.lineWidth=1.3;g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.moveTo(0,-r);g.lineTo(0,r);g.stroke()}
-  else if(kind==='bats'){const f=Math.sin(t*11+p.p)*r*.9;g.scale(1.5,1.5);g.shadowColor='#c9a0ff';g.shadowBlur=6;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-r,-r-f,-r*2.2,-f);g.quadraticCurveTo(-r,-r*.2,0,r*.6);g.quadraticCurveTo(r,-r*.2,r*2.2,-f);g.quadraticCurveTo(r,-r-f,0,0);g.fill()}
-  else{g.rotate(p.p+Math.sin(t+p.p));g.beginPath();g.ellipse(0,0,r,r*.5,0,0,7);g.fill();if(kind==='leaves'){g.strokeStyle='#0005';g.beginPath();g.moveTo(-r,0);g.lineTo(r*1.3,0);g.stroke()}}
-  g.restore()}
- (function frame(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;g.clearRect(0,0,W,Hh);
-  for(let i=0;i<parts.length;i++){const p=parts[i];
+ // turn it by a around the view axis and tip it over by k (1 flat on, 0 edge on)
+ function draw(p,t){let a=0,kx=1,ky=1,alpha=p.a;const w=t*p.q+p.p;
+  if(kind==='confetti'){a=p.p+t*1.2;ky=Math.cos(w*3.4)}
+  else if(kind==='petals'||kind==='leaves'){a=p.p+Math.sin(w*1.3)*1.1;ky=.3+.7*Math.abs(Math.cos(w*1.1));kx=.75+.25*Math.cos(w*.8)}
+  else if(kind==='clovers'){a=w*.7;ky=.45+.55*Math.abs(Math.cos(w*1.2))}
+  else if(kind==='hearts'){a=Math.sin(w*1.4)*.25;kx=.55+.45*Math.abs(Math.cos(w*.9))}
+  else if(kind==='sparkle'){alpha=.15+.85*Math.pow(Math.abs(Math.sin(w*1.4)),2);kx=ky=.6+alpha*.5}
+  else if(kind==='bats'){const f=Math.sin(t*(13-p.z*4)+p.p);a=(p.v>0?1:-1)*.12;kx=.72+.28*f;ky=1+.25*f}
+  else if(kind==='bubbles'){kx=1+Math.sin(w*3)*.05;ky=2-kx;alpha=.9}
+  else if(kind==='snow')a=w*.5;
+  const c=Math.cos(a),s=Math.sin(a),d=D();g.setTransform(c*kx*d,s*kx*d,-s*ky*d,c*ky*d,p.x*d,p.y*d);g.globalAlpha=alpha;g.drawImage(p.s,-p.r,-p.r,p.r*2,p.r*2)}
+ (function frame(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000,wind=Math.sin(t*.23)*14+Math.sin(t*.61)*6;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+  for(let i=0;i<parts.length;i++){let p=parts[i];
    if(kind==='bats'){p.x+=p.v*dt;p.y+=Math.sin(t*2+p.p)*30*dt;if(p.x<-30)p.x=W+30;if(p.x>W+30)p.x=-30}
-   else{p.y+=(up?-p.v:p.v)*dt;p.x+=Math.sin(t*1.2+p.p)*18*dt;if(p.y>Hh+20||p.y<-25)parts[i]=make(false)}
+   else{p.y+=(up?-p.v:p.v)*dt;p.x+=(Math.sin(t*1.2*p.q+p.p)*20+wind)*(.4+p.z)*dt;if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y>Hh+20||p.y<-25){const z=p.z;p=make(false);while(Math.abs(p.z-z)>.25)p=make(false);parts[i]=p}}
    draw(p,t)}
   requestAnimationFrame(frame)})(t0);
 })();

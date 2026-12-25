@@ -47,13 +47,13 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 }
 /* sky, street, effects */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
-.shoot{position:fixed;width:120px;height:2px;z-index:2;background:linear-gradient(90deg,transparent,#fff);transform:rotate(20deg);animation:sh 1.3s ease-in forwards;pointer-events:none}@keyframes sh{from{translate:0 0;opacity:1}to{translate:260px 95px;opacity:0}}
+.shoot{position:fixed;width:150px;height:3px;border-radius:3px;z-index:2;background:radial-gradient(circle at 148px 50%,#fff 0 2px,transparent 5px),linear-gradient(90deg,transparent,#9fd4ff55 45%,#fff);box-shadow:62px 0 14px -6px #bfe4ff;transform:rotate(20deg);animation:sh 1.3s ease-in forwards;pointer-events:none}@keyframes sh{from{translate:0 0;opacity:1}to{translate:260px 95px;opacity:0}}
 .plane{position:fixed;top:2.5vh;left:0;z-index:6;display:flex;align-items:center;pointer-events:none;animation:fly 24s linear forwards;white-space:nowrap}
 .plane span{background:#fff6e3;color:#d81e3a;font:900 12px Montserrat,sans-serif;letter-spacing:1px;padding:5px 10px;border-radius:3px;box-shadow:0 0 12px #ffb000aa;animation:wave 1.3s ease-in-out infinite alternate}.plane i{width:22px;height:1px;background:#fff9}
 @keyframes fly{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}@keyframes wave{to{transform:translateY(3px) rotate(.6deg)}}
 #street{position:absolute;left:0;right:0;height:0;z-index:2;pointer-events:none}
-.car{position:absolute;bottom:-14px;left:0;width:calc(var(--w) * .68px);animation:drive 16s linear forwards}.car svg{display:block;width:100%;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 0 5px #ff4fa0)}
-.car.back{animation-name:driveb}.car.back svg{transform:scaleX(-1)}.car.back text{transform:scaleX(-1);transform-box:fill-box;transform-origin:center}.car.honk svg{translate:0 -3px}
+.car{position:absolute;bottom:-14px;left:0;width:calc(var(--w) * .68px);animation:drive 16s linear forwards}.car .body{position:relative;pointer-events:auto;cursor:pointer}.car .body::before{content:'';position:absolute;left:-1%;right:-1%;bottom:-3%;height:15%;background:radial-gradient(closest-side,#000a,#0000)}.car .body>svg{position:relative;animation:jolt .5s ease-in-out infinite alternate}@keyframes jolt{to{translate:0 -.8px}}
+.car.back{animation-name:driveb}.car.back .body{transform:scaleX(-1)}.car.reverse .body{scale:-1 1}.car.upside .body>svg{transform:scaleY(-1)}.plane.upside .flyer>svg{transform:scaleY(-1)}.car.honk .body{translate:0 -3px}
 @keyframes drive{from{transform:translateX(-200px)}to{transform:translateX(100vw)}}@keyframes driveb{from{transform:translateX(100vw)}to{transform:translateX(-200px)}}
 /* corners */
 .corner{position:fixed;left:14px;bottom:10px;z-index:40;display:flex;gap:12px;font-size:12px;letter-spacing:1px;color:#9ff;text-shadow:0 0 8px #0ff}
@@ -72,8 +72,8 @@ body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 
 .sun{--r:min(38vh,30vw);bottom:30px;width:calc(var(--r) * 2);margin-left:calc(var(--r) * -1);height:var(--r);aspect-ratio:auto;border-radius:var(--r) var(--r) 0 0;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);opacity:.55}}
 /* holiday scenery */
-.flyer{display:block;width:var(--w);height:auto;filter:drop-shadow(0 0 8px #ffd54a99)}.plane.seasonal span{font-size:15px}.car.seasonal{width:calc(var(--w) * .9px)}.emblem{filter:drop-shadow(0 0 8px #fff9)}
-@media (max-width:600px){.flyer{width:calc(var(--w) * .55)}.plane.seasonal span{font-size:11px}.car.seasonal{width:calc(var(--w) * .62px)}}
+.flyer{position:relative;width:var(--w);animation:bank 3.1s ease-in-out infinite alternate}@keyframes bank{from{rotate:-1.6deg;translate:0 -3px}to{rotate:1.6deg;translate:0 4px}}.whl{animation:whl .7s linear infinite}@keyframes whl{to{transform:rotate(360deg)}}.prop-spin{animation:prp .12s linear infinite}@keyframes prp{50%{transform:scaleY(.15)}}.nod{animation:nod 1.7s ease-in-out infinite alternate}@keyframes nod{from{transform:rotate(-2deg)}to{transform:translateY(.6px) rotate(2.500deg)}}.puff{animation:puf .8s ease-out infinite}@keyframes puf{from{opacity:.9;translate:6px 0}to{opacity:0;translate:-26px -9px}}.plane.seasonal span{font-size:15px}.car.seasonal{width:calc(var(--w) * .9px)}.emblem{filter:drop-shadow(0 0 8px #fff9)}
+@media (max-width:600px){.flyer{width:calc(var(--w) * .55)}.plane.seasonal span{font-size:11px}.car.seasonal{width:calc(var(--w) * .62px)}}body[data-time=day] .beam{display:none}
 .haunt{animation:hnt 6s ease-in-out infinite alternate;opacity:.82;transition:opacity .4s}@keyframes hnt{from{translate:-14px -10px}to{translate:16px 14px}}.haunt.gone{opacity:0;pointer-events:none}
 html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-radius:6px;padding:2px 7px}
 .strung .plane{top:46px}
@@ -148,7 +148,7 @@ html[data-holiday] .corner,html[data-holiday] .cl{padding:2px 4px}#snd{font-size
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
 <script>
 // The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
-(()=>{const V='1225f',files=['fx','movies','holidays','rides','weather','city','bird','wardrobe','flock','decor','choppers','visitors'];
+(()=>{const V='1225g',files=['fx','movies','holidays','rides','weather','city','bird','wardrobe','art','flock','decor','choppers','visitors'];
  const map=document.querySelector('#skybox iframe'),ask=/[?&](holiday|date)=/.test(location.search);
  const go=()=>{const pin=window.THEME&&THEME.pin,now=pin&&(!pin.until||Date.now()<pin.until);
   map.src=map.dataset.src+(ask?'&'+location.search.slice(1):now?'&holiday='+pin.key:'');

@@ -42,12 +42,13 @@ const MOVIES=(()=>{
  const flux=R(4,4,92,112,'#5d646b','rx="8" stroke="#c3cad3" stroke-width="4"')+R(14,14,72,92,'#0e1216','rx="6"')+['M22 26L50 60','M78 26L50 60','M50 60V98'].map(d=>L(d,'#ffb52e',11,'opacity=".35"')+L(d,'#fff1c4',5,'stroke-dasharray="1 8"')).join('')+C(50,60,8,'#fff');
  const flyer=G('rotate(-5 60 75)',R(4,4,112,142,'#a9d4e6','stroke="#6a93a6" stroke-width="2"')+T(60,30,17,'SAVE THE','#17303d')+T(60,50,17,'FLAMINGO','#17303d')+G('translate(24 54) scale(.24)',tower())+L('M16 136H104','#17303d',2,'stroke-dasharray="5 4"'));
  const flame=(x,y,s)=>G('translate('+x+' '+y+') scale('+s+')',P('M0 0C-16-10-12-24-3-34C-2-26 4-26 3-42C18-28 18-8 0 0Z','#ff6a1f')+P('M0 0C-9-6-7-15 0-23C8-15 9-6 0 0Z','#ffd54a'));
+ const whl=(x,r=9,y=47)=>C(x,y,r+1.8,'#0e0a18')+'<g class="whl" style="transform-origin:'+x+'px '+y+'px">'+C(x,y,r,'#1a1722','stroke="#39343f"')+C(x,y,r*.62,'#d9dfe8')+[0,72,144,216,288].map(a=>L('M'+x+' '+y+'v-'+r*.54,'#5a6478',r*.2,'transform="rotate('+a+' '+x+' '+y+')"')).join('')+C(x,y,r*.2,'#f6f8fb')+'</g>';
  // the stainless wedge. Road at y=56, 150 wide, facing right
- const wedge=(fly)=>P('M4 45L7 30L36 26L58 12L90 11L116 27L143 35L147 46L138 49H10Z','#c3cad3','stroke="#f4f7fa" stroke-width="1.500"')+P('M4 45L6 38H144L147 46L138 49H10Z','#7f8892')+P('M62 15L88 14L108 27H46Z','#1a2433')+L('M78 14V46','#7f8892',1.500)+L('M7 37H144','#22272e',2.500)
+ const wedge=(fly)=>P('M4 45L7 30L36 26L58 12L90 11L116 27L143 35L147 46L138 49H10Z','#c3cad3')+P('M4 45L6 38H144L147 46L138 49H10Z','#7f8892')+P('M62 15L88 14L108 27H46Z','#1a2433')+L('M78 14V46','#7f8892',1.500)+L('M7 37H144','#22272e',2.500)
   +P('M6 30L10 16L30 15L36 26Z','#3a4048','stroke="#9aa3ad"')+L('M12 20H30M11 25H32','#ff8a1f',2)+L('M34 27L56 13L90 12L115 28L142 36','#5fdcff',2.500,'class="twinkle"')+R(139,37,6,4,'#fff6c4')+R(4,37,4,5,'#ff2a2a')
-  +(fly?[34,116].map(x=>E(x,53,17,5,'#2a3038','stroke="#9aa3ad" stroke-width="2"')+E(x,58,14,3,'#5fdcff','class="twinkle"')).join(''):[34,116].map(x=>C(x,47,9,'#14171c','stroke="#9aa3ad" stroke-width="2"')+C(x,47,4,'#c3cad3')).join(''));
- const timecar=[190,G('translate(38 0)',wedge()+C(82,21,5,PINK)+P('M86 20l7 3-7 2Z','#222'))+[0,1,2,3,4].map(i=>flame(38-i*11,57,.62-i*.07)+flame(33-i*10,54,.42-i*.05)).join('')];
- const sedan=[160,P('M4 44L6 32L38 29L52 15H98L114 29L152 33L156 45Z','#7f8a4a','stroke="#d8d9a8" stroke-width="1.500"')+P('M56 18H74V29H44ZM78 18H96L107 29H78Z','#1a2433')+P('M20 36l16-2 6 8-14 3ZM112 38l18-1-4 7Z','#8a4a24')+R(150,35,5,5,'#fff6c4')+R(4,35,4,5,'#d8321f')+L('M8 41H154','#d8d9a8',1.500)+[36,122].map(x=>C(x,47,9,'#14171c','stroke="#b9b9a0" stroke-width="2"')+C(x,47,4,'#b9b9a0')).join('')+C(88,23,5,PINK)+P('M92 22l7 3-7 2Z','#222')];
+  +(fly?[34,116].map(x=>E(x,53,17,5,'#2a3038','stroke="#9aa3ad" stroke-width="2"')+E(x,58,14,3,'#5fdcff','class="twinkle"')).join(''):whl(34)+whl(116));
+ const timecar=[190,G('translate(38 0)',wedge())+'§116,40,.12,auto,100:13:44:14§'+[0,1,2,3,4].map(i=>flame(38-i*11,57,.62-i*.07)+flame(33-i*10,54,.42-i*.05)).join('')];
+ const sedan=[160,P('M4 44L6 32L38 29L52 15H98L114 29L152 33L156 45Z','#7f8a4a')+P('M56 18H74V29H44ZM78 18H96L107 29H78Z','#1a2433')+P('M20 36l16-2 6 8-14 3ZM112 38l18-1-4 7Z','#8a4a24')+R(150,35,5,5,'#fff6c4')+R(4,35,4,5,'#d8321f')+L('M8 41H154','#d8d9a8',1.500)+whl(36)+whl(122)+'§84,42,.12,auto,78:16:28:13§'];
  const roller=[120,ball(96,40,16,'#e2572b')+[0,1,2].map(i=>pin(58-i*20,40+(i%2)*3,.3,-20+i*26)).join('')];
 
  // paper-cutout town: flat shapes, each with a hard offset shadow
@@ -56,7 +57,7 @@ const MOVIES=(()=>{
  const paperHouse=(wall,roof,door)=>cut('M14 60H146V140H14Z',wall)+cut('M4 64L80 14L156 64Z',roof)+P('M80 14L118 39L104 36L92 42L80 32L66 42L56 36L42 39Z','#fff')+P('M66 92H94V140H66Z',door)+C(88,118,2.500,'#ffd54a')+[[26,82],[108,82]].map(([x,y])=>R(x,y,28,26,'#ffe9a0','stroke="#5a3a22" stroke-width="4"')+L('M'+(x+14)+' '+y+'v26M'+x+' '+(y+13)+'h28','#5a3a22',2.500)).join('');
  const busStop=cut('M26 40H34V150H26Z','#8a8f96')+cut('M4 4H56V44H4Z','#f4c430')+T(30,22,13,'BUS','#1d1d1d')+T(30,37,13,'STOP','#1d1d1d');
  const peaks=cut('M0 200L120 40L210 150L330 10L470 170L560 80L700 200Z','#8fa7c4')+P('M120 40L156 84L134 76L118 92L104 76L88 83ZM330 10L382 70L352 58L332 78L310 56L284 65ZM560 80L596 112L574 106L558 118L544 104L532 108Z','#fff');
- const schoolBus=[170,P('M4 48V14Q4 8 10 8H124L132 24L160 28Q166 30 166 38V48Z','#f4b81f','stroke="#1d1d1d" stroke-width="2"')+[12,38,64,90].map(x=>R(x,14,21,14,'#cfe9ff','stroke="#1d1d1d" stroke-width="1.500"')+C(x+10,22,5,PINK)).join('')+P('M116 14H123L129 27H116Z','#cfe9ff')+L('M6 34H162M6 40H162','#1d1d1d',2)+[34,132].map(x=>C(x,48,8,'#1d1d1d')+C(x,48,3,'#b9b9b9')).join('')];
+ const schoolBus=[170,P('M4 48V14Q4 8 10 8H124L132 24L160 28Q166 30 166 38V48Z','#f4b81f','stroke="#1d1d1d" stroke-width="2"')+[12,38,64,90].map(x=>R(x,14,21,14,'#cfe9ff','stroke="#1d1d1d" stroke-width="1.500"')+'§'+[x+6,35,.115,'auto',(x+1)+':15:19:12.500']+'§').join('')+P('M116 14H123L129 27H116Z','#cfe9ff')+L('M6 34H162M6 40H162','#1d1d1d',2)+whl(34)+whl(132)];
  // townsfolk of the paper town, 100x160, feet at y=156
  const eyes=(x,y,g)=>C(x,y,4,'#1d1d1d')+C(x+g,y,4,'#1d1d1d');
  const TOWN={
@@ -84,7 +85,7 @@ const MOVIES=(()=>{
  const cap2=(x,y,r,k)=>G('translate('+x+' '+y+')',Array.from({length:14},(_,i)=>C((Math.cos(i*.4488)*r).toFixed(1),(Math.sin(i*.4488)*r).toFixed(1),(r*.2).toFixed(1),COLA[k][0])).join('')+C(0,0,r,COLA[k][0])+C(0,0,r*.72,COLA[k][1])+T(0,r*.36,r,'F',COLA[k][2]));
  const taps=R(0,96,300,126,'#5a2a1c')+Array.from({length:10},(_,i)=>R(i*30+4,108,22,106,'#6e3624','rx="3"')).join('')+R(-8,86,316,14,'#fff1d6','rx="4" stroke="#4a1f14" stroke-width="2"')+['reg','diet'].map((k,i)=>G('translate('+(24+i*138)+' 0)',R(0,-22,114,72,COLA[k][0],'rx="16" stroke="#dfe5ec" stroke-width="5"')+T(57,6,20,COLA[k][3],COLA[k][2])+T(57,30,20,COLA[k][4],COLA[k][2])+[30,84].map(x=>R(x-5,50,10,16,'#c3cad3')+C(x,50,7,'#dfe5ec')).join('')+R(6,70,102,16,'#dfe5ec','rx="4"'))).join('');
  const sodaSign=R(140,96,20,250,'#8f979f')+P('M20 20H280L300 58L280 96H20L0 58Z','#4a1f14','stroke="#ff7a1f" stroke-width="5"')+T(150,54,34,'FLOCK COLA','#fff1d6')+T(150,82,18,'REGULAR OR DIET','#7fe0c8')+C(28,58,6,'#ff7a1f','class="twinkle"')+C(272,58,6,'#7fe0c8','class="twinkle"');
- const sodaTruck=[170,P('M4 46V10H112V46Z','#ff7a1f','stroke="#fff1d6" stroke-width="2"')+P('M58 10H112V46H46Z','#7fe0c8')+T(31,33,13,'FLOCK','#4a1f14')+T(84,33,13,'DIET','#6a3fa0')+P('M114 46V18H138L152 32H162V46Z','#fff1d6','stroke="#4a1f14" stroke-width="1.500"')+P('M120 22H136L146 33H120Z','#1a2433')+C(130,28,4.500,PINK)+[30,92,142].map(x=>C(x,47,9,'#14171c','stroke="#c3cad3" stroke-width="2"')+C(x,47,3,'#c3cad3')).join('')];
+ const sodaTruck=[170,P('M4 46V10H112V46Z','#ff7a1f','stroke="#fff1d6" stroke-width="2"')+P('M58 10H112V46H46Z','#7fe0c8')+T(31,33,13,'FLOCK','#4a1f14')+T(84,33,13,'DIET','#6a3fa0')+P('M114 46V18H138L152 32H162V46Z','#fff1d6','stroke="#4a1f14" stroke-width="1.500"')+P('M120 22H136L146 33H120Z','#1a2433')+'§130,44,.11,auto,121:22:24:11§'+whl(30)+whl(92)+whl(142)];
  const rocket=[170,'0 0 210 64',G('translate(206 2) rotate(90)',bottle('reg'))+[[24,30,12],[12,22,8],[10,40,9],[2,31,6]].map(([x,y,r])=>C(x,y,r,'#fff1d6','opacity=".9"')).join('')];
  const jerkHat=P('M90 38L98 10H142L150 38Z','#fff','stroke="#d9c7a8" stroke-width="3"')+P('M93 30H148L150 38H90Z','#ff7a1f')+C(120,20,7,'#7fe0c8');
  const straw=(c)=>L('M112 24L118-16L138-24',c,8)+L('M114 10L117-8','#fff',8);
@@ -106,7 +107,7 @@ const MOVIES=(()=>{
  const capHat=P('M94 38Q92 4 120 3Q147 4 145 36Z','#1a1a1a')+P('M140 27Q172 26 177 39Q158 36 142 39Z','#1a1a1a','stroke="#ffd400" stroke-width="2"')+C(119,3,3,'#ffd400')+tile(108,11,21,'W');
  const serverSuit=E(116,170,62,49,'#ffd400','stroke="#1a1a1a" stroke-width="4"')+P('M92 150H146V206Q118 214 92 204Z','#fff')+L('M92 150H146','#1a1a1a',4);
  const diner=R(6,70,388,150,'#8a3a26')+Array.from({length:7},(_,i)=>L('M6 '+(178+i*7)+'H394','#6e2b1b',1.500)).join('')+R(0,56,400,18,'#ffd400','stroke="#1a1a1a" stroke-width="2"')+R(20,84,250,82,'#fff3c4','stroke="#c3cad3" stroke-width="5"')+[82,145,207].map(x=>L('M'+x+' 84V166','#c3cad3',5)).join('')+[50,113,176,238].map(x=>L('M'+x+' 84V98','#1a1a1a',2)+C(x,105,9,'#ffb52e')).join('')+[60,140,220].map(x=>C(x+6,138,8,PINK)+E(x,158,16,10,PINK)+P('M'+(x+12)+' 135l10 4-10 4Z','#222')).join('')+R(292,88,74,132,'#fff3c4','stroke="#c3cad3" stroke-width="6"')+L('M329 88V220','#c3cad3',4)+T(329,80,0,'')+L('M120 56V30M280 56V30','#8f979f',6)+house(30,2,26);
- const pickup=[150,P('M4 46V28H70V46Z','#d8222f','stroke="#fff" stroke-width="1.500"')+P('M72 46V12H102L116 27L144 31V46Z','#d8222f','stroke="#fff" stroke-width="1.500"')+P('M80 17H100L111 28H80Z','#1a2433')+C(92,24,5,PINK)+G('translate(12 2) scale(.42)',waffle)+[30,118].map(x=>C(x,47,9,'#14171c','stroke="#c3cad3" stroke-width="2"')+C(x,47,3,'#c3cad3')).join('')];
+ const pickup=[150,P('M4 46V28H70V46Z','#d8222f')+P('M72 46V12H102L116 27L144 31V46Z','#d8222f')+P('M80 17H100L111 28H80Z','#1a2433')+'§92,41,.12,auto,81:17:29:11§'+G('translate(12 2) scale(.42)',waffle)+whl(30)+whl(118)];
 
  // ---- costumes ----
  const wildHair=['M98 44Q74 40 72 22Q86 28 90 22Q84 6 98-4Q102 8 108 4Q112-14 128-12Q124 0 130 2Q144-8 152 4Q142 10 142 18Q156 16 158 28Q146 30 138 36Q118 22 98 44Z'].map(d=>P(d,'#f4f6fa','stroke="#c3ccdd" stroke-width="2.500"')).join('');
@@ -122,7 +123,6 @@ const MOVIES=(()=>{
  const slickerHat=P('M84 38Q78 44 74 54Q92 46 104 38Z','#c98c20')+P('M92 38Q92 6 120 6Q148 6 146 36Z','#e0a030')+P('M84 40Q120 24 158 38Q160 44 154 44Q120 34 88 46Z','#c98c20');
  const trapper=P('M94 38Q92 6 119 6Q146 6 144 38Z','#7a4a2c')+P('M94 14H144V34H94Z','#b98a62')+P('M92 34H106V74Q94 76 92 62Z','#7a4a2c')+P('M94 60H106V74Q96 76 94 66Z','#b98a62');
  const muffs=L('M98 48Q96 14 120 14Q138 16 140 34','#6a3fa0',6)+C(102,52,12,'#6a3fa0')+C(102,52,6,'#c9a8f0');
- const rider=cardigan+C(118,50,17,PINK)+longHair+beak+goatee+shades('#7a4a1acc')+L('M150 156L172 150','#cbb592',15)+G('translate(162 112) scale(.62)',drink);   // on the flying carpet
 
  // ---- costumes for the photo flamingo, in the shape js/wardrobe.js uses (body sits on the back, neck = sleeves, head = hat) ----
  const F=(k,a)=>'<g filter="url(#'+k+')">'+a+'</g>';
@@ -250,7 +250,7 @@ const MOVIES=(()=>{
  };
  const flyWaffle=[130,'0 0 120 92',waffle], tram=[170,'0 0 170 60',schoolBus[1]];
  const flyWedge=[170,'0 0 150 64',wedge(true)];
- const carpet=[190,'-24 -52 230 128',rug+G('translate(48 -38) scale(.36)',rider)];
+ const carpet=[190,'-24 -52 230 128',rug+'§84,30,.36,auto§'+G('translate(120 -18) scale(.3)',drink)];
  // kitchen TV: a prop for each bottom corner, [viewBox, art]
  const PROPS={soda:[['-4 -4 134 180',bottle('reg')+G('translate(66 0)',bottle('diet'))],['0 -32 170 164',G('translate(0 14)',can('reg'))+G('translate(84 0)',glass('diet'))]],park:[['-2 -2 212 166',crowd('moose','raccoon')],['-2 -2 280 166',crowd('goat','owl')+G('translate(212 4)',busStop)]],waffle:[['0 0 120 92',waffle],['0 -40 96 122',mug]],tower:[['0 -10 300 320',tower()],['0 0 310 160',circuits()]],hover:[['0 0 150 64',wedge(true)],['-66 -14 132 36',board(0,0,1)]],lanes:[['-34 -56 150 112',pin(0,0,1,-8)+pin(40,0,1,4)+ball(86,22,28,'#24407a')],['0 -4 72 86',drink]],dream:[['-34 -56 150 112',pin(0,0,1,-6)+ball(66,14,36,'#24407a')],['60 -20 118 66',horns]]};
  return{T:T4,HEROES,WEAR,scene,PROPS,bolt,

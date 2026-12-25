@@ -17,9 +17,9 @@ const Wardrobe=(()=>{
  const rough=(f,s)=>'<feTurbulence type="fractalNoise" baseFrequency="'+f+'" numOctaves="2" seed="8" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="'+s+'" xChannelSelector="R" yChannelSelector="G" result="src"/>';
  const DEFS='<defs>'+light('felt',2.6,['.05 .035',3,.5],6)+light('satin',2.6,['.03 .03',2,.5],7,[.4,14])+light('fur',1.6,['.5',2,.9],3.2,0,rough('.42',7),.5)+light('metal',1.7,['.03',1,.12],7,[.95,18])+light('knit',1.4,['.3 .45',1,.9],3,0,0,.42)+light('straw',2,['.06 .5',2,.6],3.4,0,0,.4)
   +light('cloth',5,['.045 .016',3,.75],8,0,0,.36)+light('silk',5,['.055 .013',2,.85],10,[.32,11],0,.4)+light('gloss',7,['.02',1,.04],12,[.5,16],0,.42)+light('snow',8,['.35',3,.16],12,0,rough('.12',3),.55)+light('plume',2.2,['.3 .06',2,.5],4,0,rough('.2',3),.45)
-  +light('prop',2.4,['.35',2,.045],5,[.28,13],0,.44)+light('bark',1.6,['.12 .3',2,.8],4,0,rough('.25',4),.45)+'<clipPath id="coat"><path d="M181 156C180 139 163 128 140 122C118 117 97 117 80 127C66 135 59 150 57 166C54 182 57 199 66 210C88 218 106 217 126 221C148 220 166 214 176 205C186 194 187 174 181 156Z"/></clipPath>'
+  +light('prop',2.4,['.35',2,.045],5,[.28,13],0,.44)+light('enamel',1.5,['.02',1,.03],3.4,[.5,20],0,.5)+light('bark',1.6,['.12 .3',2,.8],4,0,rough('.25',4),.45)+'<clipPath id="coat"><path d="M181 156C180 139 163 128 140 122C118 117 97 117 80 127C66 135 59 150 57 166C54 182 57 199 66 210C88 218 106 217 126 221C148 220 166 214 176 205C186 194 187 174 181 156Z"/></clipPath>'
   +'<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-  +'<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#e2ab35"/><stop offset="1" stop-color="#9a6410"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b3bccb"/><stop offset="1" stop-color="#68728a"/></linearGradient></defs>';
+  +'<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#e2ab35"/><stop offset="1" stop-color="#9a6410"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b3bccb"/><stop offset="1" stop-color="#68728a"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e4f6ff" stop-opacity=".85"/><stop offset=".38" stop-color="#9fd0ee" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity=".5"/><stop offset=".52" stop-color="#8fb8dc" stop-opacity=".16"/><stop offset="1" stop-color="#5a7fae" stop-opacity=".25"/></linearGradient><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aab4c4"/><stop offset=".5" stop-color="#4d566a"/><stop offset="1" stop-color="#dfe5ee"/></linearGradient></defs>';
  const GOLD='url(#gold)',SILVER='url(#silver)';
 
  // ---- patterns that fit the body --------------------------------------------------------
@@ -148,6 +148,6 @@ const Wardrobe=(()=>{
   r.neck=(o.neck||[]).map(sleeve);
   r.dangle=await Promise.all((o.dangle||[]).map(async d=>Object.assign({},d,{art:await picture(d.art.art,d.art.x,d.art.y,d.art.w,d.art.h)})));
   return r})())}
- return{wear,outfits:O,hero:k=>HERO[k]||k,DEFS,mat,picture}
+ return{wear,outfits:O,hero:k=>HERO[k]||k,DEFS,mat,mirror,picture}
 })();
 window.Wardrobe=Wardrobe;

@@ -14,18 +14,26 @@ const FX=(()=>{
  function run(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;g.clearRect(0,0,innerWidth,innerHeight);
   parts=parts.filter(p=>(p.life-=dt)>0&&p.y<innerHeight+30);
   for(const p of parts){p.vy+=p.g*dt;p.vx*=1-p.drag*dt;p.vy*=1-p.drag*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.spin*dt;
-   g.save();g.globalAlpha=Math.min(1,p.life*1.6);g.translate(p.x,p.y);g.rotate(p.a);
-   if(p.kind==='spark'){g.fillStyle=p.color;g.shadowColor=p.color;g.shadowBlur=8;g.beginPath();g.arc(0,0,p.r,0,7);g.fill()}
-   else if(p.kind==='feather'){g.translate(Math.sin(p.life*7)*7,0);g.fillStyle=p.color;g.beginPath();g.ellipse(0,0,p.r*2.6,p.r*.8,0,0,7);g.fill();g.strokeStyle='#fff8';g.beginPath();g.moveTo(-p.r*2.6,0);g.lineTo(p.r*2.6,0);g.stroke()}
-   else if(p.kind==='heart'){const r=p.r;g.fillStyle=p.color;g.beginPath();g.moveTo(0,r);g.bezierCurveTo(-r*1.8,-r*.3,-r*.6,-r*1.5,0,-r*.4);g.bezierCurveTo(r*.6,-r*1.5,r*1.8,-r*.3,0,r);g.fill()}
-   else{g.scale(1,Math.abs(Math.cos(p.a*2))*.8+.2);g.fillStyle=p.color;g.beginPath();g.arc(0,0,p.r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.setLineDash([3,4]);g.beginPath();g.arc(0,0,p.r*.72,0,7);g.stroke()}
+   const k=Math.min(1,p.life*1.6),spr=(kind,r,w,h)=>g.drawImage(Art.sprite(kind,p.color),-r*(w||1),-r*(h||1),2*r*(w||1),2*r*(h||1));if(!window.Art)continue;
+   g.save();g.globalAlpha=k;
+   if(p.kind==='spark'||p.kind==='flash'){g.globalCompositeOperation='lighter';
+    if(p.kind==='spark'){const T=p.tail||.09;g.globalAlpha=k*(p.crackle&&p.life<.5?Math.random():1);g.lineCap='round';g.lineWidth=p.r*.9;const e=g.createLinearGradient(p.x-p.vx*T,p.y-p.vy*T,p.x,p.y);e.addColorStop(0,p.color+'00');e.addColorStop(1,p.color);g.strokeStyle=e;g.beginPath();g.moveTo(p.x-p.vx*T,p.y-p.vy*T);g.lineTo(p.x,p.y);g.stroke()}
+    g.translate(p.x,p.y);const r=p.kind==='flash'?p.r*(1.3-k*.5):p.r*3.2;spr('glow',r);if(p.kind==='spark'){g.fillStyle='#fff';g.globalAlpha*=.8;g.beginPath();g.arc(0,0,p.r*.45,0,7);g.fill()}}
+   else{g.translate(p.x,p.y);
+    if(p.kind==='feather'){g.translate(Math.sin(p.life*4+p.r*9)*14,0);g.rotate(p.a+Math.sin(p.life*4+p.r*9)*.7);g.scale(1,.45+.55*Math.abs(Math.cos(p.life*3+p.r)));spr('feather',p.r*3.2)}
+    else if(p.kind==='heart'){g.rotate(Math.sin(p.life*5)*.2);spr('hearts',p.r*1.5)}
+    else{g.rotate(p.a);const f=Math.cos(p.a*2);g.fillStyle='#fff';g.scale(1,Math.max(.12,Math.abs(f)));if(Math.abs(f)<.7){g.fillStyle=p.color;g.beginPath();g.ellipse(0,p.r*.22,p.r*.92,p.r*.92,0,0,7);g.fill()}spr('chip',p.r*1.1)}}
    g.restore()}
   if(parts.length)requestAnimationFrame(run);else{running=false;g.clearRect(0,0,innerWidth,innerHeight)}}
  function add(p){if(parts.length>700)return;parts.push(Object.assign({vx:0,vy:0,g:0,drag:0,a:0,spin:0,r:3,life:2},p));
   if(!running){running=true;t0=performance.now();requestAnimationFrame(run)}}
  return{
-  firework(x,y){const color=pickOne(FXCOLORS());
-   for(let i=0;i<60;i++){const a=rnd(0,6.283),v=rnd(40,190);add({kind:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:80,drag:1.4,r:rnd(1,2.4),life:rnd(.8,1.7),color})}
+  // four shells: peony (round), willow (gold, long trails), ring (tilted, with a core) and crackle
+  firework(x,y){const hex=c=>c.length===4?'#'+[1,2,3].map(i=>c[i]+c[i]).join(''):c,color=hex(pickOne(FXCOLORS())),second=hex(pickOne(FXCOLORS())),type=pickOne(['peony','peony','willow','ring','crackle']),n=type==='willow'?46:type==='ring'?54:64,tip=rnd(0,3.14),flat=rnd(.3,.7);
+   add({kind:'flash',x,y,r:90,life:.3,color});
+   for(let i=0;i<n;i++){const a=type==='ring'?i/34*6.283:rnd(0,6.283),core=type==='ring'&&i>=34;let v=type==='ring'?core?rnd(10,60):170:Math.sqrt(Math.random())*190+10,vx=Math.cos(a)*v,vy=Math.sin(a)*v;
+    if(type==='ring'&&!core){vy*=flat;[vx,vy]=[vx*Math.cos(tip)-vy*Math.sin(tip),vx*Math.sin(tip)+vy*Math.cos(tip)]}
+    add({kind:'spark',x,y,vx,vy,g:type==='willow'?95:70,drag:type==='willow'?1.1:1.5,r:rnd(1.2,2.4),life:type==='willow'?rnd(1.4,2.5):rnd(.8,1.7),tail:type==='willow'?.26:.1,crackle:type==='crackle',color:type==='willow'?'#ffcf70':core||(type==='peony'&&v<95)?second:color})}
    Sound.boom()},
   feathers(x,y,n){for(let i=0;i<n;i++)add({kind:'feather',x:x+rnd(-25,25),y:y+rnd(-30,20),vx:rnd(-90,90),vy:rnd(-120,20),g:70,drag:1.8,a:rnd(0,6),spin:rnd(-2,2),r:rnd(2.5,4),life:rnd(2,3.6),color:pickOne(['#ff7aa2','#ff98b6','#ffc0d4'])})},
   heart(x,y){add({kind:'heart',x,y,vx:rnd(-12,12),vy:-45,life:1.6,r:rnd(5,8),color:pickOne(['#ff2e83','#ff9fc4'])})},
