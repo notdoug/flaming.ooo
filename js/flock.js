@@ -1,11 +1,11 @@
-// The flamingos: seven on each side of the sign and game, always (phones have one flock of seven under the game). Each does one thing at a time and walking birds
+// The flamingos: seven on each side of the sign and game (wide screens: four each in the narrow column under the sign; phones: one flock of seven under the game). Each does one thing at a time and walking birds
 // never step into each other. Now and then two trade places, the flock does something together, or music starts.
 'use strict';
 const Flock=(()=>{
  const flock=$('#flock'),birds=[],canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  canvas.className='birds';flock.appendChild(canvas);
  const small=innerWidth<=600;
- const BASE=small?66:96,UNIT=BASE/96,PX=.48,count=small?7:14;   // PX: page pixels to one bird unit at full size
+ const BASE=small?66:96,UNIT=BASE/96,PX=.48,column=!small&&innerWidth>=900,count=small?7:column?8:14;   // PX: page pixels to one bird unit at full size
  const W=()=>document.documentElement.clientWidth,H=()=>document.body.clientHeight;
  // the lowest a flamingo's feet may go: on phones, the top of the weather board
  const FLOOR=()=>small?H()-44:H();
@@ -261,9 +261,9 @@ const Flock=(()=>{
   g.setTransform(1,0,0,1,0,0)}
 
  // ---- setup ----------------------------------------------------------------
- const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne(small?[4,6]:[4,6,11,13]):-1;
+ const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne(small?[4,6]:column?[2,6]:[4,6,11,13]):-1;
 for(let n=0;n<count;n++){
-  const b={n,side:small||n<7?0:1,tint:n%TINTS.length,lgp:0,nap:0,down:0,fl:0,op:0,beat:0,neck:Bird.POSE.awake.slice(),nv:new Array(14).fill(0),rl:1,tilt:0,lean:0,sw:0,sv:0,vx:0,next:rnd(1,5),face:1,look:{},act:null,
+  const b={n,side:small||n<count/2?0:1,tint:n%TINTS.length,lgp:0,nap:0,down:0,fl:0,op:0,beat:0,neck:Bird.POSE.awake.slice(),nv:new Array(14).fill(0),rl:1,tilt:0,lean:0,sw:0,sv:0,vx:0,next:rnd(1,5),face:1,look:{},act:null,
    tl:Math.random()<.5?0:1,ph:Math.random(),mv:0,sway:Math.random()*6,dir:1,v:45+Math.random()*40,sz:rnd(.9,1.12),x:-999,y:-999,mode:'idle',timer:rnd(.2,3),role:null,blocked:0};
   if(n===heroBird){b.hero=heroKind;b.sz*=1.12}
   birds.push(b);const p=freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;b.dir=b.face=Math.random()<.5?1:-1;dress(b)}
