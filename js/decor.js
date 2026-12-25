@@ -59,7 +59,12 @@
    svgEl('rect',{x:x-4,y:y-1,width:8,height:7,fill:'#2a4a36'},g);
    const b=svgEl('path',{d:'M'+x+' '+(y+4)+'c'+(r*1.3)+' '+(r*.3)+' '+r+' '+(r*1.7)+' 0 '+(r*2.4)+'c'+(-r)+' '+(-r*.7)+' '+(-r*1.3)+' '+(-r*2.1)+' 0 '+(-r*2.4)+'Z',fill:c,class:'twinkle'},g);
    b.style.animationDelay=-(i%5)*.25+'s';b.style.filter='drop-shadow(0 0 5px '+c+')'}}
- function stringLights(colors){bulbs(skyG(),colors,118,34,7,small?150:120,1780);
+ function stringLights(colors){
+  // with the stage, they hang in their own band between the skyline and the map; elsewhere they are strung along the Strip
+  if(document.body.dataset.layout==='stage'){const top=document.createElement('div');top.id='garland';back.appendChild(top);document.documentElement.classList.add('garland');
+   const hang=()=>{const w=innerWidth;top.style.top=sky.getBoundingClientRect().bottom+scrollY+'px';top.textContent='';bulbs(svgEl('svg',{viewBox:'0 0 '+w+' 36',width:w,height:36,overflow:'visible'},top),colors,3,14,6,120,w)};
+   hang();addEventListener('resize',hang);return}
+  bulbs(skyG(),colors,118,34,7,small?150:120,1780);
   const foot=document.createElement('div');foot.id='footlights';back.appendChild(foot);
   const draw=()=>{foot.textContent='';const w=innerWidth,s=svgEl('svg',{viewBox:'0 0 '+w+' 44',width:w,height:44,overflow:'visible'},foot);
    bulbs(s,colors,4,16,w<=600?6:8,w<=600?90:120,w)};
