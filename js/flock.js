@@ -1,12 +1,12 @@
-// The flamingos. On most screens there are seven, standing and dancing in one vertical line down the left side, under the
-// sign. Big screens get a bigger flock that roams and dances wherever it fits in the column under the sign. Each does one
+// The flamingos come in sevens. On most screens they stand and dance in one vertical line down the left side, under the
+// sign; big screens let them roam the column there, and very big ones get fourteen. ?layout= tries other places. Each does one
 // thing at a time; now and then the flock does something together, or music starts.
 'use strict';
 const Flock=(()=>{
  const flock=$('#flock'),birds=[],canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  canvas.className='birds';flock.appendChild(canvas);
  const small=innerWidth<=600;
- const BASE=small?66:96,UNIT=BASE/96,PX=.48,roomy=innerWidth>=1600&&innerHeight>=850,lineup=!roomy,count=lineup?7:innerHeight>=1150?14:11;   // PX: page pixels to one bird unit at full size
+ const BASE=small?66:96,UNIT=BASE/96,PX=.48,LAY=document.body.dataset.layout||'',roomy=innerWidth>=1600&&innerHeight>=850,lineup=!roomy&&!LAY,count=!lineup&&!LAY&&innerWidth>=2200&&innerHeight>=1200?14:7;   // PX: page pixels to one bird unit at full size
  const W=()=>document.documentElement.clientWidth,H=()=>pageH;
  let pageH=document.body.clientHeight;   // asked once a second: asking makes the browser lay the page out
  // the lowest a flamingo's feet may go: on phones, the top of the weather board
@@ -67,6 +67,10 @@ const Flock=(()=>{
   const col=['.sign','#skybox'].map(s=>$(s).getBoundingClientRect()),l=Math.min(col[0].left,col[1].left),r=Math.max(col[0].right,col[1].right);
   const beside=Math.min(l,W()-r)>=170,ground=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ground'))||54;
   const top=beside?Math.max(H()*.46,skyBottom()+60):Math.min(FLOOR()-40,col[1].bottom+scrollY+50);
+  if(LAY){   // the layouts on trial: one flock of seven, along the bottom or in the half beside the map
+   const m=$('#skybox').getBoundingClientRect(),s=$('.sign').getBoundingClientRect(),h=H(),half=LAY==='split',x0=40,x1=half?m.left-40:W()-40;
+   const top=half?Math.min(h-120,Math.max(s.bottom+scrollY+180,h*.62)):h-105,z={x0,x1,w:x1-x0,cx:(x0+x1)/2,top,bottom:h-30,base:h-48,fit:half?.68:.78};
+   Z={beside:true,sides:[z,z]};return}
   if(lineup){   // one bird to a slot, top to bottom; on narrow screens in the lane the page leaves beside the map
    const s=$('.sign').getBoundingClientRect(),m=$('#skybox').getBoundingClientRect(),wide=W()>=900,y=s.bottom+scrollY,end=Math.min(H()-(wide?40:96),Math.max(innerHeight-(wide?40:56),y+count*48)),gap=(end-y)/count,cx=wide?(s.left+s.right)/2:m.left/2;
    const z={x0:cx-5,x1:cx+5,w:10,cx,top:y+gap,bottom:end,base:end,fit:clamp(gap*1.25/(300*PX*UNIT),.3,.9),slot:i=>y+gap*(i+1)};
@@ -165,7 +169,7 @@ const Flock=(()=>{
  function swap(a,clicked){
   if(a.fixed||!onGround(a)){if(clicked)Sound.squawk();return}
   endLine();
-  if(lineup)return startle(a);
+  if(lineup||LAY)return startle(a);
   const other=birds.filter(b=>b.side!==a.side&&movable(b));if(!other.length)return;
   const b=pickOne(other);a.side^=1;b.side^=1;
   if(clicked){FX.feathers(a.x,a.y-75*scaleAt(a,a.y)*UNIT-scrollY,9);Sound.squawk()}
@@ -177,9 +181,9 @@ const Flock=(()=>{
  function bathe(){if(cold||calm||line)return;birds.filter(b=>movable(b)&&b.mode!=='sleep').sort(()=>Math.random()-.5).slice(0,small?3:4).forEach((b,i)=>setTimeout(()=>{if(movable(b))rest(b,'bathe',rnd(6,8))},i*350))}
  // something drives by up on the Strip: now and then two or three run along with it
  function ride(dir){if(calm||QUIET||line||Math.random()<.4)return;const side=Math.random()<.5?0:1;
-  birds.filter(b=>(lineup||b.side===side)&&movable(b)&&b.mode==='idle'&&b.nap<.1).sort((a,c)=>dir*(c.x-a.x)).slice(0,3).forEach((b,i)=>setTimeout(()=>{if(!movable(b))return;const z=zone(b);b.tx=clamp(b.x+dir*z.w*.75,z.x0,z.x1);b.ty=b.y;if(Math.abs(b.tx-b.x)<70*UNIT)return act(b,'salute');b.mode='walk';b.march=b.run=true;b.act=null;b.blocked=0},i*260))}
+  birds.filter(b=>(lineup||LAY||b.side===side)&&movable(b)&&b.mode==='idle'&&b.nap<.1).sort((a,c)=>dir*(c.x-a.x)).slice(0,3).forEach((b,i)=>setTimeout(()=>{if(!movable(b))return;const z=zone(b);b.tx=clamp(b.x+dir*z.w*.75,z.x0,z.x1);b.ty=b.y;if(Math.abs(b.tx-b.x)<70*UNIT)return act(b,'salute');b.mode='walk';b.march=b.run=true;b.act=null;b.blocked=0},i*260))}
  // how high on the screen the heads are, for a helicopter that wants to buzz them; nothing if they are out of view
- function heads(){const s=Math.random()<.5?0:1,up=birds.filter(b=>onGround(b)&&b.unit&&(lineup||b.side===s));if(!up.length)return null;const y=Math.min(...up.map(b=>b.y-300*b.unit))-scrollY;return y>innerHeight*.2&&y<innerHeight*.9?y:null}
+ function heads(){const s=Math.random()<.5?0:1,up=birds.filter(b=>onGround(b)&&b.unit&&(lineup||LAY||b.side===s));if(!up.length)return null;const y=Math.min(...up.map(b=>b.y-300*b.unit))-scrollY;return y>innerHeight*.2&&y<innerHeight*.9?y:null}
  // heads down when one is right on top of them
  let looked=0;
  function mindHead(t){if(t-looked<180)return;looked=t;const air=document.querySelectorAll('.hl-one');if(!air.length)return;
@@ -342,9 +346,9 @@ const Flock=(()=>{
   drawDragon();g.setTransform(1,0,0,1,0,0)}
 
  // ---- setup ----------------------------------------------------------------
- const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne(lineup?[2,6]:[4,6,9]):-1;
+ const kinds=M&&RIDES.HEROES[M.key],heroKind=kinds?pickOne(kinds):null,heroBird=kinds?pickOne(count>7?[4,6,11,13]:[2,6]):-1;
 for(let n=0;n<count;n++){
-  const b={n,who:WHO[n%WHO.length],side:lineup||n<count/2?0:1,tint:n%TINTS.length,lgp:0,nap:0,down:0,fl:0,op:0,beat:0,neck:Bird.POSE.awake.slice(),nv:new Array(14).fill(0),rl:1,tilt:0,lean:0,sw:0,sv:0,vx:0,next:rnd(1,5),face:1,look:{},act:null,
+  const b={n,who:WHO[n%WHO.length],side:lineup||LAY||n<count/2?0:1,tint:n%TINTS.length,lgp:0,nap:0,down:0,fl:0,op:0,beat:0,neck:Bird.POSE.awake.slice(),nv:new Array(14).fill(0),rl:1,tilt:0,lean:0,sw:0,sv:0,vx:0,next:rnd(1,5),face:1,look:{},act:null,
    tl:Math.random()<.5?0:1,ph:Math.random(),mv:0,sway:Math.random()*6,dir:1,v:45+Math.random()*40,sz:rnd(.9,1.12),x:-999,y:-999,mode:'idle',timer:rnd(.2,3),role:null,blocked:0};
   if(n===heroBird){b.hero=heroKind;b.sz*=1.12}
   birds.push(b);const p=freeSpot(b);b.x=b.tx=p.x;b.y=b.ty=p.y;b.dir=b.face=Math.random()<.5?1:-1;dress(b)}
@@ -390,11 +394,11 @@ for(let n=0;n<count;n++){
  function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
   if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?dt:0;if(line.t>12)endLine()}
   else{
-   if(!lineup&&t>nextSwap){nextSwap=t+rnd(8000,16000);const free=birds.filter(b=>movable(b)&&!b.role);if(free.length)swap(pickOne(free))}
+   if(!lineup&&!LAY&&t>nextSwap){nextSwap=t+rnd(8000,16000);const free=birds.filter(b=>movable(b)&&!b.role);if(free.length)swap(pickOne(free))}
    if(t>nextEvent&&!QUIET)event(t)}
  // a cursor that holds still draws one curious bird over
   if(!lineup&&mouse.x>-900&&t-mouse.t>2500&&followed!==mouse.t&&mouse.y>skyBottom()){followed=mouse.t;
-   const side=mouse.x<W()/2?0:1,free=birds.filter(b=>b.side===side&&onGround(b)&&!b.role&&!b.fixed&&b.mode!=='sleep'&&b.lgp<=0&&!b.act).sort((a,c)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(c.x-mouse.x,c.y-mouse.y));
+   const side=LAY||mouse.x<W()/2?0:1,free=birds.filter(b=>b.side===side&&onGround(b)&&!b.role&&!b.fixed&&b.mode!=='sleep'&&b.lgp<=0&&!b.act).sort((a,c)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(c.x-mouse.x,c.y-mouse.y));
    const b=free[0];if(b){const z=zone(b),x=clamp(mouse.x+(b.x<mouse.x?-55:55),z.x0,z.x1),y=clamp(mouse.y+60,z.top,z.bottom);if(!crowded(b,x,y)){b.tx=x;b.ty=y;b.mode='walk';b.blocked=0}}}
   for(const b of birds)update(b,dt,t);
   mindHead(t);paint(t);follow(t)}
