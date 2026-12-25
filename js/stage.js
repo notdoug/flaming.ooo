@@ -1,9 +1,9 @@
-// The stage under the map, dressed for whatever is showing: a holiday or a film (HOL.main, js/holidays.js). Curtains, a
-// valance hung with emblems, boards (snow when it snows) and footlights in the theme's bulb colours. Ordinary days keep
-// the page's own floor. Laptops and desktops only: elsewhere there is no stage.
+// What the flamingos stand on, under the map. On a holiday or a film day (HOL.main, js/holidays.js) it is a stage: curtains,
+// a valance hung with emblems, boards (snow when it snows) and footlights in the theme's bulb colours. On ordinary days it
+// is the desert at dusk. Laptops and desktops only: elsewhere there is no stage.
 'use strict';
 (()=>{
- const M=HOL.main;if(!M||document.body.dataset.layout!=='stage')return;
+ const M=HOL.main;if(document.body.dataset.layout!=='stage')return;
  // curtain (dark, light), trim, boards (far, near), back wall, emblems
  const LOOKS={
   christmas:['#06402a','#0f8a52','#ffd54a','#8a2a24','#c4483a','#0a1c3a','🎄 🎁 🌟'],
@@ -30,14 +30,29 @@
   park:['#6a3a6a','#c2568a','#e0a030','#2f6a66','#5ab0a8','#8ab8d8','🎄'],
   soda:['#b0401a','#ff7a1f','#fff1d6','#1a5a50','#7fe0c8','#3a1408','🍹'],
   waffle:['#8a1018','#d8222f','#ffd400','#1a1a1a','#8a3a26','#2a2008','🥧']};
- const L=LOOKS[M.key];if(!L)return;
- const[dark,light,trim,far,near,wall,marks]=L,snow=M.weather==='snow',bulbs=M.bulbs||[trim,'#fff'];
  const P=(d,f,x='')=>'<path d="'+d+'" fill="'+f+'" '+x+'/>',E=(x,y,rx,ry,f,o=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" opacity="'+o+'"/>';
  const grad=(id,a,b,x2,y2,c)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'"><stop offset="0" stop-color="'+a+'"/><stop offset="'+(c?.5:1)+'" stop-color="'+b+'"/>'+(c?'<stop offset="1" stop-color="'+c+'"/>':'')+'</linearGradient>';
  const box=document.createElement('div');box.id='stage';box.setAttribute('aria-hidden','true');document.querySelector('.floor').after(box);
  document.documentElement.classList.add('onstage');
- function draw(){
-  const W=document.documentElement.clientWidth,at=$('#skybox').getBoundingClientRect().bottom+scrollY-4,T=Math.max(120,document.body.clientHeight-at),top=34;
+
+ // mountains, a low sun, saguaros, stones and dry grass; the same every time it is drawn
+ function desert(W,T){
+  let n=7;const R=(a,b)=>{n=n*16807%2147483647;return a+n%1000/1000*(b-a)};
+  const line=(d,s,w)=>'<path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  let d='<defs>'+grad('st-dusk','#3a1250','#c2456a',0,1,'#ff9a5c')+grad('st-sand','#d99a62','#9a5a3a',0,1)+'</defs>';
+  d+='<rect width="'+W+'" height="'+T*.5+'" fill="url(#st-dusk)"/>'+E(W*.7,T*.42,44,44,'#ffd27a',.95);
+  for(const[c,base,amp]of[['#6a2a58',T*.44,46],['#4a1c46',T*.5,30]]){let p='M0 '+T*.6+'L0 '+base;for(let x=0;x<=W+80;x+=80)p+='L'+(x+R(-20,20))+' '+(base-R(0,amp));d+=P(p+'L'+W+' '+T*.6+'Z',c)}
+  d+='<rect y="'+T*.48+'" width="'+W+'" height="'+T*.52+'" fill="url(#st-sand)"/>'+P('M0 '+T*.7+'Q'+W*.25+' '+T*.56+' '+W*.5+' '+T*.72+'T'+W+' '+T*.66+'V'+T+'H0Z','#c4824e')+P('M0 '+T*.86+'Q'+W*.3+' '+T*.74+' '+W*.62+' '+T*.88+'T'+W+' '+T*.82+'V'+T+'H0Z','#b0704a');
+  for(const[x,y,s]of[[.04,.82,1.2],[.11,.62,.6],[.9,.86,1.35],[.82,.6,.55],[.36,.56,.4],[.6,.55,.34]]){const X=W*x,Y=T*y;d+=line('M'+X+' '+Y+'v'+-92*s+'M'+X+' '+(Y-38*s)+'h'+-22*s+'v'+-30*s+'M'+X+' '+(Y-52*s)+'h'+22*s+'v'+-26*s,'#1f5a3c',15*s)+line('M'+(X-3*s)+' '+(Y-6*s)+'v'+-82*s,'#3f8a5c',2*s)}
+  for(let i=0;i<34;i++)d+=E(R(0,W),R(T*.6,T-8),R(3,11),R(2,5),'#7a4a38',.8);
+  for(let i=0;i<24;i++){const x=R(0,W),y=R(T*.62,T-4);d+=line('M'+x+' '+y+'l-5-10M'+x+' '+y+'v-13M'+x+' '+y+'l6-9','#8a8a4a',1.6)}
+  return d}
+
+ const L=M&&LOOKS[M.key];
+ let dark,light,trim,far,near,wall,marks,snow,bulbs;
+ if(L){[dark,light,trim,far,near,wall,marks]=L;snow=M.weather==='snow';bulbs=M.bulbs||[trim,'#fff']}
+ function curtains(W,T){
+  const top=34;
   let d='<defs>'+grad('st-floor',far,near,0,1)+grad('st-wall',wall,dark,0,1)+grad('st-vel',dark,light,1,0,dark)+'<radialGradient id="st-spot"><stop offset="0" stop-color="#fff2c0" stop-opacity=".45"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient></defs>';
   d+='<rect width="'+W+'" height="'+(top+2)+'" fill="url(#st-wall)"/><rect y="'+top+'" width="'+W+'" height="'+(T-top)+'" fill="'+(snow?'#dfeaff':'url(#st-floor)')+'"/>';
   let boards='';for(let i=-14;i<=14;i++)boards+='M'+(W/2+i*W/22)+' '+top+'L'+(W/2+i*W/11)+' '+T;
@@ -51,9 +66,13 @@
   const n=Math.max(6,Math.round(W/92)),step=W/n;let edge='';for(let i=n;i>0;i--)edge+='Q'+(i-.5)*step+' 46 '+(i-1)*step+' 14';
   d+=P('M0 0H'+W+'V14'+edge+'Z','url(#st-vel)')+P('M'+W+' 14'+edge,'none','stroke="'+trim+'" stroke-width="3"');
   const list=marks.split(' ');for(let i=1;i<n;i++)d+='<svg x="'+(i*step-17)+'" y="8" width="34" height="34" viewBox="0 0 100 100" overflow="visible">'+Icons.icon(list[(i-1)%list.length])+'</svg>';
-  d+='<rect y="'+(T-16)+'" width="'+W+'" height="16" fill="#140a08"/>';
-  for(let x=20,i=0;x<W;x+=44,i++){const col=bulbs[i%bulbs.length];d+=E(x,T-8,9,7,col,.3)+E(x,T-8,4,3.500,col)+E(x-1,T-9,1.300,1,'#fff')}
+  d+='<rect y="'+(T-23)+'" width="'+W+'" height="23" fill="#140a08"/>';
+  for(let x=26,i=0;x<W;x+=54,i++){const col=bulbs[i%bulbs.length];d+=E(x,T-12,15,11,col,.32)+E(x,T-12,7,6,col)+E(x-2,T-14,2.2,1.7,'#fff')}
+  return d}
+
+ // from just behind the map to the foot of the page
+ function draw(){const W=document.documentElement.clientWidth,at=$('#skybox').getBoundingClientRect().bottom+scrollY-4,T=Math.max(120,document.body.clientHeight-at);
   box.style.cssText='position:absolute;left:0;top:'+at+'px;width:'+W+'px;height:'+T+'px;z-index:0;pointer-events:none';
-  box.innerHTML='<svg width="'+W+'" height="'+T+'" style="display:block">'+d+'</svg>'}
+  box.innerHTML='<svg width="'+W+'" height="'+T+'" style="display:block">'+(L?curtains:desert)(W,T)+'</svg>'}
  draw();addEventListener('resize',draw);
 })();
