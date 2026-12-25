@@ -77,7 +77,7 @@ const MOVIES=(()=>{
 
  // soda fountain: two made-up colas, Flock Cola (orange, cream, brown) and Diet Flock (mint and plum)
  const COLA={reg:['#ff7a1f','#fff1d6','#4a1f14','FLOCK','COLA'],diet:['#7fe0c8','#ffffff','#6a3fa0','DIET','FLOCK']};
- const can=k=>{const[c,m,d,t,t2]=COLA[k];return P('M8 12L14 4H56L62 12V104L56 112H14L8 104Z',c)+E(35,5,21,4,'#dfe5ec','stroke="#9aa3ad" stroke-width="1.500"')+R(28,3,10,3,'#9aa3ad','rx="1.500"')+P('M8 34L62 22V74L8 86Z',m)+G('rotate(-12 35 56)','<g class="txt" data-x="35">'+T(35,53,15.500,t,d)+T(35,69,15.500,t2,d)+'</g>')+[[18,96,4],[30,100,2.500],[46,92,5],[54,101,2.500],[20,22,3],[48,14,2]].map(([x,y,r])=>C(x,y,r,m,'opacity=".75"')).join('')+R(12,12,5,92,'#fff','opacity=".35"')+R(54,12,7,92,'#000','opacity=".14"')};
+ const can=k=>{const[c,m,d,t,t2]=COLA[k];return P('M8 12L14 4H56L62 12V104L56 112H14L8 104Z',c)+E(35,5,21,4,'#dfe5ec','stroke="#9aa3ad" stroke-width="1.500"')+R(28,3,10,3,'#9aa3ad','rx="1.500"')+P('M8 34L62 22V74L8 86Z',m)+G('rotate(-12 35 56)','<g data-turn="35">'+T(35,53,15.500,t,d)+T(35,69,15.500,t2,d)+'</g>')+[[18,96,4],[30,100,2.500],[46,92,5],[54,101,2.500],[20,22,3],[48,14,2]].map(([x,y,r])=>C(x,y,r,m,'opacity=".75"')).join('')+R(12,12,5,92,'#fff','opacity=".35"')+R(54,12,7,92,'#000','opacity=".14"')};
  // a stubby straight-sided bottle, 60x170
  const bottle=k=>{const[c,m,d,t,t2]=COLA[k];return R(20,0,20,9,c,'rx="2" stroke="#0003"')+P('M22 9H38V44L54 66V162Q54 168 48 168H12Q6 168 6 162V66L22 44Z',k==='diet'?'#8a5a6a':'#3a1710')+P('M22 30H38V44L54 66V76H6V66L22 44Z','#ffffff22')+R(6,84,48,50,c)+R(6,88,48,42,m)+T(30,107,12.500,t,d)+T(30,123,12.500,t2,d)+L('M12 72V158','#fff',4,'opacity=".4"')+[[22,60,2],[36,72,3],[24,148,3],[40,154,2],[34,144,2]].map(([x,y,r])=>C(x,y,r,'#fff','opacity=".5"')).join('')};
  const glass=k=>{const[c,m,d]=COLA[k];return L('M62-22L52 20L40 84',c,7)+L('M62-22L78-26',c,7)+P('M6 14H70L60 122H16Z','#ffffff40','stroke="#fff" stroke-width="3"')+P('M8.500 32H67.500L59 119H17Z',k==='diet'?'#7a4454':'#43190f')+P('M8 34Q12 20 24 26Q32 16 42 26Q56 18 68 34Z','#f3dcb8')+[[20,42,12],[42,48,-14],[28,64,20]].map(([x,y,a])=>R(x,y,15,15,'#ffffff66','rx="3" transform="rotate('+a+' '+x+' '+y+')"')).join('')+[[26,98],[38,88],[46,104],[34,110],[52,78]].map(([x,y])=>C(x,y,2.500,'#ffffffa0')).join('')+R(18,122,40,6,'#ffffff90','rx="3"')};
@@ -102,7 +102,7 @@ const MOVIES=(()=>{
  const house=(x,y,s)=>tiles(x,y,s,'WAFFLE')+G('translate('+(x+6.700*s+10)+' '+(y+s/2)+') scale('+s/100+') translate(-60 -54)',pie)+tiles(x+7.400*s+10,y,s,'HOUSE');
  // the paper hat with the name on it, and the black cap
  const mini=(x,y,w)=>[...w].map((c,i)=>R(x+i*10.600,y,9.800,9.800,'#ffd400')+T(x+i*10.600+4.900,y+8.200,8.800,c,'#1a1a1a')).join('');
- const paperHat=G('rotate(-6 119 34)',P('M82 36L88 -2Q119 -16 150 -2L156 36Q119 28 82 36Z','#fff','stroke="#c3cad3" stroke-width="3"')+P('M85 8H153L156 34Q119 26 82 34Z','#1a1a1a')+'<g class="txt" data-x="118.900">'+mini(87.500,8.500,'WAFFLE')+mini(92.800,19,'HOUSE')+'</g>');
+ const paperHat=G('rotate(-6 119 34)',P('M82 36L88 -2Q119 -16 150 -2L156 36Q119 28 82 36Z','#fff','stroke="#c3cad3" stroke-width="3"')+P('M85 8H153L156 34Q119 26 82 34Z','#1a1a1a')+'<g data-turn="118.900">'+mini(87.500,8.500,'WAFFLE')+mini(92.800,19,'HOUSE')+'</g>');
  const capHat=P('M94 38Q92 4 120 3Q147 4 145 36Z','#1a1a1a')+P('M140 27Q172 26 177 39Q158 36 142 39Z','#1a1a1a','stroke="#ffd400" stroke-width="2"')+C(119,3,3,'#ffd400')+tile(108,11,21,'W');
  const serverSuit=E(116,170,62,49,'#ffd400','stroke="#1a1a1a" stroke-width="4"')+P('M92 150H146V206Q118 214 92 204Z','#fff')+L('M92 150H146','#1a1a1a',4);
  const diner=R(6,70,388,150,'#8a3a26')+Array.from({length:7},(_,i)=>L('M6 '+(178+i*7)+'H394','#6e2b1b',1.500)).join('')+R(0,56,400,18,'#ffd400','stroke="#1a1a1a" stroke-width="2"')+R(20,84,250,82,'#fff3c4','stroke="#c3cad3" stroke-width="5"')+[82,145,207].map(x=>L('M'+x+' 84V166','#c3cad3',5)).join('')+[50,113,176,238].map(x=>L('M'+x+' 84V98','#1a1a1a',2)+C(x,105,9,'#ffb52e')).join('')+[60,140,220].map(x=>C(x+6,138,8,PINK)+E(x,158,16,10,PINK)+P('M'+(x+12)+' 135l10 4-10 4Z','#222')).join('')+R(292,88,74,132,'#fff3c4','stroke="#c3cad3" stroke-width="6"')+L('M329 88V220','#c3cad3',4)+T(329,80,0,'')+L('M120 56V30M280 56V30','#8f979f',6)+house(30,2,26);
@@ -122,69 +122,60 @@ const MOVIES=(()=>{
  const slickerHat=P('M84 38Q78 44 74 54Q92 46 104 38Z','#c98c20')+P('M92 38Q92 6 120 6Q148 6 146 36Z','#e0a030')+P('M84 40Q120 24 158 38Q160 44 154 44Q120 34 88 46Z','#c98c20');
  const trapper=P('M94 38Q92 6 119 6Q146 6 144 38Z','#7a4a2c')+P('M94 14H144V34H94Z','#b98a62')+P('M92 34H106V74Q94 76 92 62Z','#7a4a2c')+P('M94 60H106V74Q96 76 94 66Z','#b98a62');
  const muffs=L('M98 48Q96 14 120 14Q138 16 140 34','#6a3fa0',6)+C(102,52,12,'#6a3fa0')+C(102,52,6,'#c9a8f0');
- const hero={
-  marty:L(NECK,'#6f93bd',23)+vest('#e2502b','#a8331a')+P('M92 124L112 150L138 122L128 112L112 126L98 112Z','#6f93bd','stroke="#48688f" stroke-width="3"')+face+P('M98 46Q92 18 118 16Q146 16 140 38Q128 28 116 34Q106 34 98 46Z','#6b4022')+L('M150 150L178 176','#17171c',9)+R(158,166,34,20,'#17171c','rx="4" transform="rotate(20 175 176)"')+C(190,182,7,'#5fdcff'),
-  doc:coat('#f6f8fb','#c3ccdd')+P('M98 128L116 170L138 128Z','#e2502b')+L('M116 170V216','#c3ccdd',4)+trefoil(84,178,17)+R(136,176,26,20,'#e3e8f0','stroke="#c3ccdd" stroke-width="2.500"')+L('M142 180V170M149 180V166','#d8321f',4)+C(118,50,17,PINK)+beak+wildHair+goggles,
-  future:L(NECK,'#c9343d',23)+E(116,170,62,49,'#c9343d')+P('M60 158Q116 180 172 158V186Q116 208 60 186Z','#3b4252')+L('M126 122V218','#e8eaf0',5)+face+P('M94 36Q96 6 120 6Q146 8 144 36Z','#e24fb0')+P('M106 9Q120 4 128 8L122 36H98Z','#5fdcff','opacity=".8"')+P('M130 8Q144 14 144 36H128Z','#ffb52e','opacity=".85"')+P('M140 28Q168 26 172 38L142 40Z','#8a4fe0')+board(108,306,1.050),
-  dude:cardigan+C(118,50,17,PINK)+longHair+beak+goatee+shades('#7a4a1acc')+L('M150 156L172 150','#cbb592',15)+G('translate(162 112) scale(.62)',drink),
-  walter:L(NECK,'#6a4a86',23)+E(116,170,62,49,'#6a4a86')+P('M60 150Q74 124 104 124L112 216Q70 214 58 184ZM136 126Q170 134 176 166Q174 204 124 218Z','#b8a878','stroke="#7a6c44" stroke-width="3"')+R(70,166,26,22,'#a39363','stroke="#7a6c44" stroke-width="2.500"')+R(140,166,26,22,'#a39363','stroke="#7a6c44" stroke-width="2.500"')+C(118,50,17,PINK)+P('M104 58Q106 86 128 86Q148 82 142 64Q130 72 104 58Z','#7a5a3c')+beak+P('M98 40V20H140V40Q120 30 98 40Z','#6b4c30')+shades('#ffd54acc')+ball(48,190,28,'#24407a'),
-  purple:coat('#8a3fb0','#e7c6ff')+L('M126 122V218','#e7c6ff',5)+L('M64 146Q92 166 120 158','#e7c6ff',5)+T(150,180,24,'★','#ffe08a')+face+P('M96 42Q96 14 120 12Q144 14 142 38Q120 30 96 42Z','#2a1c16')+L('M98 34Q120 22 142 32M102 24Q120 14 138 22M108 40L114 14M124 34L126 13','#ffffffa0',1.800)+ball(44,196,28,'#d8321f'),
-  valkyrie:L(NECK,'#d9a53a',21)+E(116,170,62,49,'#d9a53a')+ball(94,166,25,'#2a2a34','#ffffff88')+ball(142,166,25,'#2a2a34','#ffffff88')+L('M60 200Q116 224 172 200','#8a5f14',8)+face+braids+horns+L('M176 236L192 34','#8a5a2a',6)+P('M192 40L182 26L196-8L206 28Z','#d5dcea','stroke="#8b96ad" stroke-width="2"'),
-  pinsuit:P('M96 26Q118 4 142 26Q150 62 132 88Q182 130 178 184Q170 232 116 234Q62 232 54 184Q54 130 92 92Q78 60 96 26Z','#fffaf0','stroke="#cfc4b0" stroke-width="4"')+L('M94 84Q114 96 132 82M88 98Q112 110 140 96','#d8321f',8)+C(114,48,4.500,'#111')+C(130,49,4,'#111')+beak,
-  slicker:L(NECK,'#e0a030',25)+E(116,172,64,52,'#e0a030')+L('M126 124V222','#a87418',5)+[146,170,194].map(y=>C(138,y,4.500,'#fff1c4')).join('')+face+slickerHat,
-  plaidcoat:coat('#2f8f8a','#1d5f5c')+L('M66 140V200M92 126V216M144 128V212M64 158H170M58 186H174','#f3e2b0',4)+face+trapper,
-  scarf:coat('#c2568a','#8a3560')+face+muffs+L('M88 116Q108 132 132 112','#ffe9a0',15)+L('M92 122L82 168','#ffe9a0',14)+L('M100 118L98 128M114 119L114 130M88 138L78 136M86 152L76 150','#6a3fa0',5),
-  cook:coat('#ffffff','#c3cad3')+P('M82 140H152V220Q116 232 82 218Z','#1a1a1a')+L('M88 142L100 118M146 142L132 118','#1a1a1a',6)+tile(104,160,26,'W')+face+paperHat+G('translate(160 116) rotate(20)',L('M0 0V44','#8f979f',5)+R(-11,-28,22,30,'#c3cad3','rx="3"')),
-  wafflesuit:L(NECK,'#eeb04e',21)+G('translate(38 94) scale(1.300 1.420)',waffle)+face+paperHat,
-  server:serverSuit+face+capHat,
-  colasuit:strapCan('reg')+face+straw('#ff7a1f'),
-  dietsuit:strapCan('diet')+face+straw('#6a3fa0'),
-  jerk:coat('#ffffff','#d9c7a8')+P('M86 146H148V218Q116 230 86 216Z','#ff7a1f')+P('M92 118L112 128L92 138ZM132 116L112 128L134 138Z','#6a3fa0')+face+jerkHat+G('translate(148 92) scale(.6)',glass('diet'))
+ const rider=cardigan+C(118,50,17,PINK)+longHair+beak+goatee+shades('#7a4a1acc')+L('M150 156L172 150','#cbb592',15)+G('translate(162 112) scale(.62)',drink);   // on the flying carpet
+
+ // ---- costumes for the photo flamingo, in the shape js/wardrobe.js uses (body sits on the back, neck = sleeves, head = hat) ----
+ const F=(k,a)=>'<g filter="url(#'+k+')">'+a+'</g>';
+ const COAT='M181 156C180 139 163 128 140 122C118 117 97 117 80 127C66 135 59 150 57 166C54 182 57 199 66 210C88 218 106 217 126 221C148 220 166 214 176 205C186 194 187 174 181 156Z';
+ const inCoat=a=>'<g clip-path="url(#coat)">'+a+'</g>', jacket=(c,over)=>F('cloth',P(COAT,c)+(over?inCoat(over):'')), front=(c,w)=>inCoat(L('M178 142Q152 178 156 218',c,w||3));
+ const lens=(c,rim)=>F('satin',P('M119 41Q127 38 134.500 42Q135 52 128 53Q119.500 52 119 41Z',c,'stroke="'+(rim||'#17171c')+'" stroke-width="2"')+L('M119 43L101 41',rim||'#17171c',2.500));
+ const peak=(c,bill)=>F('felt',P('M99 38Q97 12 118 11Q138 12 137 38Q118 43 99 38Z',c)+P('M133 33Q156 30 163 39Q148 41 135 40Z',bill));
+ const chin=c=>F('fur',P('M120 58Q121 80 131 84Q141 78 138 63Q128 66 120 58Z',c));
+ const strap=k=>F('gloss',G('translate(66 104) scale(1.460 1.080)',can(k)));
+ const straws=(a,b)=>F('gloss',L('M112 30L117-10L138-18',a,8))+L('M113 20L114 12M116 2L117-5',b,7);
+ const WEAR={
+  marty:{body:jacket('#e2502b',L('M52 150Q116 172 190 152M50 172Q116 194 190 174M56 194Q116 214 188 196','#a8331a',4))+front('#5d2415',4),neck:[[.09,.24,4,['#6f93bd'],1]],head:F('fur',P('M98 46Q92 18 118 16Q144 17 139 37Q128 28 116 34Q106 34 98 46Z','#6b4022'))},
+  doc:{body:jacket('#f6f8fb')+front('#aab4c6',3)+trefoil(104,170,18)+F('cloth',R(136,178,24,18,'#e3e8f0','stroke="#aab4c6" stroke-width="2"'))+L('M142 180V170M149 180V167','#d8321f',4),neck:[[.09,.2,4,['#e2502b'],1]],head:F('fur',wildHair)+F('metal',L('M100 40L119 45','#3a3f47',5)+C(127,47,8.500,'#5fdcff','stroke="#8f979f" stroke-width="4"'))},
+  future:{body:jacket('#c9343d',P('M50 158Q116 182 190 158V188Q116 208 50 188Z','#3b4252'))+front('#e8eaf0',4),neck:[[.09,.24,4,['#c9343d','#3b4252',7],1]],head:F('satin',P('M98 38Q97 8 119 7Q141 8 138 38Q118 43 98 38Z','#e24fb0')+P('M108 9Q118 5 127 9L124 40H102Z','#5fdcff','opacity=".8"')+P('M128 9Q139 15 138 38L126 40Z','#ffb52e','opacity=".85"')+P('M134 32Q158 29 165 39L136 41Z','#8a4fe0'))},
+  dude:{body:F('knit',P(COAT,'#cbb592')+inCoat([150,172,194].map((y,i)=>L('M50 '+y+Array.from({length:12},()=>'l6-8 6 8').join(''),['#6b4a2c','#8a6a44','#6b4a2c'][i],5)).join('')))+front('#6b4a2c',4),neck:[[.09,.26,5,['#cbb592','#a8906a',5],1]],head:F('fur',P('M100 36Q90 62 84 98Q96 106 108 94Q104 74 111 60L118 38Q112 28 100 36Z','#a87c46')+P('M98 44Q99 20 119 21Q138 23 137 40Q119 34 98 44Z','#b98a50'))+chin('#a87c46')+lens('#7a4a1a')},
+  walter:{body:jacket('#6a4a86',P('M50 120H150Q152 178 156 224H50Z','#b8a878'))+F('felt',R(72,164,26,22,'#a39363','stroke="#7a6c44" stroke-width="2.500"')+R(112,166,26,22,'#a39363','stroke="#7a6c44" stroke-width="2.500"')),neck:[[.09,.22,4,['#6a4a86'],1]],head:chin('#7a5a3c')+F('fur',P('M98 40V20Q118 14 137 20V38Q118 32 98 40Z','#6b4c30'))+lens('#ffd54a')},
+  purple:{body:F('satin',P(COAT,'#8a3fb0')+inCoat(L('M50 150Q92 172 190 152','#e7c6ff',5)))+front('#e7c6ff',4)+T(112,196,30,'★','#ffe08a'),neck:[[.09,.24,4,['#8a3fb0','#e7c6ff',9],1]],head:F('fur',P('M97 42Q96 15 118 13Q140 15 137 38Q118 32 97 42Z','#2a1c16'))+L('M98 34Q118 24 137 32M102 24Q118 15 134 22M106 40L112 14M122 34L124 14','#ffffffb0',1.600)},
+  valkyrie:{body:F('metal',P(COAT,'#d9a53a')+inCoat(L('M54 200Q116 222 186 198','#8a5f14',8)))+F('gloss',ball(100,168,24,'#2a2a34','#ffffff88')+ball(148,170,24,'#2a2a34','#ffffff88')),neck:[[.12,.22,4,['#d9a53a','#8a5f14',5],1]],head:F('knit',L('M103 48Q90 80 96 122','#e8b84a',11))+L('M103 48Q90 80 96 122','#a8740a',11,'stroke-dasharray="1 15"')+F('metal',horns)},
+  pinsuit:{body:F('gloss',P(COAT,'#fffaf0')),neck:[[.07,.86,3,['#fffaf0']],[.5,.555,4.500,['#d8321f']],[.61,.665,4.500,['#d8321f']]],head:F('gloss',P('M99 46Q92 14 118 12Q144 14 137 40Q118 36 99 46Z','#fffaf0'))},
+  slicker:{body:F('gloss',P(COAT,'#e0a030'))+front('#a87418',4)+F('gloss',[[166,154],[161,174],[158,194]].map(p=>C(p[0],p[1],4.500,'#fff1c4')).join('')),neck:[[.09,.24,6,['#e0a030'],1]],head:F('gloss',slickerHat)},
+  plaidcoat:{body:jacket('#2f8f8a',[66,96,126,156].map(x=>L('M'+x+' 110V226','#f3e2b0',4)).join('')+[144,170,196].map(y=>L('M48 '+y+'H192','#f3e2b0',4)).join('')+[81,111,141,171].map(x=>L('M'+x+' 110V226','#1d5f5c',3)).join('')),neck:[[.09,.24,5,['#1d5f5c'],1]],head:F('fur',trapper)},
+  scarf:{body:jacket('#c2568a')+front('#8a3560',3),neck:[[.14,.32,6,['#ffe9a0','#6a3fa0',7],1]],dangle:[{on:'neck',t:.23,dy:6,k:1.200,art:{x:-14,y:-4,w:28,h:58,art:F('knit',L('M0 2V42','#ffe9a0',14)+L('M-6 12H6M-6 26H6M-6 40H6','#6a3fa0',5))}}],head:F('fur',muffs)},
+  cook:{body:jacket('#ffffff')+F('felt',P('M76 128Q112 118 148 128L152 214Q112 226 78 212Z','#1a1a1a'))+tile(100,154,27,'W'),neck:[[.09,.2,4,['#ffffff'],1]],head:F('felt',paperHat)},
+  wafflesuit:{body:F('straw',G('translate(36 100) scale(1.360 1.280)',pie)),head:F('felt',paperHat)},
+  server:{body:F('cloth',P(COAT,'#ffd400'))+F('cloth',P('M86 144H150V206Q118 214 88 204Z','#fff'))+L('M86 144H150','#1a1a1a',4),neck:[[.09,.2,4,['#ffd400','#1a1a1a',6],1]],head:F('felt',capHat)},
+  colasuit:{body:strap('reg'),neck:[[.12,.2,3,['#fff1d6','#ff7a1f',5],1]],head:straws('#ff7a1f','#fff')},
+  dietsuit:{body:strap('diet'),neck:[[.12,.2,3,['#ffffff','#6a3fa0',5],1]],head:straws('#6a3fa0','#fff')},
+  jerk:{body:jacket('#ffffff')+F('felt',P('M76 128Q112 118 148 128L152 214Q112 226 78 212Z','#ff7a1f')),neck:[[.09,.18,4,['#ffffff'],1]],dangle:[{on:'neck',t:.17,dx:9,k:.200,art:{x:-20,y:-16,w:40,h:32,art:F('satin',P('M0 0L-18-10V10ZM0 0L18-10V10Z','#6a3fa0')+C(0,0,4,'#6a3fa0'))}}],head:F('felt',jerkHat)}
  };
+ Object.assign(WEAR,{
+  cap:{head:WEAR.future.head}, net:{head:WEAR.purple.head,neck:WEAR.purple.neck}, horns:{head:WEAR.valkyrie.head}, specs:{head:lens('#ffd54a')}, muffs:{head:WEAR.scarf.head,neck:WEAR.scarf.neck,dangle:WEAR.scarf.dangle},
+  bowlshirt:{body:jacket('#1f9a94',P('M86 110H132V226H86Z','#fff1d6'))+burst(154,166,18,'#ff8a3c','#fff1d6'),neck:[[.09,.2,4,['#1f9a94'],1]]},
+  bowlball:{body:F('gloss',ball(118,170,50,'#24407a'))},
+  mayor:{body:jacket('#8a5f3c',L('M66 128L166 214','#6a3fa0',14))+F('metal',C(150,200,7,'#ffd54a')),neck:[[.09,.2,4,['#8a5f3c'],1]],head:F('satin',P('M100 34V0Q118 -8 136 0V34Z','#2b3040')+R(86,31,64,7,'#2b3040','rx="3"')+R(100,24,36,6,'#e0a030'))},
+  paperhat:{head:WEAR.cook.head}
+ });
  const HEROES={soda:['colasuit','dietsuit','jerk'],park:['slicker','plaidcoat','scarf'],waffle:['cook','wafflesuit','server'],tower:['doc','marty'],hover:['future','doc'],lanes:['dude','walter','purple'],dream:['valkyrie','pinsuit']};
- // light costume pieces: hat moves with the head, suit sits on the body
- const K={
-  vest:{suit:vest('#e2502b','#a8331a')+P('M84 128L112 156L142 126L130 114L112 128L94 114Z','#6f93bd','stroke="#48688f" stroke-width="3"')+P('M58 150Q40 176 52 206L72 200Q62 178 74 158Z','#6f93bd','stroke="#48688f" stroke-width="3"'),hat:P('M98 46Q92 18 118 16Q146 16 140 38Q128 28 116 34Q106 34 98 46Z','#6b4022')},
-  doc:{suit:E(116,170,62,49,'#f6f8fb')+trefoil(92,172,16)+L('M126 122V218','#c3ccdd',4),hat:wildHair+goggles},
-  cap:{hat:P('M96 38Q98 8 120 8Q144 10 142 38Z','#e24fb0')+P('M106 11Q118 6 127 10L122 38H100Z','#5fdcff','opacity=".8"')+P('M139 30Q164 28 168 40L141 42Z','#8a4fe0')},
-  board:{suit:board(108,306,1.050),hat:P('M96 38Q98 8 120 8Q144 10 142 38Z','#2ad0e0')+P('M139 30Q164 28 168 40L141 42Z','#ffb52e')},
-  dude:{suit:cardigan.replace(L(NECK,'#cbb592',23),''),hat:longHair+goatee+shades('#7a4a1acc')},
-  shades:{hat:shades('#ffd54acc')+P('M98 40V22H140V40Q120 30 98 40Z','#6b4c30')},
-  bowlshirt:{suit:E(116,170,62,49,'#1f9a94')+P('M88 124Q112 118 128 122L120 219Q100 218 88 212Z','#fff1d6')+burst(150,166,20,'#ff8a3c','#fff1d6')},
-  net:{suit:E(116,170,62,49,'#8a3fb0')+L('M126 122V218','#e7c6ff',5),hat:P('M96 42Q96 14 120 12Q144 14 142 38Q120 30 96 42Z','#2a1c16')+L('M98 34Q120 22 142 32M102 24Q120 14 138 22','#ffffffa0',1.800)},
-  slicker:{suit:E(116,170,62,49,'#e0a030')+L('M126 122V218','#a87418',5),hat:slickerHat},
-  scarf:{suit:E(116,170,62,49,'#c2568a')+L('M72 134Q100 152 130 128','#ffe9a0',13)+L('M88 142L82 184','#ffe9a0',12),hat:muffs},
-  plaid:{suit:E(116,170,62,49,'#2f8f8a')+L('M66 140V200M92 126V216M144 128V212M64 158H170M58 186H174','#f3e2b0',4),hat:trapper},
-  mayor:{suit:E(116,170,62,49,'#8a5f3c')+L('M78 132L160 206','#6a3fa0',14)+C(154,200,7,'#ffd54a'),hat:P('M98 32V8Q120-2 142 8V32Z','#2b3040')+R(88,30,64,7,'#2b3040','rx="3"')+R(98,23,44,6,'#e0a030')},
-  cola:{suit:strapCan('reg'),hat:straw('#ff7a1f')},
-  diet:{suit:strapCan('diet'),hat:straw('#6a3fa0')},
-  jerk:{suit:E(116,170,62,49,'#fff')+P('M86 146H148V214Q116 224 86 212Z','#ff7a1f')+P('M92 118L112 128L92 138ZM132 116L112 128L134 138Z','#6a3fa0'),hat:jerkHat},
-  cook:{suit:E(116,170,62,49,'#fff')+P('M84 138H152V216Q116 226 84 212Z','#1a1a1a')+tile(106,162,24,'W'),hat:paperHat},
-  server:{suit:serverSuit,hat:capHat},
-  waffle:{suit:G('translate(44 98) scale(1.200 1.340)',waffle),hat:paperHat},
-  horns:{hat:horns},
-  ball:{suit:ball(116,176,52,'#24407a')}
- };
- const kit=(...n)=>n.map(k=>({hat:K[k].hat||'',suit:K[k].suit||''}));
-
- // ---- slot symbols (62x62) ----
- const symbols={mpine:G('translate(10 2) scale(.4)',pine),mmoose:G('translate(4 1) scale(.54)',TOWN.moose.replace(/^.*?(?=<path d="M30 40L8)/,'')),mcola:G('translate(13 1) scale(.53)',can('reg')),mdiet:G('translate(13 1) scale(.53)',can('diet')),mcap:cap2(31,31,24,'reg'),mbus:G('translate(9 1) scale(.72)',R(26,40,8,44,'#8a8f96')+R(4,4,52,40,'#f4c430','stroke="#1d1d1d" stroke-width="3"')+T(30,22,13,'BUS','#1d1d1d')+T(30,37,13,'STOP','#1d1d1d')),mwaffle:G('translate(3 5) scale(.47)',waffle),mmug:G('translate(8 20) scale(.5)',mug),mtile:tile(7,7,48,'W'),mclock:C(31,31,24,'#fff3cf','stroke="#2c3447" stroke-width="5"')+L('M31 31L20 24M31 31L38 15','#1b2130',4),mbolt:P('M36 4L12 34H27L22 58L50 25H34Z','#ffd54a','stroke="#1f6fd0" stroke-width="3" stroke-linejoin="round"'),mboard:G('translate(31 32) rotate(-14) scale(.46)',board(0,0,1)),mflux:G('translate(5 0) scale(.52)',flux),mpin:pin(31,31,.52),mball:ball(31,31,24,'#24407a'),mdrink:G('translate(4 2) scale(.72)',drink),mhelm:G('translate(-55 12) scale(.72)',horns)};
-
+ const wear=names=>names.split(' ').map(n=>'mv-'+n);   // js/wardrobe.js files them under these names
  const T4={
-  tower:{name:'Clock tower night',greeting:'Great Scott!',costumes:kit('doc','vest','vest','doc'),share:1,colors:['#5fdcff','#ffffff','#ff8a1f'],iris:'#5fdcff',bulbs:['#ff4a2f','#4dff6a','#ffb52e'],strings:false,
-   sky:'linear-gradient(#050a16 0,#0d1b33 38%,#1c3550 70%,#2c4a5e 100%)',sign:'10:04 PM',ads:['SAVE THE FLAMINGO TOWER','YOU’RE LATE. OR EARLY.'],symbols:['mclock','mbolt','mflux'],top:'hill',bolts:true},
-  hover:{name:'Hoverboard sunset',greeting:'Where we’re going...',costumes:kit('board','cap','board','cap'),share:1,colors:['#ff4fb0','#5ff6ff','#ffe14a'],iris:'#ff4fb0',bulbs:['#ff4fb0','#5ff6ff','#ffe14a'],strings:false,
-   sky:'linear-gradient(#123a5c 0,#2a7a94 30%,#f08a5a 66%,#ffc66a 100%)',sign:'THE FUTURE',ads:['NO ROADS. ALSO NOTHING.','HOVER CONVERSIONS: $0'],symbols:['mboard','mflux','mclock'],top:'neon'},
-  lanes:{name:'Bowling alley',greeting:'The flock abides',costumes:kit('dude','bowlshirt','shades','net','bowlshirt'),share:1,colors:['#ff8a3c','#fff1d6','#1fb5ad'],iris:'#ff8a3c',bulbs:['#ff8a3c','#fff1d6','#1fb5ad'],strings:false,
-   sky:'linear-gradient(#0b3b41 0,#12636a 42%,#1b7f82 62%,#5a3419 62.200%,#7a4a24 100%)',sign:'LANES',ads:['THE FLOCK ABIDES','THAT RUG REALLY TIED THE STRIP TOGETHER'],symbols:['mpin','mball','mdrink'],top:'googie'},
-  dream:{name:'Dream sequence',greeting:'Just dropped in',costumes:kit('horns','ball','horns','net'),share:1,colors:['#ffd54a','#ffffff','#d8321f'],iris:'#d8321f',bulbs:['#ffd54a','#ffffff','#ffd54a'],strings:false,
-   sky:'linear-gradient(#020208 0,#0a0a1e 60%,#1a1030 100%)',sign:'IS DREAMING',ads:['JUST DROPPED IN','WHAT CONDITION? NOTHING CONDITION'],symbols:['mhelm','mpin','mball'],weather:'sparkle',top:'pins'},
-  park:{name:'Paper mountain town',greeting:'Snow day!',costumes:kit('scarf','plaid','slicker','mayor','scarf'),share:1,colors:['#c2568a','#2f8f8a','#e0a030'],iris:'#2f8f8a',bulbs:['#c2568a','#e0a030','#6a3fa0'],strings:false,weather:'snow',
-   sky:'linear-gradient(#5f9fd8 0,#8fc4ea 45%,#cfe6f5 75%,#eef6fb 100%)',sign:'SNOW DAY',ads:['RE-ELECT MAYOR MOOSE. OR DON’T.','POPULATION: MOSTLY FLAMINGOS'],symbols:['mmoose','mpine','mbus'],top:'poms'},
-  soda:{name:'Soda fountain',greeting:'Regular or diet?',costumes:kit('cola','diet','jerk','cola','diet'),share:1,colors:['#ff7a1f','#fff1d6','#7fe0c8'],iris:'#ff7a1f',bulbs:['#ff7a1f','#fff1d6','#7fe0c8'],strings:false,weather:'bubbles',
-   sky:'linear-gradient(#2a0f1e 0,#5a1f2a 40%,#b8502a 72%,#ffb066 100%)',sign:'ICE COLD',ads:['FLOCK COLA: NOW WITH NOTHING','DIET FLOCK: EVEN LESS'],symbols:['mcola','mdiet','mcap'],top:'caps'},
-  waffle:{name:'All-night diner',greeting:'Order up!',costumes:kit('cook','server','waffle','cook','server'),share:1,colors:['#ffd400','#ffffff','#d8222f'],iris:'#ffb52e',bulbs:['#ffd400','#fff3c4','#ffd400'],strings:false,
-   sky:'linear-gradient(#0d1430 0,#1c2550 45%,#5a3a2a 75%,#a8642a 100%)',sign:'OPEN 24 HRS',ads:['SCATTERED, SMOTHERED AND PINK','OPEN ALL NIGHT. SERVING NOTHING.'],symbols:['mwaffle','mmug','mtile'],top:'waffles'}
+  tower:{name:'Clock tower night',greeting:'Great Scott!',costumes:wear('doc marty marty doc'),share:1,colors:['#5fdcff','#ffffff','#ff8a1f'],iris:'#5fdcff',bulbs:['#ff4a2f','#4dff6a','#ffb52e'],strings:false,
+   sky:'linear-gradient(#050a16 0,#0d1b33 38%,#1c3550 70%,#2c4a5e 100%)',sign:'10:04 PM',ads:['SAVE THE FLAMINGO TOWER','YOU’RE LATE. OR EARLY.'],top:'hill',bolts:true},
+  hover:{name:'Hoverboard sunset',greeting:'Where we’re going...',costumes:wear('future cap doc cap'),share:1,colors:['#ff4fb0','#5ff6ff','#ffe14a'],iris:'#ff4fb0',bulbs:['#ff4fb0','#5ff6ff','#ffe14a'],strings:false,
+   sky:'linear-gradient(#123a5c 0,#2a7a94 30%,#f08a5a 66%,#ffc66a 100%)',sign:'THE FUTURE',ads:['NO ROADS. ALSO NOTHING.','HOVER CONVERSIONS: $0'],top:'neon'},
+  lanes:{name:'Bowling alley',greeting:'The flock abides',costumes:wear('dude bowlshirt specs net bowlshirt'),share:1,colors:['#ff8a3c','#fff1d6','#1fb5ad'],iris:'#ff8a3c',bulbs:['#ff8a3c','#fff1d6','#1fb5ad'],strings:false,
+   sky:'linear-gradient(#0b3b41 0,#12636a 42%,#1b7f82 62%,#5a3419 62.200%,#7a4a24 100%)',sign:'LANES',ads:['THE FLOCK ABIDES','THAT RUG REALLY TIED THE STRIP TOGETHER'],top:'googie'},
+  dream:{name:'Dream sequence',greeting:'Just dropped in',costumes:wear('horns bowlball horns net'),share:1,colors:['#ffd54a','#ffffff','#d8321f'],iris:'#d8321f',bulbs:['#ffd54a','#ffffff','#ffd54a'],strings:false,
+   sky:'linear-gradient(#020208 0,#0a0a1e 60%,#1a1030 100%)',sign:'IS DREAMING',ads:['JUST DROPPED IN','WHAT CONDITION? NOTHING CONDITION'],weather:'sparkle',top:'pins'},
+  park:{name:'Paper mountain town',greeting:'Snow day!',costumes:wear('scarf plaidcoat slicker mayor muffs'),share:1,colors:['#c2568a','#2f8f8a','#e0a030'],iris:'#2f8f8a',bulbs:['#c2568a','#e0a030','#6a3fa0'],strings:false,weather:'snow',
+   sky:'linear-gradient(#5f9fd8 0,#8fc4ea 45%,#cfe6f5 75%,#eef6fb 100%)',sign:'SNOW DAY',ads:['RE-ELECT MAYOR MOOSE. OR DON’T.','POPULATION: MOSTLY FLAMINGOS'],top:'poms'},
+  soda:{name:'Soda fountain',greeting:'Regular or diet?',costumes:wear('colasuit dietsuit jerk colasuit dietsuit'),share:1,colors:['#ff7a1f','#fff1d6','#7fe0c8'],iris:'#ff7a1f',bulbs:['#ff7a1f','#fff1d6','#7fe0c8'],strings:false,weather:'bubbles',
+   sky:'linear-gradient(#2a0f1e 0,#5a1f2a 40%,#b8502a 72%,#ffb066 100%)',sign:'ICE COLD',ads:['FLOCK COLA: NOW WITH NOTHING','DIET FLOCK: EVEN LESS'],top:'caps'},
+  waffle:{name:'All-night diner',greeting:'Order up!',costumes:wear('cook server wafflesuit paperhat server'),share:1,colors:['#ffd400','#ffffff','#d8222f'],iris:'#ffb52e',bulbs:['#ffd400','#fff3c4','#ffd400'],strings:false,
+   sky:'linear-gradient(#0d1430 0,#1c2550 45%,#5a3a2a 75%,#a8642a 100%)',sign:'OPEN 24 HRS',ads:['SCATTERED, SMOTHERED AND PINK','OPEN ALL NIGHT. SERVING NOTHING.'],top:'waffles'}
  };
 
  // ---- scenery: runs in decor.js with its helpers. x positions stay clear of the game in the middle.
@@ -197,35 +188,35 @@ const MOVIES=(()=>{
  const clock=d=>setInterval(()=>{d.firstChild.innerHTML=present(circuits())},15000);
  const scene={
   tower({put,back,ground,skyArt}){
-   css(cab('#dfe5ec','#8f979f','#4c535b','#5fdcff','#5fdcffaa')+'.cab h2{color:#8a1414;text-shadow:none}.sun{display:none}.floor{height:30vh;background:linear-gradient(90deg,transparent 45%,#ff6a1f 45.100%,#ffd54a 46%,#ff6a1f 46.900%,transparent 47% 53%,#ff6a1f 53.100%,#ffd54a 54%,#ff6a1f 54.900%,transparent 55%),repeating-linear-gradient(90deg,#5fdcff33 0 2px,transparent 2px 70px)}html #ground{fill:#1b2430}#flaps b{background:#0b0c0e;color:#ff4a2f;text-shadow:0 0 5px #ff4a2f}.stars{opacity:.12}.walker svg{filter:drop-shadow(0 0 7px #5fdcff88)}');
+   css(cab('#dfe5ec','#8f979f','#4c535b','#5fdcff','#5fdcffaa')+'.cab h2{color:#8a1414;text-shadow:none}.sun{display:none}.floor{height:30vh;background:linear-gradient(90deg,transparent 45%,#ff6a1f 45.100%,#ffd54a 46%,#ff6a1f 46.900%,transparent 47% 53%,#ff6a1f 53.100%,#ffd54a 54%,#ff6a1f 54.900%,transparent 55%),repeating-linear-gradient(90deg,#5fdcff33 0 2px,transparent 2px 70px)}html #ground{fill:#1b2430}#flaps b{background:#0b0c0e;color:#ff4a2f;text-shadow:0 0 5px #ff4a2f}.stars{opacity:.12}');
    put(back,'-10 -150 320 460',tower(true),400,'left:1.500%;bottom:50px');
-   clock(put(ground,'0 0 310 160',present(circuits()),310,'right:2%;bottom:52px'));
+   clock(put(ground,'0 0 310 160',present(circuits()),310,'right:2%;bottom:52px','bare'));
    put(ground,'0 0 120 150',flyer,92,'left:29%;bottom:54px');
    for(const x of[230,640,1120,1560])skyArt('<g opacity=".85">'+bolt('M'+x+' -8l-16 30 14 5-26 42 10 4-16 34')+'</g>');
    for(const[x,s]of[[37.500,1],[39.500,.7],[59,.7],[61,1]])put(ground,'-20 -45 40 46',flame(0,0,1),54*s,'left:'+x+'%;bottom:'+(60-s*14)+'px')},
   hover({put,back,ground,skyArt}){
-   css(cab('#ff8ad0','#d0358f','#5a2a8a','#5ff6ff','#5ff6ffaa')+'.sun{opacity:.95!important;background:repeating-linear-gradient(#fff0a8 0 14px,#ff7a4a 14px 24px)}.stars{opacity:.08}html #ground{fill:#5a2a6a}.floor{filter:hue-rotate(-20deg) brightness(1.300)}.walker svg{filter:drop-shadow(0 0 6px #7a1f5a88)}');
+   css(cab('#ff8ad0','#d0358f','#5a2a8a','#5ff6ff','#5ff6ffaa')+'.sun{opacity:.95!important;background:repeating-linear-gradient(#fff0a8 0 14px,#ff7a4a 14px 24px)}.stars{opacity:.08}html #ground{fill:#5a2a6a}.floor{filter:hue-rotate(-20deg) brightness(1.300)}');
    put(back,'40 20 270 340',holo,320,'right:1%;top:27vh');
    const lane=(y,n,s,o)=>Array.from({length:n},(_,i)=>'<g transform="translate('+(60+i*1780/n+y)+' '+y+') scale('+s+')" opacity="'+o+'">'+wedge(true)+'</g>').join('');
    skyArt(lane(14,6,.42,.95)+lane(52,8,.3,.8)+L('M0 40H1780M0 72H1780','#5ff6ff',2,'stroke-dasharray="2 26" opacity=".8"'));
    put(ground,'0 0 150 64',wedge(true),260,'left:3%;bottom:74px','swing');
-   put(ground,'-64 -12 128 34',board(0,0,1),150,'right:22%;bottom:62px');clock(put(ground,'0 0 310 160',present(circuits()),230,'right:2%;bottom:52px'))},
+   put(ground,'-64 -12 128 34',board(0,0,1),150,'right:22%;bottom:62px');clock(put(ground,'0 0 310 160',present(circuits()),230,'right:2%;bottom:52px','bare'))},
   lanes({put,back,ground,skyArt}){
    const planks='repeating-linear-gradient(90deg,#d99a55 0 38px,#c98743 38px 40px,#e0a663 40px 78px,#c98743 78px 80px)';
-   css(cab('#ffb45e','#e2702b','#8a3512','#fff1d6','#ff8a3caa')+'.stars{opacity:0}.sun{display:none}.floor{height:52vh;-webkit-mask:none;mask:none;left:-10%;right:-10%;background:linear-gradient(90deg,#4a2712 0 24%,#2a160b 24% 26%,transparent 26% 74%,#2a160b 74% 76%,#4a2712 76%),linear-gradient(#0004,transparent 30%),'+planks+'}html #ground{fill:#5a3419}.sky{filter:drop-shadow(0 0 4px #ff8a3c) drop-shadow(0 0 12px #ff8a3c66)!important}.walker svg{filter:drop-shadow(0 3px 5px #0006)}#flaps b{background:#fff1d6;color:#5a3419}');
+   css(cab('#ffb45e','#e2702b','#8a3512','#fff1d6','#ff8a3caa')+'.stars{opacity:0}.sun{display:none}.floor{height:52vh;-webkit-mask:none;mask:none;left:-10%;right:-10%;background:linear-gradient(90deg,#4a2712 0 24%,#2a160b 24% 26%,transparent 26% 74%,#2a160b 74% 76%,#4a2712 76%),linear-gradient(#0004,transparent 30%),'+planks+'}html #ground{fill:#5a3419}.sky{filter:drop-shadow(0 0 4px #ff8a3c) drop-shadow(0 0 12px #ff8a3c66)!important}#flaps b{background:#fff1d6;color:#5a3419}');
    for(const[x,y,r,c]of[[5,31,120,'#ff8a3c'],[18,38,70,'#fff1d6'],[27,28,96,'#ffd07a'],[70,30,84,'#fff1d6'],[80,40,120,'#ff8a3c'],[93,29,80,'#ffd07a']])put(back,'-52 -52 104 104',burst(0,0,50,c,'#0b3b41'),r,'left:'+x+'%;top:'+y+'%');
    const pins=[[-54,0],[-18,0],[18,0],[54,0],[-36,12],[0,12],[36,12],[-18,24],[18,24],[0,36]].map(([x,y])=>pin(x*1.500,y,.8+y*.006)).join('');
    put(back,'-110 -50 220 140',pins,250,'left:26%;bottom:15vh');put(back,'-110 -50 220 140',pins,250,'right:26%;bottom:15vh');
    put(ground,'-24 -4 228 76',rug,300,'left:2%;bottom:46px');put(ground,'0 -4 72 86',drink,84,'left:23%;bottom:54px');
    put(ground,'0 0 170 70',ball(32,36,30,'#24407a')+ball(136,36,30,'#d8321f')+ball(84,36,30,'#8a3fb0'),230,'right:2%;bottom:50px')},
   dream({put,back,ground,skyArt}){
-   css(cab('#d8321f','#7a1414','#2a0808','#ffd54a','#ffd54aaa')+'.sun{display:none}.stars{opacity:.75}.floor{height:44vh;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);background:repeating-conic-gradient(#f4f1ea 0 25%,#101018 0 50%) 50% 0/130px 90px}html #ground{fill:#101018}.sky{opacity:.55;filter:drop-shadow(0 0 4px #ffd54a) drop-shadow(0 0 12px #ffd54a55)!important}.walker svg{filter:drop-shadow(0 0 9px #ffd54a88)}#flaps b{background:#17171c;color:#ffd54a}');
+   css(cab('#d8321f','#7a1414','#2a0808','#ffd54a','#ffd54aaa')+'.sun{display:none}.stars{opacity:.75}.floor{height:44vh;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);background:repeating-conic-gradient(#f4f1ea 0 25%,#101018 0 50%) 50% 0/130px 90px}html #ground{fill:#101018}.sky{opacity:.55;filter:drop-shadow(0 0 4px #ffd54a) drop-shadow(0 0 12px #ffd54a55)!important}#flaps b{background:#17171c;color:#ffd54a}');
    put(back,'0 0 200 200',moon,300,'left:50%;top:15vh;translate:-50% 0','moon');
    put(back,'-4 -4 156 264',rack(),180,'left:1.500%;bottom:15vh');put(back,'-4 -4 156 264',rack(),180,'right:1.500%;bottom:15vh');
    for(const[x,w,b,a]of[[20,120,17,-6],[31,84,24,8],[65,84,24,-8],[73,120,17,6]])put(back,'-30 -56 60 112',pin(0,0,1,a),w,'left:'+x+'%;bottom:'+b+'vh');
    put(ground,'0 0 72 72',ball(36,36,34,'#24407a'),120,'left:15%;bottom:44px');put(ground,'0 0 72 72',ball(36,36,34,'#8a3fb0'),92,'right:17%;bottom:46px')},
   park({put,back,ground}){
-   css(cab('#7fc4ea','#2f6fc4','#1f3f8a','#ffffff','#ffffffaa')+'.stars,.sun{display:none}.floor{height:38vh;background:linear-gradient(#ffffff,#dfeaf4);-webkit-mask:none;mask:none;clip-path:ellipse(75% 100% at 50% 100%)}html #ground{fill:#fff}.walker svg{filter:drop-shadow(3px 4px 0 #0003)}.sky{filter:drop-shadow(0 3px 0 #0003)!important}.prop>svg{filter:none}#call{color:#fff}');
+   css(cab('#7fc4ea','#2f6fc4','#1f3f8a','#ffffff','#ffffffaa')+'.stars,.sun{display:none}.floor{height:38vh;background:linear-gradient(#ffffff,#dfeaf4);-webkit-mask:none;mask:none;clip-path:ellipse(75% 100% at 50% 100%)}html #ground{fill:#fff}.sky{filter:drop-shadow(0 3px 0 #0003)!important}.prop>svg{filter:none}#call{color:#fff}');
    put(back,'0 0 700 200',peaks,820,'left:-6%;bottom:33vh');put(back,'0 0 700 200',peaks,820,'right:-6%;bottom:33vh').firstChild.style.transform='scaleX(-1)';
    put(back,'0 8 164 138',paperHouse('#3f8f5a','#6b3a22','#8a2a22'),230,'left:3%;bottom:24vh');put(back,'0 8 164 138',paperHouse('#c98a4a','#4a5a7a','#2f5f8a'),210,'right:3%;bottom:25vh');
    put(back,'0 8 164 138',paperHouse('#d8a0b4','#5a3a4a','#4a7a5a'),150,'left:22%;bottom:29vh');put(back,'0 8 164 138',paperHouse('#e0c86a','#7a3a2a','#6a3a5a'),150,'right:21%;bottom:29vh');
@@ -235,7 +226,7 @@ const MOVIES=(()=>{
    // the locals, rocking to keep warm: two by the stop, two across the street
    for(const[k,at]of[['moose','left:18%;bottom:44px'],['raccoon','left:26%;bottom:36px'],['goat','right:21%;bottom:40px'],['owl','right:11%;bottom:46px']])put(ground,'-2 0 116 162',TOWN[k],innerWidth<=600?78:138,innerWidth<=600?at.replace(/bottom:(\d+)/,(_,b)=>'bottom:'+(+b+48)):at,'sway')},
   soda({put,back,ground}){
-   css(cab('#ff9a4a','#e2601a','#7a2a10','#fff1d6','#ff7a1faa')+'.stars{opacity:.2}.sun{display:none}.floor{height:34vh;-webkit-mask:none;mask:none;background:repeating-conic-gradient(#fff1d6 0 25%,#7fc9b8 0 50%) 50% 0/110px 80px}html #ground{fill:#4a1f14}.walker svg{filter:drop-shadow(0 0 7px #ff7a1f66)}#flaps b{background:#fff1d6;color:#4a1f14}');
+   css(cab('#ff9a4a','#e2601a','#7a2a10','#fff1d6','#ff7a1faa')+'.stars{opacity:.2}.sun{display:none}.floor{height:34vh;-webkit-mask:none;mask:none;background:repeating-conic-gradient(#fff1d6 0 25%,#7fc9b8 0 50%) 50% 0/110px 80px}html #ground{fill:#4a1f14}#flaps b{background:#fff1d6;color:#4a1f14}');
    put(back,'-10 -28 320 252',taps,430,'left:1.500%;bottom:25vh');
    put(back,'-6 14 312 334',sodaSign,340,'right:4%;bottom:20vh');
    put(ground,'0 -2 60 174',bottle('reg'),86,'left:3%;bottom:48px');put(ground,'0 -2 60 174',bottle('diet'),86,'left:10%;bottom:44px');put(ground,'0 -30 84 160',glass('reg'),86,'left:20%;bottom:46px');
@@ -245,7 +236,7 @@ const MOVIES=(()=>{
     for(let i=0;i<n;i++){const x=(i+.5)*w/n;h+=L('M'+x+' 4V12','#fff1d6',2)+cap2(x,25,13,i%2?'diet':'reg')}row.setAttribute('viewBox','0 0 '+w+' 44');row.parentNode.style.width=w+'px';row.style.height='44px';row.innerHTML=h};
    hang();addEventListener('resize',hang);document.documentElement.classList.add('strung')},
   waffle({put,back,ground}){
-   css(cab('#ffe14a','#f0b400','#a86a00','#1a1a1a','#ffd400aa')+'.cab h2{color:#1a1a1a;text-shadow:none}.stars{opacity:.3}.sun{display:none}.floor{height:36vh;-webkit-mask:none;mask:none;background:repeating-conic-gradient(#c9a27a 0 25%,#8a3a26 0 50%) 50% 0/110px 80px}html #ground{fill:#3a1a12}.sky{filter:drop-shadow(0 0 4px #ffd400) drop-shadow(0 0 12px #ffd40055)!important}.walker svg{filter:drop-shadow(0 0 7px #ffd40066)}#flaps b{background:#ffd400;color:#1a1a1a}');
+   css(cab('#ffe14a','#f0b400','#a86a00','#1a1a1a','#ffd400aa')+'.cab h2{color:#1a1a1a;text-shadow:none}.stars{opacity:.3}.sun{display:none}.floor{height:36vh;-webkit-mask:none;mask:none;background:repeating-conic-gradient(#c9a27a 0 25%,#8a3a26 0 50%) 50% 0/110px 80px}html #ground{fill:#3a1a12}.sky{filter:drop-shadow(0 0 4px #ffd400) drop-shadow(0 0 12px #ffd40055)!important}#flaps b{background:#ffd400;color:#1a1a1a}');
    put(back,'0 0 400 222',diner,450,'left:1%;bottom:27vh');
    const sign=R(150,60,20,300,'#8f979f')+R(4,32,312,46,'#1a1a1a','rx="6"')+house(8.400,43,23)+R(74,84,172,36,'#d8222f','rx="5" stroke="#fff" stroke-width="3"')+T(160,109,19,'OPEN 24 HRS');
    put(back,'0 0 320 360',sign,370,'right:4%;bottom:20vh');
@@ -259,10 +250,10 @@ const MOVIES=(()=>{
  };
  const flyWaffle=[130,'0 0 120 92',waffle], tram=[170,'0 0 170 60',schoolBus[1]];
  const flyWedge=[170,'0 0 150 64',wedge(true)];
- const carpet=[190,'-24 -52 230 128',rug+G('translate(48 -38) scale(.36)',hero.dude)];
+ const carpet=[190,'-24 -52 230 128',rug+G('translate(48 -38) scale(.36)',rider)];
  // kitchen TV: a prop for each bottom corner, [viewBox, art]
  const PROPS={soda:[['-4 -4 134 180',bottle('reg')+G('translate(66 0)',bottle('diet'))],['0 -32 170 164',G('translate(0 14)',can('reg'))+G('translate(84 0)',glass('diet'))]],park:[['-2 -2 212 166',crowd('moose','raccoon')],['-2 -2 280 166',crowd('goat','owl')+G('translate(212 4)',busStop)]],waffle:[['0 0 120 92',waffle],['0 -40 96 122',mug]],tower:[['0 -10 300 320',tower()],['0 0 310 160',circuits()]],hover:[['0 0 150 64',wedge(true)],['-66 -14 132 36',board(0,0,1)]],lanes:[['-34 -56 150 112',pin(0,0,1,-8)+pin(40,0,1,4)+ball(86,22,28,'#24407a')],['0 -4 72 86',drink]],dream:[['-34 -56 150 112',pin(0,0,1,-6)+ball(66,14,36,'#24407a')],['60 -20 118 66',horns]]};
- return{T:T4,hero,HEROES,symbols,scene,PROPS,bolt,
+ return{T:T4,HEROES,WEAR,scene,PROPS,bolt,
   STREET:{soda:[sodaTruck],park:[schoolBus],waffle:[pickup],tower:[timecar],hover:[timecar],lanes:[sedan,roller],dream:[roller,sedan]},SKY:{soda:rocket,park:tram,waffle:flyWaffle,tower:flyWedge,hover:flyWedge,lanes:carpet,dream:carpet}}
 })();
 if(typeof window!=='undefined')window.MOVIES=MOVIES;else globalThis.MOVIES=MOVIES;

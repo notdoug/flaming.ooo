@@ -1,0 +1,2 @@
+import {createRequire} from 'module';const require=createRequire(process.env.PWDIR||'/home/claude/.cache/pwtool/');const {chromium}=require('playwright');
+export async function page(w,h){const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:w,height:h}});p.on('console',m=>console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));return[b,p]}

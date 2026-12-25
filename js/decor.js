@@ -7,19 +7,33 @@
  const back=layer('decor-back'), ground=layer('decor');
  // put a piece of art on the page. pos is any CSS position; w is its width in px on a desktop.
  function put(parent,vb,art,w,pos,cls,label,fn){const d=document.createElement('div');d.className='prop '+(cls||'');
-  d.style.cssText='width:'+Math.round(w*(small?.55:1))+'px;'+pos;d.innerHTML='<svg viewBox="'+vb+'" overflow="visible">'+art+'</svg>';
+  d.style.cssText='width:'+Math.round(w*(small?.55:1))+'px;'+pos;d.innerHTML='<svg viewBox="'+vb+'" overflow="visible">'+art+'</svg>';if(!/bare/.test(cls||''))solid(d.firstChild,vb);
   if(fn){d.classList.add('click');d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-label',label);d.title=label;
    d.addEventListener('click',()=>fn(d));d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(d)}})}
   parent.appendChild(d);return d}
+ // light a flat drawing like a real object. What moves (twinkling bulbs, flames, flags) stays live on top; the rest becomes a picture.
+ const lit=new Map();
+ const render=(vb,art)=>{const k=vb+art;if(!lit.has(k)){const[x,y,w,h]=vb.split(' ').map(Number),m=Math.max(w,h)*.12;lit.set(k,Wardrobe.picture(/filter="url/.test(art)?art:Wardrobe.mat('prop')(art),x-m,y-m,w+2*m,h+2*m,Math.min(4,360/Math.max(w,h))).then(p=>Object.assign(p,{url:p.c.toDataURL()})))}return lit.get(k)};
+ const LIVE='.twinkle,.flame,.wave,.swing';
+ function solid(svg,vb){if(svg.querySelector('.wave'))return;const live=[...svg.querySelectorAll(LIVE)].filter(e=>!e.parentNode.closest(LIVE)),still=svg.cloneNode(true);still.querySelectorAll(LIVE).forEach(e=>e.remove());
+  if(!still.innerHTML)return;render(vb,still.innerHTML).then(p=>{svg.textContent='';svgEl('image',{href:p.url,x:p.x,y:p.y,width:p.w,height:p.h},svg);live.forEach(e=>svg.appendChild(e))}).catch(()=>{})}
  const centre=el=>{const r=el.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
  const say=t=>{const c=$('#call');c.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>c.textContent='',2600)};
  const P=(d,f,x)=>'<path d="'+d+'" fill="'+f+'" '+(x||'')+'/>', C=(x,y,r,f,e)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+(e||'')+'/>';
+ const E=(x,y,rx,ry,f)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"/>';
  const L=(d,s,w,x)=>'<path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" '+(x||'')+'/>';
 
  // ---- art --------------------------------------------------------------------
- const tree=()=>P('M44 122h12v20H44Z','#5a3418')+P('M50 4L76 46H62L88 84H70L96 124H4L30 84H12L38 46H24Z','#0f6b3c','stroke="#7dffc4" stroke-width="2"')+[[50,34,'#ff3b4f'],[38,62,'#ffd54a'],[64,68,'#6ff'],[50,90,'#ff4fa0'],[26,108,'#ffd54a'],[74,108,'#ff3b4f'],[52,116,'#6ff']].map((p,i)=>C(p[0],p[1],4.5,p[2],'class="twinkle" style="animation-delay:-'+i*.3+'s"')).join('')+P('M50 -8l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1Z','#ffd54a');
- const gift=(a,b)=>P('M6 22h48v40H6Z',a)+P('M2 14h56v12H2Z',a,'stroke="#fff5" stroke-width="2"')+P('M25 14h10v48H25Z',b)+L('M30 14q-18-16-14-2M30 14q18-16 14-2',b,5);
- const pumpkin=(face)=>'<ellipse cx="35" cy="38" rx="32" ry="26" fill="#ff8a1f" stroke="#b85400" stroke-width="3"/><ellipse cx="35" cy="38" rx="14" ry="26" fill="none" stroke="#b85400" stroke-width="2"/>'+L('M35 13q2-10 10-11','#3a7a2a',6)+(face?P('M18 30l8 0-4 8ZM44 30l8 0-4 8ZM20 46q15 14 30 0l-7 3-4-3-5 4-5-4-4 3Z','#ffe56a'):'');
+ const mat=Wardrobe.mat;
+ // boughs in ragged layers, dark inside and lighter at the tips
+ const TREE=(()=>{let h=mat('bark')(P('M44 118h12v26H44Z','#5a3a20'));
+  for(let i=0;i<7;i++){const y=122-i*17,w=47-i*6.2,n=9-i;let d='M50 '+(y-34);for(let k=0;k<=n;k++){const x=50+w-(2*w*k/n);d+='L'+x.toFixed(1)+' '+(y+(k%2?-5:3)-Math.abs(k/n-.5)*8).toFixed(1)}
+   h+=mat('plume')(P(d+'Z',['#0c4a2a','#0f5631','#126338','#157040','#187c48','#1c8850','#229459'][i]))}
+  return h})();
+ const tree=()=>TREE+[[50,34,'#ff3b4f'],[38,58,'#ffd54a'],[63,66,'#6ff'],[50,88,'#ff4fa0'],[26,106,'#ffd54a'],[74,106,'#ff3b4f'],[52,116,'#6ff'],[36,82,'#ff3b4f'],[68,88,'#ffd54a']].map((p,i)=>'<g class="twinkle" style="animation-delay:-'+i*.3+'s">'+C(p[0],p[1],7,p[2],'opacity=".25"')+C(p[0],p[1],3.8,p[2])+C(p[0]-1.2,p[1]-1.3,1.1,'#fff')+'</g>').join('')+'<g class="twinkle">'+P('M50 -8l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1Z','#ffd54a')+'</g>';
+ const gift=(a,b)=>mat('prop')(P('M6 22h48v40H6Z',a)+P('M2 12h56v14H2Z',a))+mat('satin')(P('M25 12h10v50H25Z',b)+P('M30 13C22-4 4-4 9 6C12 12 22 13 30 13C38 13 48 12 51 6C56-4 38-4 30 13Z',b)+E(30,11,5,4.5,b))+P('M35 26h19v36H35Z','#000','opacity=".08"');
+ const pumpkin=(face)=>mat('gloss')([-22,22,-12,12,0].map(k=>'<ellipse cx="'+(35+k)+'" cy="38" rx="'+(k?14:12)+'" ry="'+(26-Math.abs(k)*.18)+'" fill="'+(k?'#e06f17':'#f28a26')+'"/>').join(''))+mat('bark')(L('M35 14Q35 5 44 2','#55782c',7))+[-14,-5,5,14].map(k=>L('M'+(35+k*.6)+' 15Q'+(35+k*1.7)+' 38 '+(35+k*.7)+' 62','#8f3f08',1,'opacity=".45"')).join('')+(face?mat('glow')(P('M17 31l11-2-5-9ZM42 29l11 2-6-11ZM16 43q19 16 38 0l-6 5-5-3-6 7-6-4-6 4-4-7Z','#ffd640')):'');
+ const snowman=mat('snow')(C(50,104,32,'#f7faff')+C(50,62,23,'#f7faff')+C(50,30,17,'#f7faff'))+mat('felt')(L('M28 62L4 44M12 50L8 38M72 62L96 46M88 51L94 38','#6b4524',3.5)+P('M34 46Q50 54 66 46L66 54Q50 62 34 54ZM60 52L68 78L58 80L54 56Z','#c5122a')+P('M36 16V-6H64V16Q74 16 74 20Q50 26 26 20Q26 16 36 16Z','#1b1820')+P('M36 8H64V15Q50 19 36 15Z','#c5122a'))+C(44,27,2.4,'#111')+C(57,27,2.4,'#111')+[60,70,98].map(y=>C(50,y,2.6,'#111')).join('')+mat('felt')(P('M49 31L76 36L49 37Z','#f28a24'));
  const flag=(solemn)=>L('M6 4V118','#ddd',4)+'<g class="'+(solemn?'':'wave')+'">'+[0,1,2,3,4,5,6].map(i=>P('M8 '+(8+i*7)+'h82v7H8Z',i%2?'#fff':'#c8102e')).join('')+P('M8 8h36v28H8Z','#1f3a8a')+[0,1,2].map(r=>[0,1,2,3].map(c=>C(13+c*8.5,14+r*8,1.6,'#fff')).join('')).join('')+'</g>';
  const lantern=()=>L('M30 0V20','#ffd54a',2)+P('M18 20h24v6H18Z','#ffd54a')+'<ellipse cx="30" cy="46" rx="26" ry="21" fill="#d81e3a" stroke="#ffd54a" stroke-width="2"/>'+L('M30 26v40M17 29q-8 17 0 34M43 29q8 17 0 34','#ffd54a',1.5)+P('M18 66h24v6H18Z','#ffd54a')+L('M24 72v14M30 72v18M36 72v14','#ffd54a',2);
  const clover=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')" fill="#2fd06a">'+C(-6,-4,6,'#2fd06a')+C(6,-4,6,'#2fd06a')+C(0,-13,6,'#2fd06a')+L('M0 0q0 8 5 12','#1a8a4a',2.5)+'</g>';
@@ -33,7 +47,9 @@
  const corners=(vb,art,w,extra)=>{put(ground,vb,art,w,'left:2%;bottom:'+(extra||34)+'px');put(ground,vb,art,w,'right:2%;bottom:'+(extra||34)+'px')};
  const scatter=(list,y)=>list.forEach(([vb,art,w,x,b])=>put(ground,vb,art,w,'left:'+x+'%;bottom:'+((b||0)+(y||30))+'px'));
  const skyG=()=>svgEl('g',{'pointer-events':'none'},sky);
- const skyArt=(html)=>{const g=skyG();g.innerHTML=html;return g};
+ const skyArt=html=>{const g=skyG();g.innerHTML=html;return g};
+ // the skyline glows, which redraws it often, so its props are pictures too
+ const skyProp=(vb,art,x,y,s)=>{const g=skyG();g.setAttribute('transform','translate('+x+' '+y+') scale('+s+')');const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.innerHTML=art;const live=[...t.querySelectorAll('.twinkle')];live.forEach(e=>e.remove());render(vb,t.innerHTML).then(p=>{svgEl('image',{href:p.url,x:p.x,y:p.y,width:p.w,height:p.h},g);live.forEach(e=>g.appendChild(e))}).catch(()=>{});return g};
  // strings across the top of the page stay shallow, and the plane flies under them
  function strip(d){d.style.width='100%';const v=d.firstChild;v.setAttribute('preserveAspectRatio','none');v.style.height=(small?22:36)+'px';document.documentElement.classList.add('strung')}
  // one string of bulbs along the Strip and another along the foot of the page, by the snow
@@ -55,9 +71,10 @@
 
  const SCENE={
   christmas(){stringLights(['#ff3b4f','#34e07a','#ffd54a','#6ff']);
-   for(const x of[90,520,960,1420,1690])skyArt('<g transform="translate('+x+' 138) scale(.72)">'+tree()+'</g>');
-   for(const x of[330,1180])skyArt('<text x="'+x+'" y="236" font-size="76" text-anchor="middle">⛄</text>');
+   for(const x of[90,520,960,1420,1690])skyProp('0 -10 100 154',tree(),x,138,.72);
+   for(const x of[330,1180])skyProp('0 -10 100 150',snowman,x-34,144,.68);
    put(ground,'0 -10 100 154',tree(),130,'left:1%;bottom:30px');put(ground,'0 -10 100 154',tree(),96,'right:2%;bottom:40px');put(ground,'0 -10 100 154',tree(),70,'left:12%;bottom:26px');
+   put(ground,'0 -10 100 150',snowman,92,'right:9%;bottom:24px');
    scatter([['0 0 60 62',gift('#d81e3a','#ffd54a'),44,9,0],['0 0 60 62',gift('#1f4fa8','#fff'),34,6,-4],['0 0 60 62',gift('#1a8a4a','#ff4fa0'),40,88,0]],28)},
   newyear(){const g=skyG();const ball=svgEl('g',{},g);svgEl('circle',{cx:1712,cy:22,r:11,fill:'#fff',stroke:'#ffd54a','stroke-width':2,class:'twinkle'},ball);
    for(const a of[0,45,90,135])svgEl('path',{d:'M1701 22h22',stroke:'#6ff','stroke-width':1,transform:'rotate('+a+' 1712 22)'},ball);
@@ -68,7 +85,7 @@
     const t=demo?(performance.now()-demo)/6000:0;if(t>1.4){demo=0}ball.setAttribute('transform','translate(0 '+(Math.max(real,Math.min(1,t))*74).toFixed(1)+')')},100);
    bunting(['#ffd54a','#fff','#6ff','#ff4fa0'])},
   lunar(){hangingRow(lantern(),'0 0 60 92',52,[3,13,82,92]);
-   for(let x=130;x<1780;x+=190)skyArt('<g transform="translate('+x+' 130) scale(1.1)">'+lantern()+'</g>');
+   for(let x=130;x<1780;x+=190)skyProp('0 0 60 92',lantern(),x,130,1.1);
    const cracker=d=>{const[x,y]=centre(d);for(let i=0;i<9;i++)setTimeout(()=>{FX.firework(x+rnd(-20,20),y-40+i*9)},i*130)};
    let s=L('M30 0V140','#8a5a2a',2);for(let i=0;i<8;i++)s+=P('M'+(i%2?31:11)+' '+(14+i*15)+'h18v11H'+(i%2?31:11)+'Z','#d81e3a','stroke="#ffd54a"');
    for(const x of[8,90])put(ground,'0 0 60 140',s,46,'left:'+x+'%;bottom:60px','','Light the firecrackers',cracker)},
@@ -78,7 +95,7 @@
   valentine(){put(ground,'0 -10 120 142',chapel(),140,'left:2%;bottom:30px','','Say “I do”',d=>{say('♥ I DO ♥');const[x,y]=centre(d);for(let i=0;i<5;i++)setTimeout(()=>FX.firework(x+rnd(-60,60),y-rnd(40,120)),i*200)});
    hangingRow(P('M30 56C-10 30 6 0 30 18C54 0 70 30 30 56Z','#ff2e83','stroke="#fff" stroke-width="2"')+L('M30 -40V14','#ff9fc4',1.5),'0 -40 60 100',34,[5,16,80,91],0)},
   stpatrick(){const rb=['#ff3b4f','#ff8a1f','#ffd54a','#34e07a','#4a8fff','#8a2be2'].map((c,i)=>L('M'+(20+i*14)+' 260A'+(230-i*14)+' '+(230-i*14)+' 0 0 1 '+(480-i*14)+' 260',c,14)).join('');
-   put(back,'0 0 500 270',rb,Math.min(innerWidth,900)/(small?.55:1),'left:50%;top:14vh;translate:-50% 0;opacity:.55');
+   put(back,'0 0 500 270',rb,Math.min(innerWidth,900)/(small?.55:1),'left:50%;top:14vh;translate:-50% 0;opacity:.55','bare');
    put(ground,'0 0 100 90',P('M14 34Q6 84 50 84T86 34Z','#22222c','stroke="#777" stroke-width="3"')+P('M8 26h84v12H8Z','#33333f')+[24,40,56,72,32,50,66].map((x,i)=>C(x,i<4?24:17,9,'#ffd54a','stroke="#a8740a" stroke-width="2"')).join(''),110,'right:3%;bottom:30px','','Look in the pot',()=>say('THE POT IS FULL OF NOTHING'));
    for(const x of[4,11,18,82,93])put(ground,'-14 -22 28 36',clover(0,0,1),30,'left:'+x+'%;bottom:'+rnd(16,60)+'px')},
   easter(){const cols=[['#ff9fc4','#fff'],['#9fe8ff','#8a2be2'],['#fff2a8','#ff4fa0'],['#b3f0c9','#1f4fa8']];
@@ -114,7 +131,7 @@
    put(ground,'0 0 86 78',cat,76,'left:24%;bottom:22px','','Black cat',()=>{say('MEOW. NOTHING.');Sound.squawk()});
    // jack-o'-lanterns: a patch on each side, and a few along the skyline
    for(const[side,x,w,b]of[['left',1,96,26],['left',7,62,14],['left',10,44,48],['right',2,88,24],['right',9,58,16],['right',6,44,70]])put(ground,'0 0 70 66',pumpkin(true),w,side+':'+x+'%;bottom:'+b+'px','glowy');
-   for(const x of[130,420,700,900,1090,1330,1520,1700])skyArt('<g transform="translate('+x+' 182) scale(.9)">'+pumpkin(true)+'</g>');
+   for(const x of[130,420,700,900,1090,1330,1520,1700])skyProp('0 0 70 66',pumpkin(true),x,182,.9);
    for(const c of['fog','fog two']){const f=document.createElement('div');f.className=c;ground.appendChild(f)}},
   thanksgiving(){for(const[x,w,b]of[[2,76,26],[8,48,16],[90,66,30]])put(ground,'0 0 70 66',pumpkin(false),w,'left:'+x+'%;bottom:'+b+'px');
    const feast=P('M10 50h180v14H10Z','#8a5a2a')+L('M26 64v34M174 64v34','#5a3418',9)+P('M18 44h164l8 10H10Z','#fff6e3')+'<ellipse cx="100" cy="36" rx="30" ry="18" fill="#b86a2a"/>'+L('M76 36l-14-12M124 36l14-12','#b86a2a',9)+C(61,22,5,'#fff')+C(139,22,5,'#fff')+P('M36 44q0-18 18-18t18 18Z','#d8701f')+P('M142 44v-16h20v16Z','#d81e3a');
@@ -133,7 +150,9 @@
  };
  function flags(solemn){corners('0 0 96 124',flag(solemn),88);for(const x of[12,84])put(ground,'0 0 96 124',flag(solemn),52,'left:'+x+'%;bottom:40px')}
  if(SCENE[M.key])SCENE[M.key]();
- if(MOVIES.scene[M.key])MOVIES.scene[M.key]({put,back,ground,skyArt});
+ // beside the map there is only the column under the sign, so the big movie sets shrink to fit it
+ const fitPut=(par,vb,art,w,...r)=>put(par,vb,art,par===back&&innerWidth>=900?Math.min(w,250):w,...r);
+ if(MOVIES.scene[M.key])MOVIES.scene[M.key]({put:fitPut,back,ground,skyArt});
  // every holiday dresses the Strip: big lights where it is festive, big emblems too
  const EMBLEMS={newyear:['🌟','🍾','🎉'],mardigras:['🎭','⚜️','👑'],valentine:['💗','💘','🌹'],stpatrick:['🍀','🌈','🍀'],easter:['🥚','🐰','🌷','🐣'],aprilfools:['🤡','🙃','❓'],cinco:['🌵','🪅','🌮'],memorial:['🇺🇸'],veterans:['🇺🇸','🎖️'],flamingoday:['🦩','🌴'],july4:['🗽','🌟','🇺🇸'],laborday:['🌴','⛱️','🏄'],thanksgiving:['🦃','🌽','🍁'],hanukkah:['🕎','✡️','🔯']};
  if(!M.quiet&&!['christmas','lunar','mardigras','aprilfools','halloween'].includes(M.key)&&M.bulbs&&M.strings!==false)stringLights(M.bulbs);
