@@ -194,7 +194,7 @@ html.onstage body[data-layout] .decor .prop[style*=bottom]:not(.click):not(.egg)
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
 <script>
 // The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
-(()=>{const V='1225x',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','icons','art','flock','stage','decor','choppers','outside','midnight','visitors'];
+(()=>{const V='1226a',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','icons','art','flock','stage','decor','choppers','outside','midnight','visitors'];
  const map=document.querySelector('#skybox iframe'),ask=/[?&](holiday|date|nye)(=|&|$)/.test(location.search);
  if(innerWidth>=900&&innerHeight>=500)document.body.dataset.layout='stage';
  const go=()=>{const pin=window.THEME&&THEME.pin,now=pin&&(!pin.until||Date.now()<pin.until);

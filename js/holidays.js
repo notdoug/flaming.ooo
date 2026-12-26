@@ -65,10 +65,20 @@ const HOL=(()=>{
  function nevada(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date(time())).map(x=>[x.type,+x.value]));return p}
  const now=nevada(), today=q.get('date')?new Date(q.get('date')+'T00:00:00Z'):D(now.year,now.month,now.day);
  const year=today.getUTCFullYear();
- function activeOn(day){const out=[];
-  Object.keys(T).forEach((key,i)=>{for(const y of[day.getUTCFullYear()-1,day.getUTCFullYear()]){const w=WHEN[key](y);if(w&&day>=w[0]&&day<=w[2]){out.push({key,from:w[0],day:w[1],to:w[2],i});break}}});
-  // the holiday that finishes soonest leads; the others add a banner and a few costumed birds
-  return out.sort((a,b)=>a.to-b.to||a.i-b.i)}
+ // One holiday a day. In date order: a holiday keeps its day after, and the next one starts when it is over, but every holiday
+ // has its own day (Christmas: the 24th and 25th), so a long one before it ends the day before. Two on the same day: the first in
+ // WHEN has the day; the other has the week before it, or carries on afterwards if it lasts longer (Hanukkah).
+ function seasons(year){const all=[],keys=Object.keys(WHEN);
+  for(const y of[year-1,year,year+1])for(const key of keys){const w=WHEN[key](y);if(w)all.push({key,from:w[0],own:key==='christmas'?add(w[1],-1):w[1],day:w[1],to:w[2]})}
+  all.sort((a,b)=>a.own-b.own||a.to-b.to||keys.indexOf(a.key)-keys.indexOf(b.key));
+  const out=[];
+  for(const b of all){const a=out[out.length-1];
+   if(a&&b.own>a.day){if(a.to>=b.own)a.to=add(b.own,-1)}
+   else if(a&&b.to<=a.to){if(a.from<a.own){out.splice(-1,0,Object.assign({},b,{from:a.from,to:add(a.own,-1)}));a.from=a.own}continue}
+   if(a&&b.from<=a.to)b.from=add(a.to,1);
+   if(b.from<=b.to)out.push(b)}
+  return out}
+ const activeOn=day=>seasons(day.getUTCFullYear()).filter(h=>day>=h.from&&day<=h.to);
  // the control panel's choice (index.html fetched it): a pick beats the calendar until it runs out, its dates fill the gaps
  const TH=window.THEME||{}, pin=TH.pin&&(!TH.pin.until||Date.now()<TH.pin.until)?TH.pin.key:null;
  const forced=q.get('holiday')||pin;
@@ -84,6 +94,6 @@ const HOL=(()=>{
  const extras=list.slice(1).map(x=>Object.assign({key:x.key,date:x.day},T[x.key]));
  if(main){document.documentElement.dataset.holiday=main.key}
  const all=main?[main,...extras]:[];
- return{main,extras,forced:!!(forced&&T[forced]),today,nevada,time,T,WHEN,activeOn,has:k=>all.some(t=>t.key===k),get:k=>all.find(t=>t.key===k)}
+ return{main,extras,seasons,forced:!!(forced&&T[forced]),today,nevada,time,T,WHEN,activeOn,has:k=>all.some(t=>t.key===k),get:k=>all.find(t=>t.key===k)}
 })();
 window.HOL=HOL;
