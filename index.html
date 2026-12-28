@@ -105,6 +105,8 @@ html[data-holiday] .corner,html[data-holiday] .cl{background:#08021ab0;border-ra
 /* a flamingo's name, over its head for a moment after a tap */
 .tag2{position:absolute;left:0;top:0;padding:4px 9px;border-radius:9px;background:#12062ee8;border:1px solid #ff9fc4;color:#ffe;font:700 13px/1.25 Montserrat,sans-serif;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;will-change:transform}.tag2.on{opacity:1}.tag2 i{display:block;font:400 11px 'Courier New',monospace;color:#9ff}
 /* the last minute of the year (js/midnight.js) */
+#countdown{position:absolute;left:50%;bottom:8px;translate:-50% 0;z-index:8;width:min(320px,86%);aspect-ratio:20/9;background:url(img/nye-panel.webp) center/100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;pointer-events:none;container-type:inline-size;white-space:nowrap}#countdown[hidden]{display:none}
+#countdown span{font:700 6cqw/1 Montserrat,sans-serif;letter-spacing:1px;color:#fff}#countdown b{font:700 12cqw/1 'Courier New',monospace;color:#ffd54a;text-shadow:0 0 10px #ff8a1f}
 #nye{position:fixed;left:0;right:0;z-index:5900;pointer-events:none;font:900 64px/1 Montserrat,sans-serif;color:#ffd54a;-webkit-text-stroke:4px #5a0a3a;paint-order:stroke fill;text-shadow:0 0 8px #000,0 0 26px #ff4fa0,0 0 50px #ff1f7a}#nye[hidden]{display:none}
 #nye.near{top:3vh}#nye.last{top:50%;margin-top:-24vh;font-size:min(48vh,60vw);-webkit-text-stroke-width:9px;animation:pop .95s ease-out}@keyframes pop{0%{transform:scale(1.7);opacity:0}18%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.9);opacity:.25}}
 #nye.done{top:30vh;font-size:min(9vw,96px);animation:pop2 .7s cubic-bezier(.2,1.6,.4,1)}#nye b,#nye i{display:block;font:inherit}#nye i{font-size:2em}@keyframes pop2{from{transform:scale(.3);opacity:0}}
@@ -194,7 +196,7 @@ html.onstage body[data-layout] .decor .prop[style*=bottom]:not(.click):not(.egg)
 <div class=corner><button id=snd type=button aria-pressed=false>sound: off</button><span id=clock></span></div>
 <script>
 // The scripts wait (at most 1.5 s) for the theme picked in the control panel; without an answer the calendar decides.
-(()=>{const V='1226a',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','icons','art','flock','stage','decor','choppers','outside','midnight','visitors'];
+(()=>{const V='1228a',files=['fx','movies','holidays','rides','weather','skyline','city','bird','wardrobe','icons','art','flock','stage','decor','choppers','outside','midnight','visitors'];
  const map=document.querySelector('#skybox iframe'),ask=/[?&](holiday|date|nye)(=|&|$)/.test(location.search);
  if(innerWidth>=900&&innerHeight>=500)document.body.dataset.layout='stage';
  const go=()=>{const pin=window.THEME&&THEME.pin,now=pin&&(!pin.until||Date.now()<pin.until);

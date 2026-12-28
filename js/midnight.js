@@ -18,4 +18,15 @@
   else{say(-s<WORDS?'<b>HAPPY NEW YEAR</b><i>'+HOL.nevada().year+'</i>':'','done');if(s===0)Sound.chatter();party(-s)}
   setTimeout(tick,1000-(HOL.time()%1000)+15)}
  tick();
+ // while the New Year theme is up: days, hours, minutes and seconds to go, over the foot of the map. The big count above takes over for the last minute.
+ if(!HOL.main||HOL.main.key!=='newyear')return;
+ const box=document.createElement('div');box.id='countdown';box.setAttribute('role','timer');box.innerHTML='<span></span><b></b>';document.getElementById('skybox').appendChild(box);
+ const two=v=>String(v).padStart(2,'0');
+ function count(){const n=HOL.nevada(),after=n.month===1&&n.day<=2,year=n.year+(after?0:1);
+  // Nevada's clock read as if it had no time zone: no clocks change between now and midnight on the 31st
+  const s=Math.max(0,Math.round((Date.UTC(year,0,1)-Date.UTC(n.year,n.month-1,n.day,n.hour,n.minute,n.second))/1000)),d=Math.floor(s/86400);
+  box.hidden=!after&&s<=60;box.firstChild.textContent=after?'HAPPY NEW YEAR':'COUNTDOWN TO '+year;
+  box.lastChild.textContent=after?year:(d?d+'d ':'')+two(Math.floor(s/3600)%24)+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
+  setTimeout(count,1000-(HOL.time()%1000)+15)}
+ count();
 })();
