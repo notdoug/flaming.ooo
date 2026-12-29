@@ -232,7 +232,7 @@ const Flock=(()=>{
   else if(b.mode==='nest'||b.mode==='ornament'){}
   else{ // idle, sleep, feed, drink, bathe
    if(b.mode==='bathe'&&b.timer>.8){const c=(now/1000+b.n*.37)%2.3;if(c<1)dip=.85*Math.sin(Math.PI*c);else if(c>1.15){flap=true;hop=Math.abs(Math.sin(now/90))*3*UNIT}
-    const wet=Math.floor((now/1000+b.n*.37)*7);if(wet!==b.wet){b.wet=wet;if(c>1.1||c<.25)FX.splash(b.x+rnd(-30,40)*UNIT*b.dir,b.y-scrollY-4,c>1.1?5:2);if(c<.15)Sound.splash()}}
+    const wet=Math.floor((now/1000+b.n*.37)*7);if(wet!==b.wet){b.wet=wet;if(c>1.1||c<.25)FX.splash(b.x+rnd(-30,40)*UNIT*b.dir,b.y-scrollY-4,c>1.1?5:2)}}
    b.timer-=dt;
    if(b.act&&(b.actFor-=dt)<=0)b.act=null;
    if(b.mode==='idle'&&!b.act&&mouse.x>-900&&Math.hypot(mouse.x-b.x,mouse.y-b.y)<320)b.dir=mouse.x>b.x?1:-1;

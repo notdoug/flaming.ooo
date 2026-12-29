@@ -92,7 +92,7 @@ const City=(()=>{
   return on||power>0||!calm}
  const f1=v=>v.toFixed(1);
  Frame(water);
- const jetsUp=()=>{dance=performance.now()+9000;Frame(water);Sound.fountain(9)};window.fountains=jetsUp;
+ const jetsUp=()=>{dance=performance.now()+9000;Frame(water)};window.fountains=jetsUp;
  hit(780,182,124,58,'Start the fountain show',()=>{jetsUp();if(window.Flock)Flock.bathe()});
 
  // searchlights from the pyramid

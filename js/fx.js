@@ -51,8 +51,7 @@ const FX=(()=>{
    add({kind:'flash',x,y,r:90,life:.3,color});
    for(let i=0;i<n;i++){const a=type==='ring'?i/34*6.283:rnd(0,6.283),core=type==='ring'&&i>=34;let v=type==='ring'?core?rnd(10,60):170:Math.sqrt(Math.random())*190+10,vx=Math.cos(a)*v,vy=Math.sin(a)*v;
     if(type==='ring'&&!core){vy*=flat;[vx,vy]=[vx*Math.cos(tip)-vy*Math.sin(tip),vx*Math.sin(tip)+vy*Math.cos(tip)]}
-    add({kind:'spark',x,y,vx,vy,g:type==='willow'?95:70,drag:type==='willow'?1.1:1.5,r:rnd(1.2,2.4),life:type==='willow'?rnd(1.4,2.5):rnd(.8,1.7),tail:type==='willow'?.26:.1,crackle:type==='crackle',color:type==='willow'?'#ffcf70':core||(type==='peony'&&v<95)?second:color})}
-   Sound.boom()},
+    add({kind:'spark',x,y,vx,vy,g:type==='willow'?95:70,drag:type==='willow'?1.1:1.5,r:rnd(1.2,2.4),life:type==='willow'?rnd(1.4,2.5):rnd(.8,1.7),tail:type==='willow'?.26:.1,crackle:type==='crackle',color:type==='willow'?'#ffcf70':core||(type==='peony'&&v<95)?second:color})}},
   feathers(x,y,n){for(let i=0;i<n;i++)add({kind:'feather',x:x+rnd(-25,25),y:y+rnd(-30,20),vx:rnd(-90,90),vy:rnd(-120,20),g:70,drag:1.8,a:rnd(0,6),spin:rnd(-2,2),r:rnd(2.5,4),life:rnd(2,3.6),color:pickOne(['#ff7aa2','#ff98b6','#ffc0d4'])})},
   splash(x,y,n){const c=/^#[0-9a-f]{6}/i.exec(window.HOL&&HOL.main&&HOL.main.water||'')||['#bfe9ff'];for(let i=0;i<n;i++)add({kind:'drop',x:x+rnd(-14,14),y,vx:rnd(-120,120),vy:rnd(-230,-70),g:520,drag:.3,r:rnd(1.4,3.2),life:rnd(.45,.85),color:c[0]})},
   flurry(x,y,n){for(let i=0;i<n;i++)add({kind:'puff',x:x+rnd(-26,26),y:y+rnd(-8,8),vx:rnd(-110,110),vy:rnd(-130,-10),g:210,drag:1.6,r:rnd(2,5.5),life:rnd(.7,1.4),color:'#ffffff'})},
@@ -62,25 +61,23 @@ const FX=(()=>{
  return fx;
 })();
 
-// The music is recorded (tools/music/score.py plays it on sampled instruments); the effects are made on the spot, from noise
-// and oscillators. Silent until the visitor turns it on; nothing is fetched before then.
+// The music is recorded (tools/music/score.py plays it on sampled instruments); the effects are made on the spot from
+// oscillators. Silent until the visitor turns it on; nothing is fetched before then.
 const Sound=(()=>{
- let ctx=null,on=false,out,fx,hiss,patio,set=null;const tapes={};
+ let ctx=null,on=false,out,fx,patio,set=null;const tapes={};
  const LOUNGE=64*4*60/128, TUNES=['kick','jig','wave','twist','jump','bang','chicken','cancan','conga','dragon','parade','heart'];
  const quiet=()=>!!(window.HOL&&HOL.main&&HOL.main.quiet), live=()=>on&&ctx&&!document.hidden;
- const fetchTune=n=>fetch('snd/'+n+'.mp3?v=4').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
+ const fetchTune=n=>fetch('snd/'+n+'.mp3?v=6').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
  const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g};
  function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();out=gain(1,ctx.destination);
   // only the effects go through the compressor: it would squash the band
   const c=ctx.createDynamicsCompressor();c.connect(out);fx=gain(.3,c);patio=gain(1,out);
-  hiss=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // the patio first, then the dances one at a time
   fetchTune('lounge').then(()=>{if(!tapes.lounge)return;const n=ctx.createBufferSource();n.buffer=tapes.lounge;n.loop=true;n.loopStart=.5;n.loopEnd=.5+LOUNGE;n.connect(patio);n.start(0,.5)})
    .then(()=>quiet()?0:TUNES.reduce((q,n)=>q.then(()=>fetchTune(n)),Promise.resolve()))}
  const pan=p=>{const n=ctx.createStereoPanner();n.pan.value=clamp(p||0,-1,1);n.connect(fx);return n};
  // shape a gain over time: [[seconds, level], ...]
  const env=(t,pts)=>{const v=ctx.createGain();v.gain.setValueAtTime(.0001,t);for(const[s,l]of pts)v.gain.linearRampToValueAtTime(Math.max(.0001,l),t+s);return v};
- const noise=(t,dur,type,f,q)=>{const n=ctx.createBufferSource(),b=ctx.createBiquadFilter();n.buffer=hiss;n.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q||.7;n.connect(b);n.start(t,Math.random()*2);n.stop(t+dur);b.src=n;return b};
  const osc=(t,dur,type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(t+dur);return o};
  function tone(f,dur,type,vol,when,to){if(!live())return;const t=ctx.currentTime+(when||0),o=osc(t,dur,type||'square',f);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(t,[[.004,vol||.05],[dur,0]])).connect(fx)}
  // the dance on now: its recording, held to the dancers' own clock
@@ -93,7 +90,7 @@ const Sound=(()=>{
   if(!set||set.kind!==kind){stop(true);set={kind,t:0};level(patio,0,0,.5);level(fx,.06,0,.3)}
   set.t=t;const tape=tapes[kind],now=ctx.currentTime;if(!tape||t<=0||t>=tape.duration)return;
   if(set.src&&Math.abs(now-set.at-t)<.15)return;
-  stop(true);const src=ctx.createBufferSource(),vol=gain(0,out);src.buffer=tape;src.connect(vol);vol.gain.setTargetAtTime(1,now,.25);src.start(now,t);Object.assign(set,{src,vol,at:now-t})}
+  stop(true);const src=ctx.createBufferSource(),vol=gain(0,out);src.buffer=tape;src.connect(vol);vol.gain.setTargetAtTime(1,now,.04);src.start(now,t);Object.assign(set,{src,vol,at:now-t})}
  const note=(to,f,t,dur,vol,up)=>{const o=osc(t,dur+.02,'triangle',f);o.frequency.exponentialRampToValueAtTime(f*up,t+dur);o.connect(env(t,[[.008,vol],[dur,0]])).connect(to)};
  // flamingos that have been surprised: a few quick rubbery notes, high and apart
  const peep=(n,vol,gap)=>{if(!live())return;const to=pan(rnd(-.6,.6)),t=ctx.currentTime+.01;for(let i=0;i<n;i++){const f=rnd(520,880);note(to,f,t+i*gap,.11,vol,rnd(1.35,1.7))}};
@@ -106,13 +103,6 @@ const Sound=(()=>{
   squawk:()=>peep(3,.09,.085),
   chatter:()=>{for(let i=0;i<5;i++)setTimeout(()=>peep(2,.05,.09),i*rnd(90,200))},
   honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(fx);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'triangle',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
-  // the thump arrives after the light, then the crackle
-  boom:()=>{if(!live())return;const t=ctx.currentTime+rnd(.18,.4),to=pan(rnd(-.6,.6)),n=noise(t,1.1,'lowpass',420);n.frequency.exponentialRampToValueAtTime(70,t+.7);n.connect(env(t,[[.008,.42],[.12,.2],[1,0]])).connect(to);
-   const o=osc(t,.4,'sine',95);o.frequency.exponentialRampToValueAtTime(34,t+.35);o.connect(env(t,[[.006,.35],[.38,0]])).connect(to);
-   const c=noise(t+.3,1.2,'highpass',2600),v=ctx.createGain();v.gain.value=.0001;for(let i=0;i<22;i++){const s=t+.35+Math.random()*.95;v.gain.setValueAtTime(rnd(.02,.07)*(1.4-(s-t)),s);v.gain.setValueAtTime(.0001,s+.012)}c.connect(v).connect(to)},
-  splash:()=>{if(!live())return;const t=ctx.currentTime,n=noise(t,.45,'bandpass',1900,.8);n.frequency.exponentialRampToValueAtTime(650,t+.4);n.connect(env(t,[[.02,.09],[.42,0]])).connect(pan(rnd(-.5,.5)))},
-  fountain:s=>{if(!live())return;const t=ctx.currentTime;noise(t,s,'bandpass',1500,.4).connect(env(t,[[1,.07],[s-1.2,.06],[s,0]])).connect(fx)},
-  thunder:()=>{if(!live())return;const t=ctx.currentTime+rnd(.5,1.6),n=noise(t,4,'lowpass',160),p=pan(rnd(-.5,.5));n.frequency.linearRampToValueAtTime(60,t+3.5);n.connect(env(t,[[.05,.5],[.35,.22],[.7,.42],[1.5,.18],[2.1,.26],[4,0]])).connect(p)},
   // the last ten seconds of the year
   tick:s=>tone(s<=3?880:660,.12,'sine',.09),
   whee:()=>tone(900,.8,'sine',.06,0,180)

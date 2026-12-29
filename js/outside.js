@@ -13,7 +13,7 @@
   add('gloom','opacity:'+(heavy?.8:.5));
   if(!calm&&!themed){Fall(over,{w:420,h:520,speed:heavy?1050:850,tilt,draw:streaks(heavy?26:15,38,1.1,.4)});Fall(over,{w:560,h:640,speed:heavy?1500:1250,tilt,draw:streaks(heavy?18:9,74,1.9,.5)})}
   const n=PHONE?3:7;for(let i=0;i<n;i++){const w=rnd(70,150)*(PHONE?.7:1);add('puddle','left:'+((i+rnd(.15,.75))/n*100)+'%;bottom:'+rnd(6,PHONE?60:44)+'px;width:'+w+'px;height:'+w*.2+'px;--d:'+rnd(-2,0).toFixed(2)+'s')}}
- function bolt(){flash=Date.now()+rnd(14000,30000);if(document.hidden||calm)return;const e=add('bolt');over.appendChild(e);e.addEventListener('animationend',()=>e.remove());Sound.thunder()}
+ function bolt(){flash=Date.now()+rnd(14000,30000);if(document.hidden||calm)return;const e=add('bolt');over.appendChild(e);e.addEventListener('animationend',()=>e.remove())}
  // a ball of dry twigs, blown along the street at the foot of the page
  const TWIGS='<svg viewBox="-52 -52 104 104">'+Array.from({length:34},(_,i)=>{const a=i*2.4,r=46-(i%5)*5,q=a+1.9+(i%3)*.5,p=(a,r)=>(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1);return'<path d="M'+p(a,r)+'Q'+p(a+.9,r*1.15)+' '+p(q,r*.8)+'T'+p(q+1.6,r*.5)+'" fill="none" stroke="'+['#8a6236','#b98a4e','#6b4926','#d1a566'][i%4]+'" stroke-width="'+(1.3+i%3*.6)+'" stroke-linecap="round"/>'}).join('')+'</svg>';
  function tumble(){weed=Date.now()+rnd(11000,21000);if(document.hidden||holder.querySelector('.weed'))return;const s=rnd(34,58)*(PHONE?.75:1),e=add('weed','width:'+s+'px;bottom:'+rnd(8,30)+'px;animation-duration:'+rnd(6,9)+'s');e.innerHTML='<div>'+TWIGS+'</div>';e.addEventListener('animationend',v=>{if(v.target===e)e.remove()})}
