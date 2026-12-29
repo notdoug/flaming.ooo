@@ -1,6 +1,6 @@
 # Music
 
-`score.py` writes each dance tune and the patio bossa as MIDI, plays them with FluidSynth on the FluidR3 GM soundfont (MIT licence) and encodes `snd/*.mp3`. Run it after changing a tune, then bump `?v=` in `js/fx.js`.
+`score.py` writes each dance tune and the patio bossa (original, in the early-sixties manner; keep it free of anyone's melody) as MIDI, plays them with FluidSynth on the FluidR3 GM soundfont (MIT licence) and encodes `snd/*.mp3`. Run it after changing a tune, then bump `?v=` in `js/fx.js`.
 
     python3 -I tools/music/score.py            # all of them
     python3 -I tools/music/score.py jig        # one

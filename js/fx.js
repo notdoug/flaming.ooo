@@ -66,9 +66,9 @@ const FX=(()=>{
 // and oscillators. Silent until the visitor turns it on; nothing is fetched before then.
 const Sound=(()=>{
  let ctx=null,on=false,out,fx,hiss,patio,set=null;const tapes={};
- const LOUNGE=24*4*60/76, TUNES=['kick','jig','wave','twist','jump','bang','chicken','cancan','conga','dragon','parade','heart'];
+ const LOUNGE=64*4*60/128, TUNES=['kick','jig','wave','twist','jump','bang','chicken','cancan','conga','dragon','parade','heart'];
  const quiet=()=>!!(window.HOL&&HOL.main&&HOL.main.quiet), live=()=>on&&ctx&&!document.hidden;
- const fetchTune=n=>fetch('snd/'+n+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
+ const fetchTune=n=>fetch('snd/'+n+'.mp3?v=4').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
  const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g};
  function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();out=gain(1,ctx.destination);
   // only the effects go through the compressor: it would squash the band

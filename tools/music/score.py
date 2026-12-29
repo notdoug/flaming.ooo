@@ -182,26 +182,36 @@ def heart(s):
         s.note('bass', low, t, b * 2.5, 56); s.chord('pad', ch, t, b * 3, 36)
         for i, n in enumerate(ch + [ch[1]]): s.note('two', n, t + i * b * .7, b * 2, 40)
 
-# Between dances: a slow bossa on the patio. Three times round eight bars, a different soloist each time.
-BAR = 4 * 60 / 76
-LOUNGE = 24 * BAR
+# Between dances: an original bossa in the manner of the early sixties records. Thirty-two bars, AABA, played twice:
+# tenor sax first, then flute, with the vibraphone answering in the gaps.
+BPM = 128
+BAR = 4 * 60 / BPM
+LOUNGE = 64 * BAR
 def lounge(s):
-    q = BAR / 4
-    s.part('gtr', 24, 96, 44, 70); s.part('bass', 32, 96, 64, 40); s.part('vib', 11, 100, 78, 90); s.part('flute', 73, 74, 54, 100); s.part('mar', 12, 82, 36, 80); s.part('pad', 89, 46, 64, 90)
-    prog = [('C2', 'G2', ['E3', 'B3', 'D4', 'G4']), ('A1', 'E2', ['G3', 'C4', 'E4', 'B4']), ('D2', 'A2', ['F3', 'C4', 'E4', 'A4']), ('G1', 'D2', ['F3', 'B3', 'E4', 'A4']),
-            ('E2', 'B1', ['G3', 'B3', 'D4', 'G4']), ('A1', 'E2', ['G3', 'C#4', 'F4', 'A#4']), ('D2', 'A2', ['F3', 'C4', 'E4', 'A4']), ('G1', 'D2', ['F3', 'B3', 'D4', 'G4'])]
-    solo = [
-        ['. . G4 . B4 - D5 -', 'E5 - - C5 - - - .', '. . F4 . A4 - C5 -', 'B4 - - - - . . .', '. . B4 . D5 - G5 -', 'F5 - E5 - C#5 - - .', '. . E5 . D5 - C5 -', 'D5 - - - - - . .'],
-        ['E5 - - . D5 - B4 -', 'C5 - - - . . E5 G5', 'F5 - - . E5 - C5 -', 'D5 - - - - . B4 D5', 'G5 - - . F#5 - D5 -', 'E5 - - - C#5 - A4 -', 'C5 - E5 - A5 - G5 -', 'E5 - D5 - - - . .'],
-        ['G5 - - - E5 - - -', '. . . . C5 D5 E5 -', 'A5 - - - F5 - - -', '. . . . D5 E5 G5 -', 'B4 - - - D5 - - -', 'C#5 - - - - - E5 -', 'D5 - - - C5 - A4 -', 'B4 - - - - - - .']]
-    for i in range(24):
-        t = i * BAR; low, fifth, ch = prog[i % 8]; who = ['vib', 'flute', 'mar'][i // 8]
-        # thumb on the root and fifth, fingers off the beat: the bossa pattern
-        for at, n, d in ((0, low, 1.4), (1.5, fifth, .45), (2, fifth, 1.4), (3.5, low, .45)): s.note('bass', n, t + at * q, d * q, 72)
-        for at in (0, 1, 2.5, 3.5) if i % 2 == 0 else (.5, 2, 3): s.chord('gtr', ch, t + at * q, q * .8, 56, .012)
-        s.chord('pad', ch[:3], t, BAR * .98, 40)
-        for at in (0, 1.5, 3) if i % 2 == 0 else (1, 2): s.hit(STICK, t + at * q, 18)
-        s.melody(who, solo[i // 8][i % 8], q / 2, t, t + BAR, vel=62 if who != 'flute' else 54, legato=1.1)
+    e = BAR / 8
+    s.part('sax', 66, 88, 60, 85); s.part('flute', 73, 80, 58, 95); s.part('vib', 11, 76, 84, 95)
+    s.part('gtr', NYLON, 100, 44, 60); s.part('bass', BASS, 100, 64, 35)
+    Fma = ('F2', 'C2', ['A3', 'C4', 'E4', 'G4']); Bb = ('A#1', 'F2', ['G#3', 'C4', 'D4', 'G4']); Am7 = ('A1', 'E2', ['G3', 'C4', 'E4', 'B4'])
+    D9 = ('D2', 'A1', ['F#3', 'C4', 'D#4', 'A4']); Gm = ('G1', 'D2', ['A#3', 'D4', 'F4', 'A4']); C13 = ('C2', 'G1', ['A#3', 'E4', 'A4', 'D5'])
+    Db = ('C#2', 'G#1', ['F3', 'C4', 'D#4', 'G#4']); Bbm = ('A#1', 'F2', ['G#3', 'C#4', 'F4', 'C5']); Eb = ('D#2', 'A#1', ['G3', 'C#4', 'F4', 'C5']); Ab = ('G#1', 'D#2', ['G3', 'C4', 'D#4', 'A#4'])
+    verse = [Fma, Fma, Bb, Bb, Am7, D9, Gm, C13]
+    bridge = [Db, Db, Bbm, Eb, Ab, Ab, Gm, C13]
+    head = ['C5 - - . A4 - - -', '. . G4 A4 C5 - E5 -', 'D5 - - - - . . .', '. . F4 G4 G#4 - C5 -', 'C5 - - B4 - - G4 -', 'A4 - F#4 - D#5 - - -']
+    turn = head + ['D5 - - - A#4 - - -', 'A4 - G4 - - . . .']
+    close = head + ['D5 - F5 - D5 - A#4 -', 'E5 - - - - . . .']
+    middle = ['F5 - - - - . C5 -', 'D#5 - C#5 - C5 - - .', 'C#5 - - - - . G#4 -', 'A#4 - C5 - C#5 - - .',
+              'D#5 - - - - . A#4 -', 'C5 - A#4 - G4 - - .', 'A#4 - D5 - F5 - - -', 'E5 - - - A#4 - . .']
+    chords, tune_ = verse + verse + bridge + verse, turn + close + middle + close
+    for i in range(64):
+        t = i * BAR; low, fifth, ch = chords[i % 32]; who = 'sax' if i < 32 else 'flute'
+        # the thumb: root, a push, fifth, a push
+        for at, n, d, v in ((0, low, 2.7, 70), (3, fifth, .8, 46), (4, fifth, 2.7, 64), (7, low, .8, 44)): s.note('bass', n, t + at * e, d * e, v)
+        # the fingers: the two-bar bossa figure, the second bar pushed
+        for at in ((0, 3, 6) if i % 2 == 0 else (2, 5)): s.chord('gtr', ch, t + at * e, e * 1.7, 50, .008)
+        for at in ((0, 3, 6) if i % 2 == 0 else (2, 5)): s.hit(STICK, t + at * e, 22)
+        s.melody(who, tune_[i % 32], e, t, t + BAR, vel=64 if who == 'sax' else 56, up=-12 if who == 'sax' else 0, legato=1.02)
+        if i % 8 in (2, 7):
+            for k, n in enumerate(ch[1:]): s.note('vib', key(n) + 12, t + (4 + k) * e, e * 4, 38)
 
 DANCES = {f.__name__: f for f in (kick, jig, wave, twist, jump, bang, chicken, cancan, conga, dragon, parade, heart)}
 
