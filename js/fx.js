@@ -68,11 +68,11 @@ const Sound=(()=>{
  let ctx=null,on=false,out,fx,hiss,patio,set=null;const tapes={};
  const LOUNGE=24*4*60/76, TUNES=['kick','jig','wave','twist','jump','bang','chicken','cancan','conga','dragon','parade','heart'];
  const quiet=()=>!!(window.HOL&&HOL.main&&HOL.main.quiet), live=()=>on&&ctx&&!document.hidden;
- const fetchTune=n=>fetch('snd/'+n+'.mp3?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
+ const fetchTune=n=>fetch('snd/'+n+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
  const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g};
  function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();out=gain(1,ctx.destination);
   // only the effects go through the compressor: it would squash the band
-  const c=ctx.createDynamicsCompressor();c.connect(out);fx=gain(.7,c);patio=gain(1,out);
+  const c=ctx.createDynamicsCompressor();c.connect(out);fx=gain(.3,c);patio=gain(1,out);
   hiss=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // the patio first, then the dances one at a time
   fetchTune('lounge').then(()=>{if(!tapes.lounge)return;const n=ctx.createBufferSource();n.buffer=tapes.lounge;n.loop=true;n.loopStart=.5;n.loopEnd=.5+LOUNGE;n.connect(patio);n.start(0,.5)})
@@ -84,16 +84,16 @@ const Sound=(()=>{
  const osc=(t,dur,type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(t+dur);return o};
  function tone(f,dur,type,vol,when,to){if(!live())return;const t=ctx.currentTime+(when||0),o=osc(t,dur,type||'square',f);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(t,[[.004,vol||.05],[dur,0]])).connect(fx)}
  // the dance on now: its recording, held to the dancers' own clock
- function stop(fade){if(!set||!set.src)return;const{src,vol}=set;set.src=null;if(!fade)return;vol.gain.setTargetAtTime(0,ctx.currentTime,.08);src.stop(ctx.currentTime+.5)}
+ function stop(fade){if(!set||!set.src)return;const{src,vol}=set;set.src=null;if(!fade)return;vol.gain.setTargetAtTime(0,ctx.currentTime,.3);src.stop(ctx.currentTime+1.6)}
  const level=(node,v,when,slow)=>{node.gain.cancelScheduledValues(ctx.currentTime);node.gain.setTargetAtTime(v,ctx.currentTime+(when||0),slow)};
  // everything else makes room while they dance
  function dance(kind,t){
-  if(!kind){if(!set)return;stop(set.t<11.8);set=null;level(patio,1,1,1);level(fx,.7,.5,.5);return}
+  if(!kind){if(!set)return;stop(set.t<11.8);set=null;level(patio,1,0,1.2);level(fx,.3,.5,.5);return}
   if(!live()||quiet())return;
-  if(!set||set.kind!==kind){stop(true);set={kind,t:0};level(patio,0,0,.12);level(fx,.12,0,.12)}
+  if(!set||set.kind!==kind){stop(true);set={kind,t:0};level(patio,0,0,.5);level(fx,.06,0,.3)}
   set.t=t;const tape=tapes[kind],now=ctx.currentTime;if(!tape||t<=0||t>=tape.duration)return;
   if(set.src&&Math.abs(now-set.at-t)<.15)return;
-  stop(true);const src=ctx.createBufferSource(),vol=gain(0,out);src.buffer=tape;src.connect(vol);vol.gain.setTargetAtTime(1,now,.015);src.start(now,t);Object.assign(set,{src,vol,at:now-t})}
+  stop(true);const src=ctx.createBufferSource(),vol=gain(0,out);src.buffer=tape;src.connect(vol);vol.gain.setTargetAtTime(1,now,.25);src.start(now,t);Object.assign(set,{src,vol,at:now-t})}
  const note=(to,f,t,dur,vol,up)=>{const o=osc(t,dur+.02,'triangle',f);o.frequency.exponentialRampToValueAtTime(f*up,t+dur);o.connect(env(t,[[.008,vol],[dur,0]])).connect(to)};
  // flamingos that have been surprised: a few quick rubbery notes, high and apart
  const peep=(n,vol,gap)=>{if(!live())return;const to=pan(rnd(-.6,.6)),t=ctx.currentTime+.01;for(let i=0;i<n;i++){const f=rnd(520,880);note(to,f,t+i*gap,.11,vol,rnd(1.35,1.7))}};
@@ -105,7 +105,7 @@ const Sound=(()=>{
   dance,
   squawk:()=>peep(3,.09,.085),
   chatter:()=>{for(let i=0;i<5;i++)setTimeout(()=>peep(2,.05,.09),i*rnd(90,200))},
-  honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(fx);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'sawtooth',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
+  honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(fx);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'triangle',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
   // the thump arrives after the light, then the crackle
   boom:()=>{if(!live())return;const t=ctx.currentTime+rnd(.18,.4),to=pan(rnd(-.6,.6)),n=noise(t,1.1,'lowpass',420);n.frequency.exponentialRampToValueAtTime(70,t+.7);n.connect(env(t,[[.008,.42],[.12,.2],[1,0]])).connect(to);
    const o=osc(t,.4,'sine',95);o.frequency.exponentialRampToValueAtTime(34,t+.35);o.connect(env(t,[[.006,.35],[.38,0]])).connect(to);

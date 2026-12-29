@@ -68,185 +68,119 @@ CHORD = {'G': ['B3', 'D4', 'G4'], 'C': ['C4', 'E4', 'G4'], 'D': ['A3', 'D4', 'F#
          'A7': ['C#4', 'E4', 'G4'], 'Am': ['C4', 'E4', 'A4']}
 ROOTS = {'G': ('G2', 'D2'), 'C': ('C3', 'G2'), 'D': ('D3', 'A2'), 'D7': ('D3', 'A2'), 'A7': ('A2', 'E2'), 'Am': ('A2', 'E2')}
 
+# One quiet room for all of them: wood, strings and breath. No brass, cymbals, claps or snare; a dance is told apart by
+# its tune and who carries it, and keeps its feet by a soft bass on the pulse the birds step to.
+VIB, MARIMBA, CEL, BOX, NYLON, BASS, PIZZ, HARP, STRINGS, CLAR, FLUTE, EP, KALIMBA, KOTO, ACC, WARM = 11, 12, 8, 10, 24, 32, 45, 46, 49, 71, 73, 4, 108, 107, 21, 89
+
+def room(s, lead, second):
+    s.part('lead', lead, 100, 56, 80); s.part('two', second, 80, 76, 90); s.part('gtr', NYLON, 82, 44, 70)
+    s.part('bass', BASS, 92, 64, 45); s.part('pad', WARM, 50, 64, 90)
+
+def bed(s, chords, pulse, off=0, per=4, pluck=True, brush=True):
+    """Bass on every other pulse, a plucked chord between, a held pad under each bar of `per` pulses."""
+    for k, t in every(pulse, off):
+        low, fifth, ch = chords[(k // per) % len(chords)]
+        if k % 2 == 0: s.note('bass', fifth if k % 4 else low, t, pulse * 1.5, 68)
+        elif pluck: s.chord('gtr', ch, t, pulse * .9, 46, .014)
+        if k % per == 0: s.chord('pad', ch, t, pulse * per * .98, 38)
+        if brush: s.hit(STICK if k % 2 else KICK, t, 24 if k % 2 else 34)
+
+G = ('G2', 'D2', ['B3', 'D4', 'G4']); C = ('C2', 'G2', ['C4', 'E4', 'G4']); D = ('D2', 'A2', ['A3', 'D4', 'F#4'])
+A7 = ('A1', 'E2', ['C#4', 'E4', 'G4']); Am = ('A1', 'E2', ['C4', 'E4', 'A4']); Em = ('E2', 'B1', ['B3', 'E4', 'G4'])
+F = ('F2', 'C2', ['C4', 'F4', 'A4']); G7 = ('G1', 'D2', ['B3', 'D4', 'F4'])
+
 def kick(s):
     b = 1 / 2.6
-    s.part('tpt', 56, 100, 54); s.part('brass', 61, 92, 76); s.part('bones', 57, 80, 40); s.part('tuba', 58, 105); s.part('sax', 65, 70, 90)
+    room(s, VIB, CLAR); bed(s, [G, C, G, D], b, b / 2)
     show = 'G4 A4 B4 D5 E5 - D5 . C5 D5 E5 G5 F#5 - D5 . G4 A4 B4 D5 G5 - E5 . F#5 E5 D5 B4 G4 - G5 .'
-    s.melody('tpt', show, b / 2, b / 2, vel=100, legato=.85); s.melody('brass', show, b / 2, b / 2, vel=78, up=-12, legato=.85)
-    s.melody('sax', show, b / 2, b / 2 , vel=60, legato=.8, when=lambda t: t > 6)
-    bars = ['G', 'C', 'G', 'D7']
-    for k, t in every(b, b / 2):
-        c = bars[(k // 4) % 4]
-        s.note('tuba', ROOTS[c][k % 2], t, b * .6, 100); s.chord('bones', CHORD[c], t + b / 2, b * .25, 66)
-        s.hit(KICK, t, 100); s.hit(HAT, t + b / 2, 60)
-        if k % 2: s.hit(SNARE, t, 95); s.hit(TAMB, t, 70)
-        if k % 8 == 0: s.hit(CRASH, t, 80)
-        if k % 16 == 15:
-            for i in range(4): s.hit(SNARE, t + i * b / 4, 60 + i * 12)
+    s.melody('lead', show, b, b / 2, vel=68, legato=1.1)
 
 def cancan(s):
     b = 1 / 3.2
-    s.part('vln', 48, 115, 50); s.part('picc', 72, 72, 80); s.part('tpt', 56, 82, 70); s.part('horns', 60, 80, 40); s.part('tuba', 58, 105)
+    room(s, PIZZ, CEL); bed(s, [D, A7, D, D, A7, A7, D, A7], b, b / 2, per=2, brush=False)
     galop = 'D4 - - - E4 G4 F#4 E4 A4 - A4 - A4 B4 F#4 G4 E4 - E4 - E4 G4 F#4 E4 D4 D5 C#5 B4 A4 G4 F#4 E4'
-    s.melody('vln', galop, b / 2, b / 2, vel=104, up=12, legato=.8); s.melody('picc', galop, b / 2, b / 2, vel=70, up=24, legato=.6)
-    s.melody('tpt', galop, b / 2, b / 2, vel=86, legato=.7, when=lambda t: t > 5)
-    bars = ['D', 'A7', 'D', 'D', 'A7', 'A7', 'D', 'A7']
-    for k, t in every(b, b / 2):
-        c = bars[(k // 2) % 8]
-        s.note('tuba', ROOTS[c][k % 2], t, b * .6, 102); s.chord('horns', CHORD[c], t + b / 2, b * .25, 72)
-        s.hit(KICK, t, 96); s.hit(SNARE, t + b / 2, 76)
-        if k % 16 == 0: s.hit(CRASH, t, 92)
+    s.melody('lead', galop, b, b / 2, vel=74, up=12); s.melody('two', galop, b, b / 2, vel=38, up=12)
 
 def jig(s):
-    b = 1 / 4.4; e = b * 2 / 3
-    s.part('fiddle', 110, 112, 48); s.part('flute', 73, 78, 82); s.part('gtr', 25, 85, 36); s.part('acc', 21, 62, 88); s.part('bass', 32, 110)
-    reel = ('B4 G4 G4 D4 G4 G4 B4 G4 B4 D5 C5 B4 C5 A4 A4 E4 A4 A4 C5 A4 C5 E5 D5 C5 '
-            'B4 G4 G4 D4 G4 G4 B4 G4 B4 D5 C5 B4 C5 B4 C5 A4 D5 C5 B4 - G4 G4 - .')
-    s.melody('fiddle', reel, e, b / 2, vel=100, up=12, legato=.9)
-    s.melody('flute', reel, e, b / 2, vel=72, up=12, legato=.8, when=lambda t: t > 7.3)
-    bars = ['G', 'G', 'G', 'G', 'Am', 'Am', 'Am', 'Am', 'G', 'G', 'G', 'G', 'C', 'D', 'G', 'G']
-    for k, t in every(3 * e, b / 2):
-        c = bars[k % 16]
-        s.note('bass', ROOTS[c][k % 2], t, e * 2, 96); s.chord('gtr', CHORD[c], t + e, e * .8, 62, .008); s.chord('gtr', CHORD[c], t + 2 * e, e * .8, 74, .008)
-        if k % 2 == 0: s.chord('acc', CHORD[c], t, 6 * e * .9, 52)
-    for k, t in every(b, b / 2):
-        s.hit(LOWTOM if k % 2 == 0 else TAMB, t, 82 if k % 2 == 0 else 62)
-        if k % 8 == 4: s.hit(CLAP, t, 66)
+    b = 1 / 4.4
+    room(s, FLUTE, HARP); bed(s, [G, G, Am, Am, G, G, C, D], b * 2, b / 2, per=2, pluck=False, brush=False)
+    reel = 'B4 G4 G4 D4 G4 G4 B4 G4 B4 D5 C5 B4 C5 A4 A4 E4 A4 A4 C5 A4 C5 E5 D5 C5'
+    s.melody('lead', reel, b * 4 / 3, b / 2, vel=62, up=12, legato=1)
+    for k, t in every(b * 2, b / 2):
+        for i, n in enumerate([G, G, Am, Am, G, G, C, D][(k // 2) % 8][2]): s.note('two', n, t + i * b * 2 / 3, b * 2, 48)
 
 def wave(s):
-    s.part('str', 49, 100, 64, 80); s.part('harp', 46, 110, 40, 80); s.part('bells', 9, 90, 80, 80); s.part('mar', 12, 100, 54); s.part('timp', 47, 100); s.part('bass', 32, 100)
-    prog = [['C3', 'G3', 'E4', 'C5'], ['A2', 'E3', 'C4', 'A4'], ['F2', 'C3', 'A3', 'F4'], ['G2', 'D3', 'B3', 'G4']]
+    room(s, MARIMBA, HARP); s.part('str', STRINGS, 78, 64, 90)
+    prog = [C, Am, F, G7]
     scale = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6']
     for k, t in every(1.9, .5):
-        c = prog[k % 4]
-        s.chord('str', c[1:], t, 1.85, 66); s.note('bass', c[0], t, 1.6, 92); s.note('timp', c[0], t, .8, 70)
-        for i in range(12): s.note('harp', key(c[1 + i % 3]) + 12 * (i // 3), t - .45 + i * .036, .5, 44 + i * 4)
+        low, _, ch = prog[k % 4]
+        s.chord('str', ch, t, 1.9, 46); s.note('bass', low, t, 1.6, 62)
+        for i in range(9): s.note('two', key(ch[i % 3]) + 12 * (i // 3), t - .5 + i * .055, .9, 30 + i * 3)
         for side, n in enumerate((4, 3)):
-            for i in range(n):
-                at = t + (i - (n if side else 0)) * .09
-                s.note('mar', scale[i + 2 * side], at, .4, 88); s.note('bells', scale[i + 2 * side], at, .6, 48)
-        s.hit(CRASH, t + .25, 52)
-    for k, t in every(.475, .025):
-        s.hit(MARACAS, t, 62 if k % 2 == 0 else 42)
-        if k % 4 == 0: s.hit(KICK, t, 72)
-        if k % 4 == 2: s.hit(STICK, t, 58)
+            for i in range(n): s.note('lead', scale[i + 2 * side], t + (i - (n if side else 0)) * .09, .5, 54)
 
 def twist(s):
     b = PI / 6.9
-    s.part('sax', 66, 105, 72); s.part('piano', 0, 92, 44); s.part('organ', 16, 55, 90); s.part('bass', 33, 112); s.part('gtr', 27, 70, 30)
-    walk = 'C2 E2 G2 A2 A#2 A2 G2 E2 C2 E2 G2 A2 A#2 A2 G2 E2 F2 A2 C3 D3 D#3 D3 C3 A2 C2 E2 G2 A2 A#2 A2 G2 E2'
-    s.melody('bass', walk, b / 2, vel=100, legato=.8)
-    s.melody('sax', 'G4 . A#4 C5 - . C5 A#4 G4 - . . . . . . G4 . A#4 C5 - . D#5 D5 C5 - A#4 G4 - . . .', b / 2, vel=104, legato=.9)
-    for k, t in every(b):
-        f = (k // 4) % 8 in (4, 5)
-        ch = ['A3', 'C4', 'D#4', 'F4'] if f else ['G3', 'A#3', 'C4', 'E4']
-        s.chord('gtr', ch, t + b * .66, b * .2, 48)
-        if k % 2: s.chord('piano', ch, t, b * .4, 86); s.hit(SNARE, t, 104); s.hit(CLAP, t, 60)
-        else: s.hit(KICK, t, 106); s.chord('piano', ch, t, b * .2, 56)
-        s.hit(RIDE, t, 72); s.hit(RIDE, t + b * .66, 50)
-        if k % 8 == 0: s.chord('organ', ch, t, b * 8 * .95, 56)
+    room(s, CLAR, VIB); bed(s, [C, C, C, C, F, F, C, C], b, brush=True)
+    s.melody('lead', 'G4 . A#4 C5 - . C5 A#4 G4 - . . . . . . G4 . A#4 C5 - . D#5 D5 C5 - A#4 G4 - . . .', b / 2, vel=58, legato=1)
+    for k, t in every(b * 4, b * 2): s.chord('two', ['E4', 'A#4', 'D5'], t, b * 1.5, 40)
 
 def jump(s):
     b = 1 / 1.6
-    s.part('bass', 38, 112); s.part('brass', 61, 108, 70); s.part('bari', 67, 90, 44); s.part('org', 18, 66, 80); s.part('ep', 4, 80, 38)
-    for k, t in every(b):
-        low = ['A1', 'A1', 'C2', 'D2'][k % 4]
-        s.note('bass', low, t, b * .45, 110); s.note('bass', key(low) + 12, t + b * .75, b * .2, 84)
-        s.hit(KICK, t, 118); s.hit(KICK, t + b * .75, 70); s.hit(SNARE, t + b / 2, 108); s.hit(CLAP, t + b / 2, 96)
-        for i in range(4): s.hit(HAT, t + i * b / 4, 76 if i % 2 == 0 else 48)
-        if k % 2: s.chord('ep', ['E4', 'G4', 'C5'], t + b * .25, b * .3, 70)
-        if k % 8 == 0: s.hit(CRASH, t, 96)
-    s.melody('brass', 'A4 . A4 . C5 . A4 . . . . . D5 C5 A4 . A4 . A4 . C5 . E5 - . . D5 C5 A4 - . .', b / 4, vel=104, legato=.8)
-    s.melody('bari', 'A2 . A2 . C3 . A2 . . . . . D3 C3 A2 . A2 . A2 . C3 . E3 - . . D3 C3 A2 - . .', b / 4, vel=92, legato=.8)
-    for k, t in every(b * 4, b * 2): s.chord('org', ['A3', 'C4', 'E4'], t, b * 1.8, 58)
+    room(s, EP, KALIMBA); bed(s, [Am, Am, F, G7], b, per=4)
+    hook = 'A4 . C5 . E5 - D5 - C5 - A4 - . . . . A4 . C5 . G5 - E5 - D5 - C5 - . . . .'
+    s.melody('lead', hook, b / 4, vel=60, legato=1.2); s.melody('two', hook, b / 4, b / 2, vel=34, up=12)
 
 def bang(s):
+    # the headbanging riff, played by the gentlest people available
     b = PI / 7
-    s.part('dist', 30, 92, 34, 40); s.part('over', 29, 92, 94, 40); s.part('lead', 30, 84, 64, 70); s.part('bass', 34, 118)
-    riff = ['E2', 'E2', 'G2', 'E2', 'E2', 'A2', 'E2', 'A#2', 'E2', 'E2', 'G2', 'E2', 'D3', 'D3', 'C3', 'C3']
-    for k, t in every(b / 2):
-        r = key(riff[((k - 1) // 2) % 16])
-        hard = k % 2 == 1
-        for p in ('dist', 'over'): s.chord(p, [r, r + 7, r + 12], t, b / 2 * (.9 if hard else .55), 104 if hard else 72)
-        s.note('bass', r - 12, t, b / 2 * .85, 110 if hard else 88)
-        s.hit(HAT, t, 70)
-    for k, t in every(b, b / 2):
-        s.hit(SNARE if k % 2 else KICK, t, 120)
-        if k % 2 == 0: s.hit(KICK, t + b / 2, 90)
-        if k % 8 == 0: s.hit(CRASH, t, 110)
-        if k % 8 == 7:
-            for i, d in enumerate((HITOM, HITOM, MIDTOM, LOWTOM)): s.hit(d, t + i * b / 4, 104)
-    s.melody('lead', '. . . . . . . . E5 - G5 A5 A#5 A5 G5 E5', b / 2, b / 2, vel=96, when=lambda t: t > 3.5)
+    room(s, MARIMBA, BASS); bed(s, [Em, Em, C, D], b, b / 2, per=8, pluck=False)
+    riff = 'E3 E3 G3 E3 E3 A3 E3 A#3 E3 E3 G3 E3 D4 - C4 -'
+    s.melody('lead', riff, b, b / 2, vel=64, up=12); s.melody('two', riff, b, b / 2, vel=54, up=-12)
 
 def chicken(s):
-    s.part('acc', 21, 112, 56); s.part('clar', 71, 96, 80); s.part('tuba', 58, 110); s.part('tpt', 56, 90, 40); s.part('bjo', 105, 70, 90)
+    room(s, CLAR, BOX)
     part = lambda t: int(t / 1.3 + 1e-6) % 3
     cluck = 'C5 C5 D5 D5 A4 A4 G4 . C5 C5 D5 D5 E5 - C5 .'
-    s.melody('acc', cluck, PI / 12, PI / 24, vel=100, legato=.55, when=lambda t: part(t) == 0)
-    s.melody('clar', cluck, PI / 12, PI / 24, vel=80, up=12, legato=.45, when=lambda t: part(t) == 0)
+    s.melody('lead', cluck, PI / 12, PI / 24, vel=58, legato=.7, when=lambda t: part(t) == 0)
     for k, t in every(PI / 9):
-        if part(t) == 1: s.note('tpt', ['C5', 'E5', 'G5', 'C6'][k % 4], t, .2, 100); s.note('acc', ['E4', 'G4', 'C5', 'E5'][k % 4], t, .25, 84); s.hit(CLAP, t, 92)
-    for k, t in every(PI / 28):
-        if part(t) == 2: s.note('clar', 'G5' if k % 2 else 'A5', t, .11, 84); s.hit(BLOCK, t, 70 if k % 2 else 90)
-    for k, t in every(1.3 / 4):
-        f = part(t) == 2
-        ch = ['B3', 'D4', 'F4'] if f else ['C4', 'E4', 'G4']
-        if k % 2 == 0: s.note('tuba', ('D2' if k % 4 else 'G2') if f else ('G2' if k % 4 else 'C3'), t, .2, 104); s.hit(KICK, t, 90)
-        else: s.chord('bjo', ch, t, .12, 70); s.hit(SNARE, t, 66)
+        if part(t) == 1: s.note('two', ['C5', 'E5', 'G5', 'C6'][k % 4], t, .6, 58); s.note('lead', ['E4', 'G4', 'C5', 'E5'][k % 4], t, .25, 46)
+    for k, t in every(PI / 14):
+        if part(t) == 2: s.note('two', 'G5' if k % 2 else 'A5', t, .3, 42)
+    bed(s, [C, C, G7, C], 1.3 / 4, brush=False)
 
 def conga(s):
     b = PI / 5.2
-    s.part('tpt', 56, 100, 50); s.part('bone', 57, 82, 82); s.part('piano', 0, 92, 36); s.part('bass', 32, 116)
+    room(s, MARIMBA, FLUTE); bed(s, [C, C, G7, G7], b, brush=False)
     mel = 'C5 . E5 . G5 . A5 - . . G5 . E5 . C5 - D5 . F5 . A5 . B5 - . . A5 . F5 . G5 -'
-    s.melody('tpt', mel, b / 4, vel=102, legato=.85); s.melody('bone', mel, b / 4, vel=76, up=-12, legato=.85)
-    montuno = ['C4', 'E4', 'G4', 'C5', 'G4', 'E4', 'A4', 'G4', 'D4', 'F4', 'A4', 'D5', 'A4', 'F4', 'B4', 'G4']
-    for k, t in every(b / 2):
-        s.note('piano', montuno[k % 16], t, b * .35, 82); s.note('piano', key(montuno[k % 16]) + 12, t, b * .35, 62)
-        s.hit([62, 63, 64, 63][k % 4], t, 84); s.hit(MARACAS, t, 60); s.hit(MARACAS, t + b / 4, 42)
+    s.melody('lead', mel, b / 2, vel=62); s.melody('two', mel, b / 2, vel=34)
+    for k, t in every(b / 2): s.hit([62, 63, 64, 63][k % 4], t, 30)
     for k, t in every(b):
-        s.note('bass', ['C2', 'G2', 'D2', 'G2'][(k % 4)], t, b * .7, 104); s.hit(COWBELL, t, 66)
-        s.hit(KICK, t, 112 if k % 4 == 3 else 74)
-        if k % 4 == 3: s.hit(CLAP, t, 100); s.hit(65, t + b / 2, 90)
-    for k, t in every(b / 2):
-        if k % 16 in (0, 3, 6, 10, 12): s.hit(CLAVES, t, 76)
+        if k % 4 == 3: s.hit(64, t, 52)
 
 def dragon(s):
     b = PI / 5.2
-    s.part('dizi', 77, 108, 58, 80); s.part('koto', 107, 100, 84, 70); s.part('pipa', 106, 80, 40, 70); s.part('taiko', 116, 120); s.part('gong', 14, 80, 64, 100); s.part('str', 48, 70, 64, 80)
+    room(s, KOTO, FLUTE); bed(s, [Am, Am, G, Am], b, pluck=False, brush=False)
     mel = 'A4 - C5 D5 E5 - G5 E5 D5 - E5 D5 C5 - A4 - G4 - A4 C5 D5 - E5 D5 C5 D5 C5 A4 A4 - - .'
-    s.melody('dizi', mel, b / 2, vel=104, up=12); s.melody('koto', mel, b / 2, vel=82)
-    for k, t in every(b / 2):
-        s.note('pipa', ['A3', 'E4', 'A4', 'E4'][k % 4], t, b * .3, 66)
-    for k, t in every(b):
-        s.note('taiko', 'A2' if k % 2 == 0 else 'E2', t, b * .8, 116)
-        if k % 4 == 3: s.note('taiko', 'A2', t + b / 2, b * .4, 96)
-        s.hit(BLOCK, t + b / 2, 72)
-        if k % 8 == 0: s.note('gong', 'A2', t, 3, 100); s.hit(CRASH, t, 78); s.chord('str', ['A2', 'E3', 'A3'], t, b * 7.6, 60)
+    s.melody('lead', mel, b / 2, vel=70); s.melody('two', mel, b / 2, vel=38, up=12, legato=1.1)
+    for k, t in every(b * 2): s.hit(BLOCK, t + b, 30); s.hit(LOWTOM, t, 38)
 
 def parade(s):
     b = PI / 5.2
-    s.part('tpt', 56, 105, 52); s.part('picc', 72, 68, 84); s.part('brass', 61, 76, 36); s.part('bones', 57, 84, 90); s.part('tuba', 58, 112); s.part('bells', 9, 62, 70)
+    room(s, FLUTE, BOX); bed(s, [C, C, C, G7, G7, C, G7, C], b, per=2)
     mel = 'C5 - E5 G5 C6 - G5 - A5 - F5 A5 G5 - - . F5 - D5 F5 E5 - G5 - D5 E5 F5 D5 C5 - - .'
-    s.melody('tpt', mel, b / 4, vel=104, legato=.8); s.melody('picc', mel, b / 4, vel=72, up=12, legato=.6); s.melody('bells', mel, b / 4, vel=56, when=lambda t: t > 5)
-    bars = ['C', 'C', 'C', 'C', 'C', 'C', 'G', 'G', 'G', 'G', 'C', 'C', 'G', 'G', 'C', 'C']
-    for k, t in every(b / 2):
-        c = bars[(k // 2) % 16]
-        if k % 2 == 0: s.note('tuba', ROOTS[c][(k // 2) % 2], t, b * .55, 106); s.hit(KICK, t, 100); s.chord('brass', CHORD[c], t, b * .3, 58)
-        else: s.chord('bones', CHORD[c], t, b * .22, 70)
-        s.hit(SNARE, t, 88 if k % 4 == 2 else 58)
-        if k % 8 >= 6: s.hit(SNARE, t + b / 4, 52)
-        if k % 16 == 0: s.hit(CRASH, t, 90)
+    s.melody('lead', mel, b / 2, vel=60); s.melody('two', mel, b / 2, vel=36, up=12)
 
 def heart(s):
     b = .3
-    s.part('flute', 73, 100, 60, 90); s.part('cel', 8, 78, 80, 90); s.part('str', 49, 84, 60, 90); s.part('harp', 46, 100, 40, 80); s.part('bass', 32, 96)
+    room(s, FLUTE, HARP)
     mel = 'E5 - G5 - - F5 E5 - - C5 - - D5 - F5 - - E5 D5 - - - - . E5 - G5 - - A5 G5 - - E5 - - F5 - E5 - D5 - C5 - - - - .'
-    s.melody('flute', mel, b, vel=88, legato=1); s.melody('cel', mel, b, vel=52, up=12)
-    prog = [['C3', 'E4', 'G4', 'C5'], ['A2', 'C4', 'E4', 'A4'], ['F2', 'A3', 'C4', 'F4'], ['G2', 'B3', 'D4', 'G4']]
+    s.melody('lead', mel, b, vel=60, legato=1.05)
     for k, t in every(b * 3):
-        c = prog[(k // 2) % 4]
-        s.note('bass', c[0], t, b * 2.5, 84); s.chord('str', c[1:], t, b * 3, 54)
-        for i, n in enumerate(c[1:] + [c[2]]): s.note('harp', n, t + i * b * .7, b * 2, 58)
+        low, _, ch = [C, Am, F, G7][(k // 2) % 4]
+        s.note('bass', low, t, b * 2.5, 56); s.chord('pad', ch, t, b * 3, 36)
+        for i, n in enumerate(ch + [ch[1]]): s.note('two', n, t + i * b * .7, b * 2, 40)
 
 # Between dances: a slow bossa on the patio. Three times round eight bars, a different soloist each time.
 BAR = 4 * 60 / 76
@@ -266,10 +200,8 @@ def lounge(s):
         for at, n, d in ((0, low, 1.4), (1.5, fifth, .45), (2, fifth, 1.4), (3.5, low, .45)): s.note('bass', n, t + at * q, d * q, 72)
         for at in (0, 1, 2.5, 3.5) if i % 2 == 0 else (.5, 2, 3): s.chord('gtr', ch, t + at * q, q * .8, 56, .012)
         s.chord('pad', ch[:3], t, BAR * .98, 40)
-        for at in range(8):
-            s.hit(MARACAS, t + at * q / 2, 30 if at % 2 else 20)
-        for at in (0, 1.5, 3) if i % 2 == 0 else (1, 2): s.hit(STICK, t + at * q, 30)
-        s.melody(who, solo[i // 8][i % 8], q / 2, t, t + BAR, vel=78 if who != 'flute' else 70, legato=1.1)
+        for at in (0, 1.5, 3) if i % 2 == 0 else (1, 2): s.hit(STICK, t + at * q, 18)
+        s.melody(who, solo[i // 8][i % 8], q / 2, t, t + BAR, vel=62 if who != 'flute' else 54, legato=1.1)
 
 DANCES = {f.__name__: f for f in (kick, jig, wave, twist, jump, bang, chicken, cancan, conga, dragon, parade, heart)}
 
@@ -284,11 +216,11 @@ def render(name, out):
             s.midi(mid, 2 * LOUNGE + 2)
         else:
             DANCES[name](s); s.midi(mid, DANCE + TAIL)
-        subprocess.run([FLUIDSYNTH, '-niq', '-r', '44100', '-g', '0.6', '-o', 'synth.reverb.room-size=0.55', '-o', 'synth.reverb.level=0.7',
+        subprocess.run([FLUIDSYNTH, '-niq', '-r', '44100', '-g', '0.6', '-o', 'synth.reverb.room-size=0.7', '-o', 'synth.reverb.level=0.7',
                         '-o', 'synth.reverb.width=0.8', '-o', 'synth.chorus.active=0', '-F', wav, SF2, mid], check=True, capture_output=True)
         # measure, then one fixed gain: every tune as loud as the next, the patio well under them
-        if name == 'lounge': cut, loud = f'atrim={LOUNGE - .5}:{2 * LOUNGE + .5},asetpts=PTS-STARTPTS', -23
-        else: cut, loud = f'atrim=0:{DANCE + TAIL},afade=t=out:st={DANCE}:d={TAIL}', -16
+        if name == 'lounge': cut, loud = f'atrim={LOUNGE - .5}:{2 * LOUNGE + .5},asetpts=PTS-STARTPTS,lowpass=f=9000', -25
+        else: cut, loud = f'atrim=0:{DANCE + TAIL},lowpass=f=9000,afade=t=in:d=1.2,afade=t=out:st={DANCE - 1.8}:d={TAIL + 1.8}', -24
         m = subprocess.run([FFMPEG, '-hide_banner', '-i', wav, '-af', cut + ',ebur128=peak=true', '-f', 'null', '-'], check=True, capture_output=True, text=True).stderr
         lufs = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', m)[-1])
         subprocess.run([FFMPEG, '-v', 'error', '-y', '-i', wav, '-af', f'{cut},volume={loud - lufs:.2f}dB,alimiter=limit=0.89:level=0',
