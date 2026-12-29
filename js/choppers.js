@@ -101,7 +101,6 @@ async function launch() {
   const off = width * scale + 60;
   const x0 = right ? -off : innerWidth + 60, x1 = right ? innerWidth + 60 : -off;
   const ms = (innerWidth + off) / (HOL.main && HOL.main.quiet ? 70 : rnd(100, 170)) * 1000;
-  Sound.rotor(ms / 1000, right ? 1 : -1);
   pack.animate([
     {transform: `translate(${x0}px,${y0}px) scale(${scale})`},
     {transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2}px) scale(${scale})`},

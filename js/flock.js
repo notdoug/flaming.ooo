@@ -371,8 +371,8 @@ for(let n=0;n<count;n++){
  addEventListener('resize',()=>{endLine();measure();for(const b of birds)if(!b.fixed&&onGround(b))cross(b)});
  fit();
  let t0=performance.now(),followed=0,measured=0;
- function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
-  if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?dt:0;if(line.t>12)endLine();else if(line.t>0)Sound.dance(line.kind,line.t,line.sides.map(c=>c.length))}
+ function step(t){const dt=Math.min(.05,(t-t0)/1000),real=Math.min(.5,(t-t0)/1000);t0=t;   // a dance keeps real time, as its music doesif(t-measured>1000){measured=t;measure();fit()}
+  if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?real:0;if(line.t>12)endLine();else Sound.dance(line.kind,line.t)}
   else{
    if(t>nextEvent&&!QUIET)event(t)}
  // a cursor that holds still draws one curious bird over

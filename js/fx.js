@@ -62,52 +62,56 @@ const FX=(()=>{
  return fx;
 })();
 
-// Everything is made on the spot, from noise and oscillators; the tunes are in js/music.js. Silent until the visitor turns it on.
+// The music is recorded (tools/music/score.py plays it on sampled instruments); the effects are made on the spot, from noise
+// and oscillators. Silent until the visitor turns it on; nothing is fetched before then.
 const Sound=(()=>{
- let ctx=null,on=false,out,hiss,calmBus,echo,set=null;
+ let ctx=null,on=false,out,fx,hiss,patio,set=null;const tapes={};
+ const LOUNGE=24*4*60/76, TUNES=['kick','jig','wave','twist','jump','bang','chicken','cancan','conga','dragon','parade','heart'];
  const quiet=()=>!!(window.HOL&&HOL.main&&HOL.main.quiet), live=()=>on&&ctx&&!document.hidden;
- function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();const c=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.8;out.connect(c).connect(ctx.destination);
+ const fetchTune=n=>fetch('snd/'+n+'.mp3?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>tapes[n]=b).catch(()=>{});
+ const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g};
+ function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();out=gain(1,ctx.destination);
+  // only the effects go through the compressor: it would squash the band
+  const c=ctx.createDynamicsCompressor();c.connect(out);fx=gain(.7,c);patio=gain(1,out);
   hiss=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  calmBus=ctx.createGain();calmBus.connect(out);
-  echo=ctx.createDelay(1);echo.delayTime.value=.47;const back=ctx.createGain(),dim=ctx.createBiquadFilter();back.gain.value=.38;dim.type='lowpass';dim.frequency.value=2200;echo.connect(dim).connect(back).connect(echo);dim.connect(calmBus)}
- const pan=p=>{const n=ctx.createStereoPanner();n.pan.value=clamp(p||0,-1,1);n.connect(out);return n};
+  // the patio first, then the dances one at a time
+  fetchTune('lounge').then(()=>{if(!tapes.lounge)return;const n=ctx.createBufferSource();n.buffer=tapes.lounge;n.loop=true;n.loopStart=.5;n.loopEnd=.5+LOUNGE;n.connect(patio);n.start(0,.5)})
+   .then(()=>quiet()?0:TUNES.reduce((q,n)=>q.then(()=>fetchTune(n)),Promise.resolve()))}
+ const pan=p=>{const n=ctx.createStereoPanner();n.pan.value=clamp(p||0,-1,1);n.connect(fx);return n};
  // shape a gain over time: [[seconds, level], ...]
  const env=(t,pts)=>{const v=ctx.createGain();v.gain.setValueAtTime(.0001,t);for(const[s,l]of pts)v.gain.linearRampToValueAtTime(Math.max(.0001,l),t+s);return v};
  const noise=(t,dur,type,f,q)=>{const n=ctx.createBufferSource(),b=ctx.createBiquadFilter();n.buffer=hiss;n.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q||.7;n.connect(b);n.start(t,Math.random()*2);n.stop(t+dur);b.src=n;return b};
  const osc=(t,dur,type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(t+dur);return o};
- function tone(f,dur,type,vol,when,to){if(!live())return;const t=ctx.currentTime+(when||0),o=osc(t,dur,type||'square',f);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(t,[[.004,vol||.05],[dur,0]])).connect(out)}
- // the band js/music.js plays on, into whichever bus it is handed
- const band=to=>({
-  note(f,t,dur,type,vol,x){x=x||{};const o=osc(t,dur+.05,type,x.from||f);if(x.from)o.frequency.exponentialRampToValueAtTime(f,t+.08);if(x.to)o.frequency.exponentialRampToValueAtTime(x.to,t+dur);
-   const rise=Math.min(x.attack||.008,dur/2),e=env(t,x.attack?[[rise,vol],[dur*.7,vol*.7],[dur,0]]:[[rise,vol],[dur*.45,vol*.55],[dur,0]]);let n=o;if(x.cut){const q=ctx.createBiquadFilter();q.type=x.kind;q.frequency.value=x.cut;n=o.connect(q)}n.connect(e).connect(to);if(x.echo)e.connect(echo)},
-  hit(t,type,f,dur,vol,q,sweep){const n=noise(t,dur+.05,type,f,q);if(sweep)n.frequency.exponentialRampToValueAtTime(sweep,t+dur);n.connect(env(t,[[.003,vol],[dur,0]])).connect(to)}});
- // the dance on now, played a fifth of a second ahead of the dancers on their own clock
- function hush(){if(!set)return;const g=set.bus,t=ctx.currentTime;set=null;g.gain.setTargetAtTime(0,t,.08);setTimeout(()=>g.disconnect(),900);calmBus.gain.cancelScheduledValues(t);calmBus.gain.setTargetAtTime(1,t+.6,1.2)}
- function dance(kind,t,sides){if(!kind)return hush();if(!live()||quiet())return;
-  if(!set||set.kind!==kind){hush();const bus=ctx.createGain();bus.connect(out);set={kind,bus,done:t<.3?0:t};calmBus.gain.setTargetAtTime(0,ctx.currentTime,.25)}
-  const to=Math.min(t+.2,12);if(to<=set.done)return;const v=band(set.bus),now=ctx.currentTime,shift=at=>now+Math.max(0,at-t);
-  Music.DANCE[kind]({note:(f,at,...r)=>v.note(f,shift(at),...r),hit:(at,...r)=>v.hit(shift(at),...r)},set.done,to,sides);set.done=to}
- setInterval(()=>{if(live()&&!set)Music.lounge(band(calmBus),ctx.currentTime,document.body.dataset.time==='night')},500);
+ function tone(f,dur,type,vol,when,to){if(!live())return;const t=ctx.currentTime+(when||0),o=osc(t,dur,type||'square',f);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(t,[[.004,vol||.05],[dur,0]])).connect(fx)}
+ // the dance on now: its recording, held to the dancers' own clock
+ function stop(fade){if(!set||!set.src)return;const{src,vol}=set;set.src=null;if(!fade)return;vol.gain.setTargetAtTime(0,ctx.currentTime,.08);src.stop(ctx.currentTime+.5)}
+ const level=(node,v,when,slow)=>{node.gain.cancelScheduledValues(ctx.currentTime);node.gain.setTargetAtTime(v,ctx.currentTime+(when||0),slow)};
+ // everything else makes room while they dance
+ function dance(kind,t){
+  if(!kind){if(!set)return;stop(set.t<11.8);set=null;level(patio,1,1,1);level(fx,.7,.5,.5);return}
+  if(!live()||quiet())return;
+  if(!set||set.kind!==kind){stop(true);set={kind,t:0};level(patio,0,0,.12);level(fx,.12,0,.12)}
+  set.t=t;const tape=tapes[kind],now=ctx.currentTime;if(!tape||t<=0||t>=tape.duration)return;
+  if(set.src&&Math.abs(now-set.at-t)<.15)return;
+  stop(true);const src=ctx.createBufferSource(),vol=gain(0,out);src.buffer=tape;src.connect(vol);vol.gain.setTargetAtTime(1,now,.015);src.start(now,t);Object.assign(set,{src,vol,at:now-t})}
+ const note=(to,f,t,dur,vol,up)=>{const o=osc(t,dur+.02,'triangle',f);o.frequency.exponentialRampToValueAtTime(f*up,t+dur);o.connect(env(t,[[.008,vol],[dur,0]])).connect(to)};
  // flamingos that have been surprised: a few quick rubbery notes, high and apart
- const peep=(n,vol,gap)=>{if(!live())return;const v=band(pan(rnd(-.6,.6))),t=ctx.currentTime+.01;for(let i=0;i<n;i++){const f=rnd(520,880);v.note(f,t+i*gap,.11,'triangle',vol,{to:f*rnd(1.35,1.7)})}};
+ const peep=(n,vol,gap)=>{if(!live())return;const to=pan(rnd(-.6,.6)),t=ctx.currentTime+.01;for(let i=0;i<n;i++){const f=rnd(520,880);note(to,f,t+i*gap,.11,vol,rnd(1.35,1.7))}};
  const b=$('#snd');
- b.addEventListener('click',()=>{on=!on;if(on)wake();else{hush();ctx.suspend()}b.textContent=on?'sound: on':'sound: off';b.setAttribute('aria-pressed',on)});
+ b.addEventListener('click',()=>{on=!on;if(on)wake();else{dance(null);ctx.suspend()}b.textContent=on?'sound: on':'sound: off';b.setAttribute('aria-pressed',on)});
  document.addEventListener('visibilitychange',()=>{if(ctx&&on)document.hidden?ctx.suspend():ctx.resume()});
  return{
   // a scare: several birds at once
   dance,
   squawk:()=>peep(3,.09,.085),
   chatter:()=>{for(let i=0;i<5;i++)setTimeout(()=>peep(2,.05,.09),i*rnd(90,200))},
-  honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(out);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'sawtooth',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
+  honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(fx);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'sawtooth',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
   // the thump arrives after the light, then the crackle
   boom:()=>{if(!live())return;const t=ctx.currentTime+rnd(.18,.4),to=pan(rnd(-.6,.6)),n=noise(t,1.1,'lowpass',420);n.frequency.exponentialRampToValueAtTime(70,t+.7);n.connect(env(t,[[.008,.42],[.12,.2],[1,0]])).connect(to);
    const o=osc(t,.4,'sine',95);o.frequency.exponentialRampToValueAtTime(34,t+.35);o.connect(env(t,[[.006,.35],[.38,0]])).connect(to);
    const c=noise(t+.3,1.2,'highpass',2600),v=ctx.createGain();v.gain.value=.0001;for(let i=0;i<22;i++){const s=t+.35+Math.random()*.95;v.gain.setValueAtTime(rnd(.02,.07)*(1.4-(s-t)),s);v.gain.setValueAtTime(.0001,s+.012)}c.connect(v).connect(to)},
   splash:()=>{if(!live())return;const t=ctx.currentTime,n=noise(t,.45,'bandpass',1900,.8);n.frequency.exponentialRampToValueAtTime(650,t+.4);n.connect(env(t,[[.02,.09],[.42,0]])).connect(pan(rnd(-.5,.5)))},
-  fountain:s=>{if(!live())return;const t=ctx.currentTime;noise(t,s,'bandpass',1500,.4).connect(env(t,[[1,.07],[s-1.2,.06],[s,0]])).connect(out)},
-  // something driving by, left to right or back
-  pass:(s,dir)=>{if(!live())return;const t=ctx.currentTime,p=pan(-dir),n=noise(t,s,'lowpass',240);p.pan.linearRampToValueAtTime(dir,t+s);n.frequency.linearRampToValueAtTime(520,t+s*.5);n.frequency.linearRampToValueAtTime(200,t+s);n.connect(env(t,[[s*.5,.16],[s,0]])).connect(p)},
-  rotor:(s,dir)=>{if(!live())return;const t=ctx.currentTime,p=pan(-dir),chop=ctx.createGain(),lfo=osc(t,s,'sawtooth',11.5),k=ctx.createGain();chop.gain.value=.5;k.gain.value=-.5;lfo.connect(k).connect(chop.gain);p.pan.linearRampToValueAtTime(dir,t+s);noise(t,s,'lowpass',330).connect(chop).connect(env(t,[[s*.5,.3],[s,0]])).connect(p)},
+  fountain:s=>{if(!live())return;const t=ctx.currentTime;noise(t,s,'bandpass',1500,.4).connect(env(t,[[1,.07],[s-1.2,.06],[s,0]])).connect(fx)},
   thunder:()=>{if(!live())return;const t=ctx.currentTime+rnd(.5,1.6),n=noise(t,4,'lowpass',160),p=pan(rnd(-.5,.5));n.frequency.linearRampToValueAtTime(60,t+3.5);n.connect(env(t,[[.05,.5],[.35,.22],[.7,.42],[1.5,.18],[2.1,.26],[4,0]])).connect(p)},
   // the last ten seconds of the year
   tick:s=>tone(s<=3?880:660,.12,'sine',.09),
