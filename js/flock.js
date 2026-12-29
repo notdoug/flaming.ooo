@@ -145,7 +145,7 @@ const Flock=(()=>{
    const p=pose(b,0);flyTo(b,p.x,p.y,1.5,()=>{b.mode='line';b.dir=1},70)}));
   call(DANCES[kind][0]);return true}
  function pose(b,t){const z=zone(b),n=b.n2,i=b.i,p=place(z,i,n);return Object.assign({x:p.x,y:p.y},DANCES[line.kind][1]({t:b.who[0]==='FESTUS'?Math.max(0,t-.19):t,i,n,z,p,m:b.side?-1:1}))}
- function endLine(){if(!line)return;const crew=line.crew;line=null;call('');
+ function endLine(){if(!line)return;const crew=line.crew;line=null;call('');Sound.dance(null);
   for(const b of crew){b.sz=b.szWas||b.sz;b.szWas=0;if(b.role==='line'){b.role=null;const p=freeSpot(b);
    if(b.mode==='line'){b.tx=p.x;b.ty=p.y;b.mode='walk';b.blocked=0}else if(b.mode==='fly')flyTo(b,p.x,p.y,1.2,()=>rest(b,'idle',1),40)}}
   nextEvent=performance.now()+rnd(9000,17000)}
@@ -372,7 +372,7 @@ for(let n=0;n<count;n++){
  fit();
  let t0=performance.now(),followed=0,measured=0;
  function step(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;if(t-measured>1000){measured=t;measure();fit()}
-  if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?dt:0;if(line.t>12)endLine()}
+  if(line){line.t+=line.crew.every(b=>b.mode!=='fly')?dt:0;if(line.t>12)endLine();else if(line.t>0)Sound.dance(line.kind,line.t,line.sides.map(c=>c.length))}
   else{
    if(t>nextEvent&&!QUIET)event(t)}
  // a cursor that holds still draws one curious bird over

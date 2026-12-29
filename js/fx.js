@@ -62,44 +62,42 @@ const FX=(()=>{
  return fx;
 })();
 
-// The flamingos are real: a flock recorded by Josue Amador at Real de Salinas, Mexico (public domain, archive.org/details/aporee_61683_70940).
-// Everything else is made on the spot, from noise and oscillators. Silent until the visitor turns it on; the recording is only fetched then.
+// Everything is made on the spot, from noise and oscillators; the tunes are in js/music.js. Silent until the visitor turns it on.
 const Sound=(()=>{
- let ctx=null,on=false,out,hiss,next=0,tape=null;
+ let ctx=null,on=false,out,hiss,calmBus,echo,set=null;
  const quiet=()=>!!(window.HOL&&HOL.main&&HOL.main.quiet), live=()=>on&&ctx&&!document.hidden;
  function wake(){if(ctx)return ctx.resume();ctx=new AudioContext();const c=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.8;out.connect(c).connect(ctx.destination);
-  hiss=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;street();
-  fetch('snd/flamingos.mp3?v=1').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(b=>{tape=b;if(!quiet())chorus()}).catch(()=>{})}
- // the tape: twelve seconds of the whole flock that loop without a seam, then eight single calls
- const CALLS=8,LOOP=12,EACH=.6;
- function chorus(){const n=ctx.createBufferSource(),v=ctx.createGain(),slow=ctx.createOscillator(),k=ctx.createGain();n.buffer=tape;n.loop=true;n.loopStart=.2;n.loopEnd=.2+LOOP;v.gain.value=.05;slow.frequency.value=.05;k.gain.value=.025;slow.connect(k).connect(v.gain);slow.start();n.connect(v).connect(out);n.start(0,rnd(.2,LOOP))}
+  hiss=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  calmBus=ctx.createGain();calmBus.connect(out);
+  echo=ctx.createDelay(1);echo.delayTime.value=.47;const back=ctx.createGain(),dim=ctx.createBiquadFilter();back.gain.value=.38;dim.type='lowpass';dim.frequency.value=2200;echo.connect(dim).connect(back).connect(echo);dim.connect(calmBus)}
  const pan=p=>{const n=ctx.createStereoPanner();n.pan.value=clamp(p||0,-1,1);n.connect(out);return n};
  // shape a gain over time: [[seconds, level], ...]
  const env=(t,pts)=>{const v=ctx.createGain();v.gain.setValueAtTime(.0001,t);for(const[s,l]of pts)v.gain.linearRampToValueAtTime(Math.max(.0001,l),t+s);return v};
  const noise=(t,dur,type,f,q)=>{const n=ctx.createBufferSource(),b=ctx.createBiquadFilter();n.buffer=hiss;n.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q||.7;n.connect(b);n.start(t,Math.random()*2);n.stop(t+dur);b.src=n;return b};
  const osc=(t,dur,type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(t+dur);return o};
  function tone(f,dur,type,vol,when,to){if(!live())return;const t=ctx.currentTime+(when||0),o=osc(t,dur,type||'square',f);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(env(t,[[.004,vol||.05],[dur,0]])).connect(out)}
- // one bird has its say: off the tape, or drawn from the reed below until the tape is in
- function call(vol,p,pitch,n){if(!live())return;if(!tape)return reed(vol,p,pitch,n);const to=pan(p);let t=ctx.currentTime+.01;
-  for(let i=0;i<n;i++){const s=ctx.createBufferSource(),v=ctx.createGain(),r=(pitch||1)*rnd(.92,1.12);s.buffer=tape;s.playbackRate.value=r;v.gain.value=vol*1.5;s.connect(v).connect(to);s.start(t,LOOP+.5+Math.floor(Math.random()*CALLS)*EACH,EACH-.05);t+=EACH/r*rnd(.45,.8)}}
- // a goose-like bray: a buzzing reed, roughened, through the resonances of a very long neck
- function reed(vol,p,pitch,n){const base=(pitch||1)*rnd(300,390),to=pan(p);let t=ctx.currentTime+.01;
-  for(let i=0;i<n;i++){const d=rnd(.12,.2),o=osc(t,d+.05,'sawtooth',base),rough=osc(t,d+.05,'square',rnd(38,55)),depth=ctx.createGain(),am=ctx.createGain(),e=env(t,[[.018,vol],[d*.55,vol*.8],[d,0]]);
-   o.frequency.setValueAtTime(base*.85,t);o.frequency.linearRampToValueAtTime(base*1.16,t+d*.35);o.frequency.linearRampToValueAtTime(base*.8,t+d);
-   am.gain.value=.65;depth.gain.value=.35;rough.connect(depth).connect(am.gain);o.connect(am);
-   for(const[f,q,g]of[[620,3,1],[1250,6,.8],[2500,8,.35]]){const b=ctx.createBiquadFilter(),v=ctx.createGain();b.type='bandpass';b.frequency.value=f*(pitch||1);b.Q.value=q;v.gain.value=g*3;am.connect(b).connect(v).connect(e)}
-   noise(t,d,'bandpass',1700,2).connect(env(t,[[.02,vol*.12],[d,0]])).connect(to);e.connect(to);t+=d+rnd(.03,.1)}}
- // tyres and engines far off, and now and then a flamingo with something to say
- function street(){const t=ctx.currentTime,far=1e7,g=ctx.createGain(),slow=osc(t,far,'sine',.07),k=ctx.createGain();g.gain.value=.05;k.gain.value=.022;slow.connect(k).connect(g.gain);noise(t,far,'lowpass',240).connect(g).connect(out);
-  const h=ctx.createGain();h.gain.value=.006;noise(t,far,'bandpass',1400,.5).connect(h).connect(out)}
- setInterval(()=>{if(live()&&!quiet()&&Date.now()>next){next=Date.now()+rnd(4000,11000);call(rnd(.03,.07),rnd(-.8,.8),rnd(.85,1.2),pickOne([1,2,2,3]))}},500);
+ // the band js/music.js plays on, into whichever bus it is handed
+ const band=to=>({
+  note(f,t,dur,type,vol,x){x=x||{};const o=osc(t,dur+.05,type,x.from||f);if(x.from)o.frequency.exponentialRampToValueAtTime(f,t+.08);if(x.to)o.frequency.exponentialRampToValueAtTime(x.to,t+dur);
+   const rise=Math.min(x.attack||.008,dur/2),e=env(t,x.attack?[[rise,vol],[dur*.7,vol*.7],[dur,0]]:[[rise,vol],[dur*.45,vol*.55],[dur,0]]);let n=o;if(x.cut){const q=ctx.createBiquadFilter();q.type=x.kind;q.frequency.value=x.cut;n=o.connect(q)}n.connect(e).connect(to);if(x.echo)e.connect(echo)},
+  hit(t,type,f,dur,vol,q,sweep){const n=noise(t,dur+.05,type,f,q);if(sweep)n.frequency.exponentialRampToValueAtTime(sweep,t+dur);n.connect(env(t,[[.003,vol],[dur,0]])).connect(to)}});
+ // the dance on now, played a fifth of a second ahead of the dancers on their own clock
+ function hush(){if(!set)return;const g=set.bus,t=ctx.currentTime;set=null;g.gain.setTargetAtTime(0,t,.08);setTimeout(()=>g.disconnect(),900);calmBus.gain.cancelScheduledValues(t);calmBus.gain.setTargetAtTime(1,t+.6,1.2)}
+ function dance(kind,t,sides){if(!kind)return hush();if(!live()||quiet())return;
+  if(!set||set.kind!==kind){hush();const bus=ctx.createGain();bus.connect(out);set={kind,bus,done:t<.3?0:t};calmBus.gain.setTargetAtTime(0,ctx.currentTime,.25)}
+  const to=Math.min(t+.2,12);if(to<=set.done)return;const v=band(set.bus),now=ctx.currentTime,shift=at=>now+Math.max(0,at-t);
+  Music.DANCE[kind]({note:(f,at,...r)=>v.note(f,shift(at),...r),hit:(at,...r)=>v.hit(shift(at),...r)},set.done,to,sides);set.done=to}
+ setInterval(()=>{if(live()&&!set)Music.lounge(band(calmBus),ctx.currentTime,document.body.dataset.time==='night')},500);
+ // flamingos that have been surprised: a few quick rubbery notes, high and apart
+ const peep=(n,vol,gap)=>{if(!live())return;const v=band(pan(rnd(-.6,.6))),t=ctx.currentTime+.01;for(let i=0;i<n;i++){const f=rnd(520,880);v.note(f,t+i*gap,.11,'triangle',vol,{to:f*rnd(1.35,1.7)})}};
  const b=$('#snd');
- b.addEventListener('click',()=>{on=!on;if(on){wake();next=Date.now()+900}else ctx.suspend();b.textContent=on?'sound: on':'sound: off';b.setAttribute('aria-pressed',on)});
+ b.addEventListener('click',()=>{on=!on;if(on)wake();else{hush();ctx.suspend()}b.textContent=on?'sound: on':'sound: off';b.setAttribute('aria-pressed',on)});
  document.addEventListener('visibilitychange',()=>{if(ctx&&on)document.hidden?ctx.suspend():ctx.resume()});
  return{
   // a scare: several birds at once
-  squawk:()=>{call(.16,rnd(-.4,.4),1.25,3);setTimeout(()=>call(.08,rnd(-.8,.8),1.05,2),160)},
-  chatter:()=>{for(let i=0;i<5;i++)setTimeout(()=>call(.05,rnd(-.8,.8),rnd(.85,1.25),2),i*rnd(90,200))},
+  dance,
+  squawk:()=>peep(3,.09,.085),
+  chatter:()=>{for(let i=0;i<5;i++)setTimeout(()=>peep(2,.05,.09),i*rnd(90,200))},
   honk:()=>{if(!live())return;const t=ctx.currentTime,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(out);for(const f of[392,494])for(const s of[0,.22])osc(t+s,.4,'sawtooth',f).connect(env(t+s,[[.012,.07],[s?.3:.12,.06],[s?.36:.16,0]])).connect(lp)},
   // the thump arrives after the light, then the crackle
   boom:()=>{if(!live())return;const t=ctx.currentTime+rnd(.18,.4),to=pan(rnd(-.6,.6)),n=noise(t,1.1,'lowpass',420);n.frequency.exponentialRampToValueAtTime(70,t+.7);n.connect(env(t,[[.008,.42],[.12,.2],[1,0]])).connect(to);
