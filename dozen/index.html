@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-api="https://flamingo-dozen.flamingooo.workers.dev/api/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dozen</title><meta name="description" content="Name the top twelve, then get the baker’s dozen. A new puzzle every day."><meta property="og:title" content="Dozen"><meta property="og:description" content="Name the top twelve, then get the baker’s dozen. A new puzzle every day."><meta property="og:url" content="https://flaming.ooo/dozen/"><meta property="og:image" content="https://flaming.ooo/dozen/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7a1c4" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#5d2543" media="(prefers-color-scheme:dark)">
+<link rel="preload" href="fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="dozen.css?92b2330e">
+<!-- >>> theme icon -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23f7a1c4'/%3E%3Cpath transform='translate%284 4%29' d='M12 3c4 0 6.5 6 6.5 10.500a6.500 6.500 0 01-13 0C5.500 9 8 3 12 3z' fill='none' stroke='%232b2f36' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- <<< theme icon -->
+<style>
+/* Home: today's list fills the pink band */
+.today{display:grid;gap:18px;color:inherit;text-decoration:none;padding:10px 0 20px}
+.today h1{font-size:clamp(32px,8.6vw,52px);font-weight:700;margin:4px 0 14px}.today p{margin:0;font-weight:600}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 6px;padding:24px 14px 12px;background:linear-gradient(var(--pulp),var(--pulp2));border-radius:22px;box-shadow:inset 0 3px 0 #ffffff59,0 5px 0 var(--rim)}
+.mini i{aspect-ratio:1;border-radius:50%;background:var(--well);box-shadow:inset 0 5px 7px #0005;display:grid;place-items:center;font-style:normal}.mini .egg{width:80%;height:auto;aspect-ratio:48/62;margin-top:-34%;font-size:17px}
+@media(min-width:700px){.today{grid-template-columns:1fr 1fr;align-items:center;gap:36px;padding:22px 0 34px}.mini .egg{font-size:21px}}
+/* Someone who knows the game sees nothing but today's puzzle */
+.solo .top{display:flex;flex-direction:column;min-height:calc(100svh - 40px);margin:0}.solo header{width:100%}.solo .today{flex:1;align-content:center;padding-bottom:50px}
+.today .days{margin-top:16px;font-weight:500}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:16px 0}
+.kinds button{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:3px;padding:12px 16px;font-size:18px;font-weight:600}.kinds small{font:14px/1.35 system-ui,sans-serif;color:inherit}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.two .box{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.two .box>*{margin:0}.two .box>:last-child{margin-top:auto}
+#jc{font:600 26px/1 var(--round);letter-spacing:8px;text-transform:uppercase;text-align:center}
+.f{margin:16px 0}.f label{display:block;margin-bottom:5px}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:26px}
+</style></head><body>
+<div class="top"><header><a class="logo" href="./#">Dozen</a><nav><a class="btn" href="#suggest">Suggest</a><button type="button" class="btn q" id="how" aria-label="How to play">?</button></nav></header>
+<a class="today" id="today" hidden></a></div>
+<main>
+<p id="oops" class="say bad" role="alert" hidden></p>
+
+<section id="home" hidden>
+<div class="box" id="first"></div>
+</section>
+
+<section id="play" hidden>
+<p id="tag" class="mute" style="font-weight:600"></p><h1 id="q"></h1><p id="rule" class="mute"></p>
+<div id="dock"><form id="f" autocomplete="off"><input id="t" aria-label="Your guess" placeholder="Type a guess" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60"><button class="pink">Guess</button></form>
+<div class="tools"><div id="lives"></div><div class="row"><button type="button" id="hint">Hint</button><button type="button" id="all" aria-controls="opts" hidden></button></div></div>
+<div id="say" class="say" role="status"></div><div id="ask"></div><div id="opts" class="opts" role="group" aria-label="Every option" hidden></div></div>
+<div id="end" class="box end" hidden></div>
+<div id="board"></div>
+<p class="foot"><button class="link" id="give">Give up</button></p>
+<p class="mute" id="src" style="text-align:center"></p>
+</section>
+
+<section id="suggest" hidden>
+<h1>Help us make Dozen better</h1><p class="mute">We read everything that comes in. No name or account needed, so please leave out anything private.</p>
+<div class="kinds" id="kinds"></div>
+<form id="sf" class="box">
+<div id="kt"><div class="f" style="margin-top:0"><label for="st" id="stl"></label><textarea id="st" rows="5" maxlength="1000"></textarea></div></div>
+<div id="kl"><div class="f" style="margin-top:0"><label for="sq">What is the list?</label><input id="sq" maxlength="80" placeholder="Most visited national parks"></div>
+<div class="f"><label for="sr">How is it ranked?</label><input id="sr" maxlength="240" placeholder="Visitors in 2025"></div>
+<div class="f"><label for="ss">Where is the ranking from?</label><input id="ss" maxlength="300" placeholder="A link, book or website we can check"></div>
+<div class="f"><label for="sa">Answers, best first, one on each line</label><textarea id="sa" rows="13" placeholder="Great Smoky Mountains | 12,200,000&#10;Zion | 4,900,000&#10;Yellowstone | 4,700,000"></textarea><small>We need at least 13: twelve and the baker’s dozen. 20 or more is better. Put the number after a | sign if you have it.</small><small id="sc" role="status" style="display:block;font-weight:600"></small></div>
+<p class="note">We check every list against its source before anyone plays it, so it won’t show up right away.</p></div>
+<button class="pink big wide" id="sb"></button></form>
+<div id="sout" role="status"></div>
+</section>
+
+
+
+<p id="asks" class="foot"><button class="link" id="wrongb">Something wrong with this puzzle?</button></p>
+</main>
+<script type="module">
+import { $, esc, api, mem, board, lives, say, reveal, howto, STEPS, shareText, cost, shareIt, copy, picker } from './ui.mjs?92b2330e';
+let V = null, M = null, fresh = -1, sel = -1, sure = false, about = null, busy = false;
+howto($('how')); $('first').innerHTML = `<h2>How to play</h2>${STEPS}`;
+const opts = picker({ btn: $('all'), box: $('opts'), input: $('t'), load: () => api('options', { rk: V.rk }), used: () => [...V.cups.filter(c => c.got), ...V.off].map(x => x.name) });
+const show = s => {
+  for (const x of ['home', 'play', 'suggest', 'together']) if ($(x)) $(x).hidden = x !== s;
+  $('today').hidden = s !== 'home'; $('oops').hidden = $('asks').hidden = true; document.body.classList.toggle('solo', s === 'home' && !!M?.played);
+};
+const oops = e => { $('oops').textContent = e.message; $('oops').hidden = false; $('oops').scrollIntoView({ block: 'nearest' }); };
+const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), hash = rk => '#' + rk.replace(':', '-'), staging = 'staging' in document.documentElement.dataset;
+
+async function route() {
+  const h = location.hash.slice(1); let note = '';
+  try {
+    if (/^[dl]-/.test(h)) try { return start((await api('open', { rk: h[0] + ':' + h.slice(2) })).view); } catch (e) { if (!e.refused) throw e; note = e.message; history.replaceState(null, '', './'); } // no such puzzle, or not yet: say so, and offer today's
+    M = await api('menu'); document.title = 'Dozen';
+    if (h === 'suggest') { show('suggest'); suggest(); }  else { show('home'); home(note); }
+  } catch (e) { show('home'); $('home').hidden = !M; $('today').hidden = !M; oops(e); }
+  scrollTo(0, 0);
+}
+
+function home(note = '') {
+  const t = M.today, s = t.s, k = M.streak, n = s ? s.total : 0;
+  $('today').href = hash(t.rk);
+  const days = k.now ? `${k.now} ${k.now === 1 ? 'day' : 'days'} in a row${k.best > k.now ? `, best ${k.best}` : ''}. ${k.today ? '' : 'Play today to keep it going.'}` : '';
+  $('today').innerHTML = `<div>${note ? `<p class="say near" role="status" style="margin-bottom:16px">${esc(note)} Here is today’s.</p>` : ''}<p>${esc(day(t.date))}</p><h1>${esc(t.q)}</h1><span class="btn pink big">${!s ? 'Play today’s puzzle' : s.over ? 'See your result' : 'Keep going'}</span>
+    <p class="days">${esc([s?.over ? `You found ${s.total} of 13.` : '', days, s?.over ? 'A new puzzle comes at midnight.' : ''].filter(Boolean).join(' ').trim())}</p></div>
+    <div class="mini" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i>${i < n ? '<span class="egg"></span>' : s?.over ? '' : '<span class="egg q">?</span>'}</i>`).join('')}</div>`;
+  $('first').hidden = M.played;
+}
+
+function start(v) {
+  V = v; fresh = sel = -1; sure = false; $('t').value = ''; $('ask').innerHTML = ''; opts.reset(v.over ? 0 : v.opts); show('play');
+  if (!v.over) say(`Name ${v.hint}.`, 'Any order. Rough spelling is fine.'); draw(); scrollTo(0, 0);
+  if (!v.over && matchMedia('(hover:hover)').matches) $('t').focus();
+}
+function draw() {
+  document.title = V.q + ', Dozen'; $('q').textContent = V.q; $('rule').textContent = V.rule || ''; $('src').textContent = 'Source: ' + V.src + '.'; $('lives').innerHTML = lives(V.left, 5);
+  $('tag').textContent = [V.daily ? day(V.daily.date) : '', V.over ? '' : `${V.found} of 12 found`].filter(Boolean).join(' · ');
+  $('board').innerHTML = board(V, { fresh, sel, tap: !V.over, pct: V.stats?.pct });
+  $('dock').hidden = $('give').hidden = V.over; $('give').textContent = sure ? 'Tap again to give up and see the answers' : 'Give up'; $('hint').setAttribute('aria-pressed', sel >= 0);
+  $('end').hidden = $('asks').hidden = !V.over; if (V.over) { opts.hide(); ending(); } else opts.draw();
+}
+function ending() {
+  const miss = V.cups.findIndex(c => !c.got), s = V.stats, text = shareText(V), k = V.streak;
+  const line = V.total === 13 ? 'All twelve and number 13: a baker’s dozen!' : V.found === 12 ? `All twelve! The baker’s dozen was ${V.cups[12].name}.` : `The best one you missed: ${V.cups[miss].name}, #${miss + 1}.`;
+  const crowd = !s?.n || s.n < 2 ? 'You are the first to finish this one.' : [`${s.n} people have finished this list.`, s.rare ? `Your rarest egg: ${s.rare.name}, found by ${s.rare.p}%.` : '', s.wrong.length ? `Common guesses that weren’t on it: ${s.wrong.map(x => `${x.name} (${x.p}%)`).join(', ')}.` : ''].filter(Boolean).join(' ');
+  $('end').innerHTML = `<div class="score">${V.total}<span style="font-size:.5em"> of 13</span></div><h2 style="margin:10px 0 4px">${esc(line)}</h2><p class="mute">${esc(crowd)}</p>${k?.now ? `<p class="note"><b>${k.now} ${k.now === 1 ? 'day' : 'days'} in a row.</b> A new puzzle comes at midnight.</p>` : ''}
+    <pre id="res">${esc(text)}</pre><div class="row"><button class="pink big" id="sh">Share</button><button class="big" id="cp">Copy</button></div>
+    <div class="row" style="margin-top:8px">${V.daily?.today ? '' : '<a class="btn pink" href="./#">Play today’s puzzle</a>'}${V.daily ? '' : '<button class="link" id="ag">Play this one again</button>'}</div>`;
+  $('sh').onclick = e => shareIt(text, e.target, $('res')); $('cp').onclick = e => copy(text, e.target, $('res'));
+  if (!V.daily) $('ag').onclick = () => run('again').then(o => o && start(o.view));
+}
+async function run(act, body) { if (busy) return null; busy = true; try { const o = await api(act, { rk: V.rk, ...body }); $('oops').hidden = true; return o; } catch (e) { say(e.message, '', 'bad'); if (V.over) oops(e); return null; } finally { busy = false; } }
+// Back on this tab: another tab may have played on, so ask the server how many eggs are left
+async function resync() { const rk = V.rk, o = await api('open', { rk }).catch(() => null); if (o && V.rk === rk && !busy && (o.view.left !== V.left || o.view.total !== V.total || o.view.over)) { V = o.view; fresh = sel = -1; $('ask').innerHTML = ''; draw(); } }
+async function guess(text) {
+  if (!text.trim()) return; const o = await run('guess', { text }); if (!o) return; $('ask').innerHTML = ''; sure = false; sel = -1; fresh = -1;
+  if (o.r === 'maybe') { say('Which one?', o.more ? `And ${o.more} more. Keep typing to narrow it down.` : 'Nothing is spent until you pick.', 'near'); $('ask').innerHTML = o.names.map(n => `<button type="button">${esc(n)}</button>`).join(''); return; }
+  if (o.r === 'unknown') { say(`We don’t know “${text.trim()}”.`, 'No egg lost. Try another.', 'near'); return $('t').select(); }
+  $('t').value = ''; V = o.view; M = null; const n = o.name, at = `#${o.rank}`; if (o.r === 'hit' || o.r === 'bonus') fresh = o.i;
+  if (o.r === 'again') say(`You already have ${n}.`, o.rank ? `It’s ${at}.` : 'It isn’t ranked on this list.', 'near');
+  if (o.r === 'unranked') say(`${n} isn’t ranked here.`, cost(V.left), 'bad');
+  if (o.r === 'hit') say(`Yes! ${n} is ${at}.`, V.found === 12 && !V.over ? 'That’s all twelve. Now for the baker’s dozen: what is number 13?' : o.val, 'good');
+  if (o.r === 'bonus') say(`${n} is number 13!`, 'You got the baker’s dozen.', 'good');
+  if (o.r === 'near') say(`So close! ${n} is ${at}.`, cost(V.left), 'bad');
+  if (o.r === 'miss') say(`${n} is ${at}.`, cost(V.left), 'bad');
+  draw(); if (V.over) scrollTo(0, 0); else if (fresh >= 0) reveal(fresh);
+}
+$('f').onsubmit = e => { e.preventDefault(); opts.close(); guess($('t').value); };
+
+// Hints: the button picks the first empty cup; tapping any empty cup picks that one
+function offer(i) {
+  sel = i; const c = V.cups[i]; sure = false; draw();
+  if (V.left < 2) { $('ask').innerHTML = ''; return say('No more hints.', 'You need your last egg.', 'near'); }
+  const b = (c.letters ? '' : '<button type="button" data-k="letter">First letters</button>') + (V.clues && !c.clue ? '<button type="button" data-k="clue">A clue</button>' : '');
+  say(b ? `A hint for number ${i + 1}?` : `Number ${i + 1} has no more hints.`, b ? 'It costs an egg. Or tap another cup.' : 'Tap another cup.'); $('ask').innerHTML = b + '<button type="button" data-k="no" style="border-color:var(--line)">Never mind</button>';
+}
+$('hint').onclick = () => { opts.close(); if (sel >= 0) return unhint(); const bare = V.cups.findIndex(c => !c.got && !c.letters && !c.clue); offer(bare >= 0 ? bare : V.cups.findIndex(c => !c.got)); };
+const unhint = () => { sel = -1; $('ask').innerHTML = ''; say(`Name ${V.hint}.`); draw(); };
+$('board').onclick = e => { const b = e.target.closest('[data-cup]'); if (!b || b.disabled || V.over) return; offer(+b.dataset.cup); $('ask').querySelector('button')?.focus({ preventScroll: true }); };
+$('ask').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (k === 'no') return unhint();
+  if (!k) { $('ask').innerHTML = ''; guess(b.textContent); return $('t').focus(); }
+  const o = await run('hint', { i: sel, k }); if (!o) return; $('ask').innerHTML = ''; V = o.view; M = null; sel = -1; draw();
+  if (o.r === 'ok') { say(`Look at number ${o.i + 1}.`, `That cost an egg. ${V.left} left.`, 'near'); reveal(o.i); } else say(o.r === 'last' ? 'No more hints. You need your last egg.' : 'You already have that hint.', '', 'near');
+};
+$('give').onclick = async () => { if (!sure) { sure = true; return draw(); } const o = await run('give'); if (o) { V = o.view; M = null; draw(); scrollTo(0, 0); } };
+
+// Suggest: a theme idea, a whole list for us to check, or a bug. What you typed is kept until it is sent.
+const KINDS = { topic: ['A theme idea', 'Something you’d like a puzzle about.', 'What should a puzzle be about?', 'Send the idea'], list: ['A full list', 'You have the ranking. We check it first.', '', 'Send the list'], bug: ['A bug', 'Something is wrong or doesn’t work.', 'What went wrong?', 'Send the report'] };
+let kind = mem.get('kind') in KINDS ? mem.get('kind') : 'topic';
+function suggest() {
+  document.title = 'Suggest, Dozen'; const K = KINDS[kind], n = $('sa').value.split('\n').filter(x => x.trim()).length;
+  $('kinds').innerHTML = Object.entries(KINDS).map(([k, [a, b]]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${a}<small>${b}</small></button>`).join('');
+  $('kl').hidden = kind !== 'list'; $('kt').hidden = kind === 'list'; $('sb').textContent = K[3]; $('stl').textContent = kind === 'bug' && about ? `What’s wrong with “${about.q}”?` : K[2];
+  $('st').placeholder = kind === 'bug' ? 'What did you do, and what happened?' : 'Tallest roller coasters'; $('sc').textContent = n ? `${n} so far.` : '';
+}
+for (const i of ['st', 'sq', 'sr', 'ss', 'sa']) { $(i).value = mem.get(i) || ''; $(i).addEventListener('input', () => { mem.set(i, $(i).value); $('sout').innerHTML = ''; if (i === 'sa') suggest(); }); }
+$('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { kind = b.dataset.kind; mem.set('kind', kind); $('sout').innerHTML = ''; suggest(); } };
+$('sf').onsubmit = async e => {
+  e.preventDefault(); $('sb').disabled = true; let m = 'Thank you! It’s sent, and we’ll take a look.', ok = true;
+  try {
+    await api('say', kind === 'list' ? { kind, q: $('sq').value, rule: $('sr').value, src: $('ss').value, text: $('sa').value } : { kind, text: $('st').value, ...(kind === 'bug' && about ? { rk: about.rk } : {}) });
+    for (const i of kind === 'list' ? ['sq', 'sr', 'ss', 'sa'] : ['st']) { $(i).value = ''; mem.set(i, ''); } about = null; suggest(); if (kind === 'list') m = 'Thank you! We’ll check your list against its source before it becomes a puzzle.';
+  } catch (x) { m = x.message; ok = false; }
+  $('sb').disabled = false; $('sout').innerHTML = `<p class="say ${ok ? 'good' : 'bad'}">${esc(m)}</p>`; $('sout').scrollIntoView({ block: 'nearest' });
+};
+$('wrongb').onclick = () => { about = { rk: V.rk, q: V.q }; kind = 'bug'; location.hash = 'suggest'; };
+
+
+addEventListener('hashchange', route); document.addEventListener('visibilitychange', () => { if (document.hidden || busy) return; if (!$('home').hidden) route(); else if (!$('play').hidden && V && !V.over) resync(); }); route();
+</script></body></html>
